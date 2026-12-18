@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'mkvoc_type_probe'))
 import run_version as version
 
-EXT = ROOT / 'mkvoc_type_probe/vscode'
-OUT = ROOT / 'build/mkvoc_type_probe/vscode'
+EXT = ROOT / 'extension'
+OUT = ROOT / 'build/extension'
 THIRD = ROOT / 'third_party'
 
 

@@ -5,7 +5,7 @@ const {adapter,exe,base}=require('./dev');
 const {loadProject}=require(path.join(adapter,'project'));
 const {Clangd}=require(path.join(adapter,'clangd'));
 (async()=>{
- const root=process.env.KWON_VOC_ROOT || path.join(require('node:os').homedir(),'Desktop','mkvoc','code'); const raw=JSON.parse(fs.readFileSync('mkvoc_type_probe/source_roots.json','utf8').replace(/^\uFEFF/,'')); const expandPath=s=>s.replace(/%([^%]+)%/g,(_,n)=>process.env[n] || (n==='USERPROFILE'?require('node:os').homedir():'')); const roots=Object.fromEntries(Object.entries(raw).map(([k,v])=>[expandPath(k),expandPath(v)]));
+ const root=process.env.KWON_VOC_ROOT || path.join(require('node:os').homedir(),'Desktop','mkvoc','code'); const raw=JSON.parse(fs.readFileSync('tools/probes/source_roots.json','utf8').replace(/^\uFEFF/,'')); const expandPath=s=>s.replace(/%([^%]+)%/g,(_,n)=>process.env[n] || (n==='USERPROFILE'?require('node:os').homedir():'')); const roots=Object.fromEntries(Object.entries(raw).map(([k,v])=>[expandPath(k),expandPath(v)]));
  const project=await loadProject(root,{buildDirectory:path.join(root,'out/build/default'),sourceRoots:Object.entries(roots)});
  const rels=process.argv.slice(2); const files=(rels.length?rels:['backend/foundation/gpu_adapter.cpp','backend/foundation/paths/fsutil.cpp','backend/foundation/paths/file_identity.cpp','backend/foundation/text/text.cpp','backend/foundation/text/similarity.cpp','backend/foundation/text/text_blocks.cpp']);
  const directory=fs.mkdtempSync(path.join(base,'consumers-')); let log=''; const client=new Clangd(exe,{...project,directory},chunk=>{log+=chunk;}); client.diskCache=null; let failed=0;

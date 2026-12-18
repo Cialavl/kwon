@@ -10,7 +10,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT/'tools'), str(ROOT/'mkvoc_type_probe'), str(ROOT/'mkvoc_type_probe/benchmarks')]
+sys.path[:0] = [str(ROOT/'tools'), str(ROOT/'tools/probes/benchmarks')]
 import versions
 import run_version as ver
 from f12_history import Store, Reading
@@ -25,10 +25,10 @@ class Versions(TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        package = self.root/'mkvoc_type_probe/vscode/package.json'
+        package = self.root/'extension/package.json'
         package.parent.mkdir(parents=True)
         package.write_text('{"version":"0.9.3"}', encoding='utf8')
-        self.source = self.root/'src/main.cpp'
+        self.source = self.root/'llvm/main.cpp'
         self.source.parent.mkdir()
         self.source.write_bytes(b'int first;')
         self.db = sqlite3.connect(self.root/'state.sqlite3')
@@ -56,7 +56,7 @@ class Versions(TestCase):
         self.assertNotEqual(one['program_id'],other['program_id'])
         code = one['program']['source']
         with ZipFile(self.root/'build/versions/sources'/(code+'.zip')) as z:
-            self.assertEqual(z.read('src/main.cpp'),b'int first;')
+            self.assertEqual(z.read('llvm/main.cpp'),b'int first;')
             self.assertEqual(ver.digest(json.loads(z.read('MANIFEST.json'))),code)
         self.assertEqual(len(list((self.root/'build/versions/sources').glob('*.zip'))),2)
 

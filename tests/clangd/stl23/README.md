@@ -57,7 +57,7 @@ cmake --build build/native/kwon-x64 --target kwon-clang-dev
 & $py -E -s -B -X utf8 tests/clangd/stl23/direct.py "$root/dev-direct-new"
 & $py -E -s -B -X utf8 tests/clangd/stl23/modules.py "$root/dev-modules-new"
 & $py -E -s -B -X utf8 tests/clangd/stl23/compare.py "$root/dev-compare-new"
-& $py -E -s -B -X utf8 mkvoc_type_probe/benchmarks/stl_ast_coverage.py "$root/dev-round44-170" --out "$root/dev-ast-new"
+& $py -E -s -B -X utf8 tools/probes/benchmarks/stl_ast_coverage.py "$root/dev-round44-170" --out "$root/dev-ast-new"
 
 # 可选的旧基线复现
 & $py -E -s -B -X utf8 tests/clangd/stl23/microsoft.py "$root/dev-msvc23-new"

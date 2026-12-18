@@ -1,0 +1,1147 @@
+{
+  "summary": {
+    "frontend": "cxx-frontend@1.1.27",
+    "files": 13,
+    "ifcs": 85,
+    "nodes": 33601,
+    "imports": 77,
+    "ambiguous": 28,
+    "placeholders": 141,
+    "positions": 163,
+    "diagnostics": [
+      {
+        "category": "include",
+        "message": "file 'cmath' not found",
+        "span": [
+          1,
+          10,
+          1,
+          11
+        ]
+      }
+    ],
+    "cases": 48,
+    "parse": {
+      "cross_src/form_with_results.ixx": {
+        "n": 40,
+        "p50_ms": 1.576,
+        "p95_ms": 2.454
+      },
+      "llvm/main_layout.ixx": {
+        "n": 40,
+        "p50_ms": 6.743,
+        "p95_ms": 7.742
+      }
+    },
+    "edit": {
+      "n": 40,
+      "p50_ms": 13.378,
+      "p95_ms": 14.899
+    },
+    "cross": {
+      "edit_and_retype_two_roots": {
+        "n": 40,
+        "p50_ms": 4.178,
+        "p95_ms": 5.152
+      },
+      "including_two_path_queries": {
+        "n": 40,
+        "p50_ms": 9.406,
+        "p95_ms": 10.471
+      }
+    }
+  },
+  "sources": [
+    {
+      "path": "cross_src/form_with_results.ixx",
+      "sha256": "64bd90a7af14b7db3a8bb0136d4d5f6b698f23c073e9b2006507f6fa413cdad9",
+      "bytes": 693,
+      "nodes": 220,
+      "root": "ModuleUnit",
+      "imports": [
+        "import std;",
+        "import mkui;"
+      ],
+      "wrapped": false,
+      "adaptations": {},
+      "diagnostics": [],
+      "empty_declarators": 4,
+      "functions": 2,
+      "module": "voc.gui.shared_page_layout_templates.form_with_results",
+      "ifc_positions": {
+        "named": 2
+      }
+    },
+    {
+      "path": "cross_src/page_train.ixx",
+      "sha256": "cf8ce197e079cbc907491a463f22c7c8e299162f12347e6dc94a479644661734",
+      "bytes": 9624,
+      "nodes": 1464,
+      "root": "ModuleUnit",
+      "imports": [
+        "import std;",
+        "import mkui;",
+        "import voc.gui.desktop_state;",
+        "import voc.gui.components;",
+        "import voc.gui.shared_page_layout_templates.form_with_results;",
+        "import voc.workflows.conversion.speaker_manifest;"
+      ],
+      "wrapped": false,
+      "adaptations": {},
+      "diagnostics": [],
+      "empty_declarators": 2,
+      "functions": 28,
+      "module": "voc.gui.pages.rvc.training.page_train",
+      "ifc_positions": {
+        "named": 27,
+        "constructors": 1
+      }
+    },
+    {
+      "path": "cross_src/synthesis_api.ixx",
+      "sha256": "c0111e93b8667c5694bccd86be4ccf4f82d9cf76dc9632819ac29cad3affa803",
+      "bytes": 11874,
+      "nodes": 2299,
+      "root": "ModuleUnit",
+      "imports": [
+        "import std;",
+        "import mkui;",
+        "import voc.gui.pages.gsv.gsv_i18n;",
+        "import voc.gui.desktop_state;",
+        "import voc.gui.components;",
+        "import voc.gui.pages.gsv.data_tools.annotation.page_gsv_annotation;",
+        "import voc.gui.pages.gsv.data_tools.dataset.page_gsv_prepare;",
+        "import voc.gui.pages.gsv.data_tools.enhancement.page_gsv_enhance;",
+        "import voc.gui.pages.gsv.data_tools.slicing.page_gsv_slice;",
+        "import voc.gui.pages.gsv.data_tools.transcription.page_gsv_asr;",
+        "import voc.gui.pages.gsv.training.page_gsv_training;",
+        "import voc.gui.shared_page_layout_templates.form_with_results;",
+        "import voc.workflows.assets.models;"
+      ],
+      "wrapped": false,
+      "adaptations": {
+        "nested_declarator_range": 10,
+        "ambiguous_statement": 10
+      },
+      "diagnostics": [],
+      "empty_declarators": 7,
+      "functions": 34,
+      "module": "voc.gui.pages.gsv.synthesis",
+      "ifc_positions": {
+        "named": 33,
+        "constructors": 1
+      }
+    },
+    {
+      "path": "llvm/components_api.ixx",
+      "sha256": "992603f51ca0a87cda144c0f75caf4eaf6dc0c7765c4ad2f76ab85080558d969",
+      "bytes": 12265,
+      "nodes": 3685,
+      "root": "ModuleUnit",
+      "imports": [
+        "import std;",
+        "import mkui;",
+        "import voc.gui.desktop_state;",
+        "import voc.gui.shared_page_layout_templates.form_with_results;",
+        "import voc.audio.buffer.audio_clip;",
+        "import voc.gui.theme;",
+        "import voc.workflows;"
+      ],
+      "wrapped": false,
+      "adaptations": {
+        "nested_declarator_range": 3,
+        "ambiguous_statement": 3
+      },
+      "diagnostics": [],
+      "empty_declarators": 5,
+      "functions": 25,
+      "module": "voc.gui.components",
+      "ifc_positions": {
+        "named": 22,
+        "constructors": 3
+      }
+    },
+    {
+      "path": "llvm/main_layout.ixx",
+      "sha256": "119748b94b0ffd23977d86e5acd882e3785f13cce877367ada3f12f078d166a0",
+      "bytes": 3560,
+      "nodes": 836,
+      "root": "ModuleUnit",
+      "imports": [
+        "import std;",
+        "import mkui;",
+        "import voc.gui.page_catalog;"
+      ],
+      "wrapped": false,
+      "adaptations": {
+        "nested_declarator_range": 2,
+        "ambiguous_statement": 2
+      },
+      "diagnostics": [],
+      "empty_declarators": 4,
+      "functions": 12,
+      "module": "voc.gui.main_layout",
+      "ifc_positions": {
+        "named": 12
+      }
+    },
+    {
+      "path": "llvm/main_window.cpp",
+      "sha256": "1667cd336ca696299d64bf540711d7fe5d7945541ba15e36336f453a2452dd1e",
+      "bytes": 4082,
+      "nodes": 1213,
+      "root": "TranslationUnit",
+      "imports": [
+        "import std;",
+        "import mkui;",
+        "import voc.gui.desktop_state;",
+        "import voc.gui.components;",
+        "import voc.gui.platform;",
+        "import voc.gui.main_window;",
+        "import voc.gui.theme;",
+        "import voc.gui.ui_dispatcher;",
+        "import voc.foundation.paths;",
+        "import voc.foundation.text;"
+      ],
+      "wrapped": true,
+      "adaptations": {
+        "nested_declarator_range": 5,
+        "ambiguous_statement": 5
+      },
+      "diagnostics": [],
+      "empty_declarators": 2,
+      "functions": 6
+    },
+    {
+      "path": "llvm/main_window.ixx",
+      "sha256": "2dd17465b689f3e8d1eff988ca45aa8f66a313aca6fa50f6fb07a0b89e79be88",
+      "bytes": 1064,
+      "nodes": 354,
+      "root": "ModuleUnit",
+      "imports": [
+        "import std;",
+        "import mkui;",
+        "import voc.gui.main_layout;"
+      ],
+      "wrapped": false,
+      "adaptations": {},
+      "diagnostics": [],
+      "empty_declarators": 6,
+      "functions": 2,
+      "module": "voc.gui.main_window",
+      "ifc_positions": {
+        "named": 2
+      }
+    },
+    {
+      "path": "llvm/page.ixx",
+      "sha256": "39aae08ae548e4c9daaf9bd506ea0af4d5fc5ee45ca4e17860c7e6bd2603b0a0",
+      "bytes": 10579,
+      "nodes": 1859,
+      "root": "ModuleUnit",
+      "imports": [
+        "import std;",
+        "import mkui;",
+        "import voc.gui.desktop_state;",
+        "import voc.gui.components;"
+      ],
+      "wrapped": false,
+      "adaptations": {},
+      "diagnostics": [],
+      "empty_declarators": 4,
+      "functions": 23,
+      "module": "voc.gui.pages.system.settings.page",
+      "ifc_positions": {
+        "named": 22,
+        "constructors": 1
+      }
+    },
+    {
+      "path": "llvm/pages_settings.cpp",
+      "sha256": "921005a70556b00668799d1803ffc22b734d5a6024029c596fce2abfc605b26e",
+      "bytes": 38831,
+      "nodes": 10315,
+      "root": "TranslationUnit",
+      "imports": [
+        "import std;",
+        "import mkui;",
+        "import voc.gui.desktop_state;",
+        "import voc.gui.components;",
+        "import voc.gui.pages.system.settings.page;",
+        "import voc.gui.platform;",
+        "import voc.gui.theme;",
+        "import voc.foundation.paths;",
+        "import voc.foundation.text;"
+      ],
+      "wrapped": true,
+      "adaptations": {
+        "nested_declarator_range": 4,
+        "ambiguous_statement": 4
+      },
+      "diagnostics": [],
+      "empty_declarators": 23,
+      "functions": 9
+    },
+    {
+      "path": "llvm/rvc_api.ixx",
+      "sha256": "68a3483fef73352159a00aae09ce552cba865118e20d7583a253617cc15fab0f",
+      "bytes": 17510,
+      "nodes": 2959,
+      "root": "ModuleUnit",
+      "imports": [
+        "import std;"
+      ],
+      "wrapped": false,
+      "adaptations": {},
+      "diagnostics": [],
+      "empty_declarators": 24,
+      "functions": 11,
+      "module": "voc.inference.service.rvc",
+      "ifc_positions": {
+        "constructors": 4,
+        "named": 7
+      }
+    },
+    {
+      "path": "llvm/rvc_conversion.cpp",
+      "sha256": "5c786d5196ef38373c3eeb0b275c2bf080574d16f0a4e3e4f0e3ef0baba21a27",
+      "bytes": 18280,
+      "nodes": 3732,
+      "root": "TranslationUnit",
+      "imports": [
+        "import std;",
+        "import voc.inference.service.rvc.utilities;",
+        "import voc.workflows;",
+        "import voc.foundation.paths;",
+        "import voc.foundation.text;"
+      ],
+      "wrapped": true,
+      "adaptations": {
+        "nested_declarator_range": 4,
+        "ambiguous_statement": 4
+      },
+      "diagnostics": [
+        {
+          "category": "include",
+          "message": "file 'cmath' not found",
+          "span": [
+            1,
+            10,
+            1,
+            11
+          ]
+        }
+      ],
+      "empty_declarators": 15,
+      "functions": 10
+    },
+    {
+      "path": "llvm/tasks.ixx",
+      "sha256": "fb5c26f98b7135ef2f58a84d529536aa83417708fdc700037df11f4de75cd3ce",
+      "bytes": 1692,
+      "nodes": 413,
+      "root": "ModuleUnit",
+      "imports": [
+        "import std;"
+      ],
+      "wrapped": false,
+      "adaptations": {},
+      "diagnostics": [],
+      "empty_declarators": 12,
+      "functions": 3,
+      "module": "voc.tasks.tasks",
+      "ifc_positions": {
+        "named": 3
+      }
+    },
+    {
+      "path": "llvm/workflows_api.ixx",
+      "sha256": "7d9d7c404b86b06e479835e7f482f46682c7740e2f5aed51c18c596642be8040",
+      "bytes": 17955,
+      "nodes": 4252,
+      "root": "ModuleUnit",
+      "imports": [
+        "import std;",
+        "import gsv;",
+        "import voc.inference.service.gsv.synthesis_session;",
+        "import tvlib.runtime;",
+        "import voc.audio.playback.preview;",
+        "import voc.inference.service.rvc;",
+        "import voc.tasks.tasks;",
+        "import voc.training.service;",
+        "import voc.workflows.assets.models;",
+        "import voc.workflows.assets.voices.voice_library;",
+        "import voc.workflows.enhancement.separation_job;",
+        "import voc.workflows.settings.config;",
+        "import voc.workflows.workshop.voice_export;"
+      ],
+      "wrapped": false,
+      "adaptations": {},
+      "diagnostics": [],
+      "empty_declarators": 33,
+      "functions": 23,
+      "module": "voc.workflows",
+      "ifc_positions": {
+        "named": 23
+      }
+    }
+  ],
+  "syntax": {
+    "size_suffix": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "explicit_this": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "consteval_if": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "neg_consteval": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "subscript": {
+      "adaptations": {},
+      "subscript_fixes": 1,
+      "diagnostics": []
+    },
+    "static_ops": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "static_lambda": {
+      "adaptations": {
+        "implicit_lambda_parameters": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "attr_lambda": {
+      "adaptations": {
+        "lambda_front_attribute": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "auto_copy": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "auto_init": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "alias_init": {
+      "adaptations": {
+        "init_alias": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "end_label": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "assume": {
+      "adaptations": {
+        "assume": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "static_constexpr": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "elifdef": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "elifndef": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "warning": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": [
+        {
+          "category": "warning",
+          "message": "#warning Probe",
+          "span": [
+            1,
+            2,
+            1,
+            9
+          ]
+        }
+      ]
+    },
+    "named_escape": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "delim_escape": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "unicode": {
+      "adaptations": {
+        "unicode_identifier": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "requires": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "coroutine": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "nested_alias": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "template_lambda": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "explicit_inst": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "designated": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "msvc": {
+      "adaptations": {
+        "msvc_specifier": 2
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "partitions": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "fragment": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "empty_subscript": {
+      "adaptations": {
+        "empty_subscript": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "comma_subscript": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "attr_lambda_params": {
+      "adaptations": {
+        "lambda_front_attribute": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "static_template_lambda": {
+      "adaptations": {
+        "implicit_lambda_parameters": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "attr_and_static_lambda": {
+      "adaptations": {
+        "implicit_lambda_parameters": 1,
+        "lambda_front_attribute": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "switch_alias": {
+      "adaptations": {
+        "init_alias": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "for_alias": {
+      "adaptations": {
+        "init_alias": 1,
+        "nested_declarator_range": 1,
+        "ambiguous_statement": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "unicode_alias": {
+      "adaptations": {
+        "init_alias": 1,
+        "unicode_identifier": 2
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "nested_templates": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "ordinary_imports": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "string_and_comment": {
+      "adaptations": {
+        "raw_delimiter": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "member_template": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "user_suffix": {
+      "adaptations": {},
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "braced_subscript": {
+      "adaptations": {
+        "subscript_initializer_list": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "pack_subscript": {
+      "adaptations": {
+        "subscript_initializer_list": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "paren_subscript": {
+      "adaptations": {},
+      "subscript_fixes": 1,
+      "diagnostics": []
+    },
+    "multiline_raw": {
+      "adaptations": {
+        "raw_delimiter": 1
+      },
+      "subscript_fixes": 0,
+      "diagnostics": []
+    },
+    "recovery": {
+      "diagnostics": [
+        {
+          "category": "syntax",
+          "message": "expected an expression",
+          "span": [
+            1,
+            36,
+            1,
+            37
+          ]
+        }
+      ],
+      "retained": "after"
+    },
+    "coordinates": {
+      "line": 2,
+      "column": 29,
+      "utf8": 35,
+      "utf16": 29
+    }
+  },
+  "editor": {
+    "absence": {
+      "ifcs": 85,
+      "products": 7072,
+      "array_products": 5449,
+      "matches": {
+        "latencyLive_7Q93": {
+          "text": [],
+          "wide": [],
+          "constant": [],
+          "source": false
+        },
+        "latencyLive_7Q94": {
+          "text": [],
+          "wide": [],
+          "constant": [],
+          "source": false
+        },
+        "totals": {
+          "text": [],
+          "wide": [],
+          "constant": [
+            [
+              "voc.gui.main_layout",
+              58
+            ],
+            [
+              "voc.gui.main_layout",
+              63
+            ],
+            [
+              "voc.gui.main_layout",
+              220
+            ],
+            [
+              "voc.gui.main_layout",
+              221
+            ],
+            [
+              "voc.gui.main_window",
+              88
+            ]
+          ],
+          "source": true
+        }
+      }
+    },
+    "definition": {
+      "source": "main_layout.ixx",
+      "use": {
+        "kind": "NameId",
+        "slot": "unqualifiedId",
+        "start": {
+          "line": 87,
+          "column": 34,
+          "utf8": 33,
+          "utf16": 33
+        },
+        "end": {
+          "line": 87,
+          "column": 38,
+          "utf8": 37,
+          "utf16": 37
+        },
+        "attributes": {
+          "identifierLoc": "View"
+        }
+      },
+      "qualified": "Mk::ui::BoxSpec::View",
+      "module": "mkui-builder",
+      "location": "builder.cppm:168"
+    },
+    "not_use": "not the nested alias use",
+    "Label": "Mk::wg2::Label<\"latencyLive_7Q93\",void>&",
+    "Button": "Mk::wg2::Button<\"latencyLive_7Q93\",std::function<void()>,void>&",
+    "renamed": "Mk::wg2::Button<\"latencyLive_7Q94\",std::function<void()>,void>&",
+    "removed": "static_assert(idx . second == 1)",
+    "broken": "{'category': 'syntax', 'message': 'expected an expression', 'span': [38, 38, 38, 39]}",
+    "blocked": "no valid current view",
+    "missing": "static_assert(idx . second == 1)",
+    "warm_edit_and_query": {
+      "n": 40,
+      "p50_ms": 13.378,
+      "p95_ms": 14.899
+    }
+  },
+  "cross": {
+    "revisions": {
+      "original": [
+        {
+          "caller": "voc.gui.pages.gsv.synthesis",
+          "location": "synthesis_api.ixx:199",
+          "call_index": 275,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 2,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicVBoxStorage<\"gsvParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,M",
+            "chars": 46762,
+            "sha256": "f686709c84432d79f98fbda0b5730499ff2e800f50114f330774802520300122"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicVBoxStorage<\"gsvP",
+            "chars": 66619,
+            "sha256": "6919fd6b792141876417bdbe589ba0431d6212a51311c5eb186f4bc851451c89"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicVBox",
+            "chars": 66633,
+            "sha256": "91edd0d3ef69fc13d92687d1f3da6abc3ba0850426d5671356b38c3cf55e924f"
+          },
+          "equivalent_to_original": [
+            true,
+            true,
+            true
+          ],
+          "field_path": [
+            "gsvParamsCard",
+            "gsvParamsBody"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicVBoxStorage",
+            "prefix": "Mk::wg2::BasicVBoxStorage<\"gsvParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,Mk::wg2::detail::",
+            "chars": 9795,
+            "sha256": "0756b74dc6457adbea84033b2d78d7a910a04190072cf9cf7cb13add99efaaef"
+          },
+          "lvalue": true
+        },
+        {
+          "caller": "voc.gui.pages.rvc.training.page_train",
+          "location": "page_train.ixx:245",
+          "call_index": 369,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 1,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicVBoxStorage<\"trainParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",vo",
+            "chars": 40395,
+            "sha256": "80dd3d482d8a8bfb7716ef83723fa3faa3263929cb38a0bfd1a6c5fe03b76c35"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::BasicVBoxStorage<\"",
+            "chars": 57786,
+            "sha256": "a31f2252faa99d1d48b3797a6b6b9e0e203285a1d377f21b70003a70a8243a63"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::Basic",
+            "chars": 57800,
+            "sha256": "8b94e3d57e1267177752a4ff818103e622c9ba5945c58de11f399a7d0572cbe3"
+          },
+          "equivalent_to_original": [
+            true,
+            true,
+            true
+          ],
+          "field_path": [
+            "trainParamsCard",
+            "trainParamsBody"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicVBoxStorage",
+            "prefix": "Mk::wg2::BasicVBoxStorage<\"trainParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",void,Mk::wg2::deta",
+            "chars": 8559,
+            "sha256": "f1466cc85b4a2cc2e90f63d4a6d6308e5ddbedfe99403fb3fe5042b93c1127a8"
+          },
+          "lvalue": true
+        }
+      ],
+      "row": [
+        {
+          "caller": "voc.gui.pages.gsv.synthesis",
+          "location": "synthesis_api.ixx:199",
+          "call_index": 275,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 2,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,M",
+            "chars": 46762,
+            "sha256": "ed80256c2107caaad78ca3242946ffe3327f75cb3e0cf9947f15b51bb28a6346"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicHBoxStorage<\"gsvP",
+            "chars": 66619,
+            "sha256": "ce31024596a7dc42da1958181c6bae82798ea33658cef7f2a32dae37aeaaacf2"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicHBox",
+            "chars": 66633,
+            "sha256": "c75d81a152d04f297295fc309610bd1f6129b5d61131e0dcdfcc3f48a22b787a"
+          },
+          "equivalent_to_original": [
+            false,
+            false,
+            false
+          ],
+          "field_path": [
+            "gsvParamsCard",
+            "gsvParamsBody"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicHBoxStorage",
+            "prefix": "Mk::wg2::BasicHBoxStorage<\"gsvParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,Mk::wg2::detail::",
+            "chars": 9795,
+            "sha256": "4415949cd6509f015213aed91b08517a4c9b6ace3919553753213661d4ab899a"
+          },
+          "lvalue": true
+        },
+        {
+          "caller": "voc.gui.pages.rvc.training.page_train",
+          "location": "page_train.ixx:245",
+          "call_index": 369,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 1,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",vo",
+            "chars": 40395,
+            "sha256": "6ab427751cea88b573ac54a1a340799dc8ceb846e0397cef2e6c66c3baa937f8"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::BasicHBoxStorage<\"",
+            "chars": 57786,
+            "sha256": "61286773350c1f5f3043076f098fe00f971ac15d01388599efe80d64866c8a2a"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::Basic",
+            "chars": 57800,
+            "sha256": "39ca522c6ddb4a6ad7aeb7819c351630a0d9bd0b82183905506d742de47103fb"
+          },
+          "equivalent_to_original": [
+            false,
+            false,
+            false
+          ],
+          "field_path": [
+            "trainParamsCard",
+            "trainParamsBody"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicHBoxStorage",
+            "prefix": "Mk::wg2::BasicHBoxStorage<\"trainParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",void,Mk::wg2::deta",
+            "chars": 8559,
+            "sha256": "bcafdc9b223aaf06ab9e32a08a8cb3c1cd49752fbb06127664a84f838bcc4b08"
+          },
+          "lvalue": true
+        }
+      ],
+      "scroll": [
+        {
+          "caller": "voc.gui.pages.gsv.synthesis",
+          "location": "synthesis_api.ixx:199",
+          "call_index": 275,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 2,
+          "result": {
+            "name": "Mk::ui::ChildrenSpec",
+            "prefix": "Mk::ui::ChildrenSpec<Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicVBoxStorage<\"gsvParamsCol\",vo",
+            "chars": 36077,
+            "sha256": "4b58b657edceeec2f5b94904003d5bc00b4fd0523307aad4c0238a24618bbe4a"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicSubWindowStorage<",
+            "chars": 54882,
+            "sha256": "f287c1e9c3ec2c12ad19235b5e5fa898bcb6a78d0c4d8b919fe320727121a4c0"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicSubW",
+            "chars": 54896,
+            "sha256": "75781652bfc178170b59fd608d271b0ad230f77b02e58bde47279c97d4993170"
+          },
+          "equivalent_to_original": [
+            false,
+            false,
+            false
+          ],
+          "field_path": [
+            "gsvParamsCard",
+            "gsvParamsScroll"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicSubWindowStorage",
+            "prefix": "Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicVBoxStorage<\"gsvParamsCol\",void,Mk::wg2::detail::R",
+            "chars": 9269,
+            "sha256": "a287ac71d6f209100f8011d859a2668c08a4b2491a636f63709b959f1c1a1afb"
+          },
+          "lvalue": true,
+          "rejected_old_path": "static_assert(detail :: childIdMatches < Child , Key > ( ))"
+        },
+        {
+          "caller": "voc.gui.pages.rvc.training.page_train",
+          "location": "page_train.ixx:245",
+          "call_index": 369,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 1,
+          "result": {
+            "name": "Mk::ui::ChildrenSpec",
+            "prefix": "Mk::ui::ChildrenSpec<Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicVBoxStorage<\"trainParamsCol",
+            "chars": 31018,
+            "sha256": "9ec7deae6b57959eb8d6a66246989e8df37810024f6fefab0b046deb4b622482"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::BasicSubWindowStor",
+            "chars": 47483,
+            "sha256": "21f6b84cca059dadf0bb05dfae33959639561f27ae54a3a11f5db1acf63c13bf"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::Basic",
+            "chars": 47497,
+            "sha256": "f47b47d8d87c1d68d1bece5e049d7406aa5188cee20e28dd93a1a589fa6a1b96"
+          },
+          "equivalent_to_original": [
+            false,
+            false,
+            false
+          ],
+          "field_path": [
+            "trainParamsCard",
+            "trainParamsScroll"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicSubWindowStorage",
+            "prefix": "Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicVBoxStorage<\"trainParamsCol\",void,Mk::wg2::detai",
+            "chars": 8096,
+            "sha256": "fce57c6be25a798a62b8bfe0a6b1ae52d0fb4671297a6cb2348b366db6510f8d"
+          },
+          "lvalue": true,
+          "rejected_old_path": "static_assert(detail :: childIdMatches < Child , Key > ( ))"
+        }
+      ],
+      "content": [
+        {
+          "caller": "voc.gui.pages.gsv.synthesis",
+          "location": "synthesis_api.ixx:199",
+          "call_index": 275,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 2,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicVBoxStorage<\"gsvParamsCol\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::detail::ComponentStorage<\"gsvParamsTitle\",voc::",
+            "chars": 26785,
+            "sha256": "d71f8057618ff9d3d34e67ca87a7bf06d827cdec743c01a60433cbe58fbf7cfb"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicVBoxStorage<\"gsvP",
+            "chars": 45406,
+            "sha256": "dc62e7ebcfc11eed8819cf93e13ae7708dfe5aa13c0918efcb788736759a616e"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicVBox",
+            "chars": 45420,
+            "sha256": "e1593080d63d09eaf29a814429778c0d3ccbaea5d89057447f7bfa5d32545ad5"
+          },
+          "equivalent_to_original": [
+            false,
+            false,
+            false
+          ],
+          "field_path": [
+            "gsvParamsCard",
+            "gsvParamsCol"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicVBoxStorage",
+            "prefix": "Mk::wg2::BasicVBoxStorage<\"gsvParamsCol\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::detail::ComponentStorage<\"gsvParamsTitle\",voc::ui::SectionTitle",
+            "chars": 9177,
+            "sha256": "7e96090247eb4ef7871f5699f0fe623fd6708e2e1bad678646198b87d4688a38"
+          },
+          "lvalue": true,
+          "rejected_old_path": "static_assert(detail :: childIdMatches < Child , Key > ( ))"
+        },
+        {
+          "caller": "voc.gui.pages.rvc.training.page_train",
+          "location": "page_train.ixx:245",
+          "call_index": 369,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 1,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicVBoxStorage<\"trainParamsCol\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::detail::ComponentStorage<\"trainParamsTitle\",v",
+            "chars": 22899,
+            "sha256": "e963f18f216ab3ca924ad129df1c273ca695ba1635f2f2c43277f85f460e6e4c"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::BasicVBoxStorage<\"",
+            "chars": 39176,
+            "sha256": "035bc190d419603d207bfca1a339b86147dcefca8eea5cc9e042699cec204f8f"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::Basic",
+            "chars": 39190,
+            "sha256": "4bb3c910e1fe27c6cbc5776cc27e1f9361eff9b9eaf86b83a2a6532acce643d2"
+          },
+          "equivalent_to_original": [
+            false,
+            false,
+            false
+          ],
+          "field_path": [
+            "trainParamsCard",
+            "trainParamsCol"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicVBoxStorage",
+            "prefix": "Mk::wg2::BasicVBoxStorage<\"trainParamsCol\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::detail::ComponentStorage<\"trainParamsTitle\",voc::ui::SectionT",
+            "chars": 8002,
+            "sha256": "553cb8a2923cf0400ba4bd853a106d267cf1ebbeac6ce7aafe4a1abdea7d261e"
+          },
+          "lvalue": true,
+          "rejected_old_path": "static_assert(detail :: childIdMatches < Child , Key > ( ))"
+        }
+      ]
+    },
+    "failed": [
+      "ReturnStatement at line 15 has 0 expression children",
+      "{'category': 'syntax', 'message': 'expected an expression', 'span': [15, 31, 15, 32]}"
+    ],
+    "restored": true,
+    "unchanged": 6,
+    "warm": {
+      "edit_and_retype_two_roots": {
+        "n": 40,
+        "p50_ms": 4.178,
+        "p95_ms": 5.152
+      },
+      "including_two_path_queries": {
+        "n": 40,
+        "p50_ms": 9.406,
+        "p95_ms": 10.471
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ const {adapter,exe,base}=require('./dev'); const {loadProject}=require(path.join
 const arg=(name,def)=>{const a=process.argv.find(x=>x.startsWith('--'+name+'='));return a?Number(a.split('=')[1]):def;};
 const count=arg('count',96), jobs=arg('jobs',4), timeoutMs=arg('timeout',120000);
 (async()=>{
- const root=process.env.KWON_VOC_ROOT || path.join(require('node:os').homedir(),'Desktop','mkvoc','code'); const raw=JSON.parse(fs.readFileSync('mkvoc_type_probe/source_roots.json','utf8').replace(/^\uFEFF/,'')); const expandPath=s=>s.replace(/%([^%]+)%/g,(_,n)=>process.env[n] || (n==='USERPROFILE'?require('node:os').homedir():'')); const roots=Object.fromEntries(Object.entries(raw).map(([k,v])=>[expandPath(k),expandPath(v)]));
+ const root=process.env.KWON_VOC_ROOT || path.join(require('node:os').homedir(),'Desktop','mkvoc','code'); const raw=JSON.parse(fs.readFileSync('tools/probes/source_roots.json','utf8').replace(/^\uFEFF/,'')); const expandPath=s=>s.replace(/%([^%]+)%/g,(_,n)=>process.env[n] || (n==='USERPROFILE'?require('node:os').homedir():'')); const roots=Object.fromEntries(Object.entries(raw).map(([k,v])=>[expandPath(k),expandPath(v)]));
  const project=await loadProject(root,{buildDirectory:path.join(root,'out/build/default'),sourceRoots:Object.entries(roots)});
  const files=[...new Set(project.commands.map(c=>c.file))].filter(f=>/\.(cpp|ixx|cppm|cc|cxx)$/i.test(f)&&path.resolve(f).toLowerCase().startsWith(path.resolve(root).toLowerCase())).sort();
  const selected=[]; for(let i=0;i<Math.min(count,files.length);i++)selected.push(files[Math.floor(i*files.length/Math.min(count,files.length))]);

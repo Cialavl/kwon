@@ -69,7 +69,7 @@ async function measure(project,trial) {
         assert.ok(samples[0].available>=8*1024**3 && samples[0].commitFree>=8*1024**3,
             'Not enough memory for an isolated foreground comparison');
         const files=['backend/models/ctranslate2/whisper/native.cpp',
-            'backend/models/torch/rvc/common/src/core/precision.cpp',
+            'backend/models/torch/rvc/common/llvm/core/precision.cpp',
             'app/gui/pages/gsv/synthesis/pages_gsv.cpp'].map(f=>path.join(root,f));
         const token={isCancellationRequested:false,onCancellationRequested:()=>({dispose(){}})};
         const begin=Date.now();

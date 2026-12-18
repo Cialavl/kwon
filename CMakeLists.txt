@@ -8,8 +8,8 @@ add_custom_target(kwon-clangd
             ${CMAKE_COMMAND} --build "${LLVM_BUILD}" --target clangd clang-resource-headers --parallel 12
     COMMAND ${CMAKE_COMMAND} -E make_directory "${LLVM_BUILD}/lib/clang/23/share/clang/Basic"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${CMAKE_SOURCE_DIR}/third_party/llvm-project/clang/include/clang/Basic/Builtins.td"
-            "${CMAKE_SOURCE_DIR}/third_party/llvm-project/clang/include/clang/Basic/BuiltinsBase.td"
+            "${CMAKE_SOURCE_DIR}/llvm/clang/include/clang/Basic/Builtins.td"
+            "${CMAKE_SOURCE_DIR}/llvm/clang/include/clang/Basic/BuiltinsBase.td"
             "${LLVM_BUILD}/lib/clang/23/share/clang/Basic"
     VERBATIM USES_TERMINAL)
 add_custom_target(kwon-vsix

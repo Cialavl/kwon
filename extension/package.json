@@ -1,0 +1,317 @@
+{
+  "name": "kwon-cpp-ifc",
+  "publisher": "kwon-local",
+  "displayName": "Kwon C++ AST / IFC",
+  "description": "C++ 原生大纲、语义着色、查找引用、模块跳转、类型悬停、成员补全、按需 MSVC 检查和可选本地图片背景。",
+  "version": "0.10.88",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:cpp",
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "configuration": [
+      {
+        "title": "Kwon 代码分析",
+        "properties": {
+          "kwon.cpp.buildDirectory": {
+            "type": "string",
+            "default": "",
+            "scope": "resource",
+            "description": "CMake 构建目录。留空时从预设和工程目录发现。"
+          },
+          "kwon.cpp.configuration": {
+            "type": "string",
+            "default": "",
+            "scope": "resource",
+            "description": "活动构建配置，例如 Debug 或 Release。"
+          },
+          "kwon.cpp.target": {
+            "type": "string",
+            "default": "",
+            "scope": "resource",
+            "description": "同一文件参与多个目标时指定活动 CMake 目标。"
+          }
+        }
+      },
+      {
+        "title": "Kwon 背景",
+        "scope": "application",
+        "properties": {
+          "kwon.background.enabled": {
+            "order": 1,
+            "type": "boolean",
+            "default": false,
+            "markdownDescription": "在 VS Code 工作台显示本地背景。[选择图片文件夹](command:kwon.background.chooseFolder)或[选择单张图片](command:kwon.background.chooseImage)后自动开启。关闭即恢复原主题。此功能依赖桌面版内部样式，升级后可能失效。"
+          },
+          "kwon.background.folder": {
+            "order": 2,
+            "type": "string",
+            "default": "",
+            "scope": "machine",
+            "markdownDescription": "本机图片文件夹或单张图片的绝对路径。只读当前目录内的 PNG、JPEG、WebP，单张最大 24 MiB。[更换目录](command:kwon.background.chooseFolder)"
+          },
+          "kwon.background.opacity": {
+            "order": 3,
+            "type": "number",
+            "default": 12,
+            "minimum": 0,
+            "maximum": 100,
+            "description": "图片不透明度（%）。0 完全透明，100 完全不透明。推荐 8–18，文字和选区保持原样。"
+          },
+          "kwon.background.intervalSeconds": {
+            "order": 4,
+            "type": "integer",
+            "default": 300,
+            "minimum": 0,
+            "maximum": 86400,
+            "markdownDescription": "轮换间隔（秒）。默认 5 分钟，0 仅手动，低于 5 秒按 5 秒处理。[下一张图片](command:kwon.background.next)"
+          },
+          "kwon.background.transitionMs": {
+            "order": 5,
+            "type": "integer",
+            "default": 800,
+            "minimum": 0,
+            "maximum": 3000,
+            "description": "切换图片时的交叉淡化时长（毫秒）。手动切图和自动轮换都生效，设为 0 立即切换。"
+          },
+          "kwon.background.order": {
+            "order": 6,
+            "type": "string",
+            "enum": [
+              "sequence",
+              "shuffle"
+            ],
+            "default": "sequence",
+            "enumDescriptions": [
+              "按文件名自然排序。",
+              "每轮随机打乱，有多张可用图片时避免连续重复。"
+            ],
+            "description": "图片切换顺序。"
+          },
+          "kwon.background.fit": {
+            "order": 7,
+            "type": "string",
+            "enum": [
+              "cover",
+              "contain"
+            ],
+            "default": "cover",
+            "enumDescriptions": [
+              "等比例铺满，居中裁切。",
+              "完整显示，空白处保留主题底色。"
+            ],
+            "description": "图片适配方式。"
+          },
+          "kwon.background.scope": {
+            "order": 8,
+            "type": "string",
+            "enum": [
+              "workbench",
+              "editor"
+            ],
+            "default": "workbench",
+            "enumDescriptions": [
+              "整张图片贯穿标题栏、侧栏、编辑器、底部面板和状态栏。",
+              "仅在代码编辑区显示。"
+            ],
+            "description": "背景显示区域。"
+          }
+        }
+      }
+    ],
+    "colors": [
+      {
+        "id": "kwon.outlineTargetBackground",
+        "description": "Kwon 大纲跳转目标行的底色",
+        "defaults": {
+          "dark": "#388DFF40",
+          "light": "#1375E52B",
+          "highContrast": "#47ABFF33",
+          "highContrastLight": "#0057CA24"
+        }
+      },
+      {
+        "id": "kwon.outlineTargetBorder",
+        "description": "Kwon 大纲跳转目标行的左侧标记",
+        "defaults": {
+          "dark": "#6DD9FF",
+          "light": "#005ABD",
+          "highContrast": "#FFFF00",
+          "highContrastLight": "#001F92"
+        }
+      }
+    ],
+    "themes": [
+      {
+        "label": "Kwon Tide",
+        "uiTheme": "vs-dark",
+        "path": "./themes/tide.json"
+      }
+    ],
+    "configurationDefaults": {
+      "editor.semanticTokenColorCustomizations": {
+        "[Visual Studio 2017 Dark - C++]": {
+          "rules": {
+            "namespace:cpp": "#B9B4EA",
+            "class:cpp": "#58D0B3",
+            "struct:cpp": "#76D8C6",
+            "type:cpp": "#76D8C6",
+            "interface:cpp": "#93C8E5",
+            "typeParameter:cpp": {
+              "foreground": "#B6CCFF",
+              "italic": true
+            },
+            "enum:cpp": "#72D4AE",
+            "enumMember:cpp": "#B9D993",
+            "function:cpp": "#F1B68D",
+            "method:cpp": "#EADB96",
+            "method.classConstructor:cpp": "#76D8C6",
+            "property:cpp": "#89C9FF",
+            "parameter:cpp": "#F2B7D1",
+            "variable:cpp": "#D7DBE1",
+            "variable.local:cpp": "#C1E4FF",
+            "variable.readonly:cpp": "#AFCFFE",
+            "macro:cpp": "#CBA8E1",
+            "*.inactive:cpp": {
+              "italic": true
+            }
+          }
+        }
+      }
+    },
+    "semanticTokenModifiers": [
+      {
+        "id": "local",
+        "description": "函数内的局部变量和捕获"
+      },
+      {
+        "id": "inactive",
+        "description": "当前编译配置未启用的分支"
+      },
+      {
+        "id": "classConstructor",
+        "description": "类与结构体的构造函数"
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "cpp",
+        "scopes": {
+          "macro": [
+            "entity.name.function.preprocessor.cpp"
+          ],
+          "property": [
+            "variable.other.property.cpp"
+          ],
+          "enumMember": [
+            "variable.other.enummember.cpp"
+          ],
+          "variable.local": [
+            "variable.other.local.cpp"
+          ]
+        }
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "kwon.cpp.goToDefinition",
+        "key": "f12",
+        "when": "editorTextFocus && editorLangId == cpp && resourceScheme == file && isWorkspaceTrusted && !isInDiffEditor && !inPeekEditor && !isInEmbeddedEditor"
+      }
+    ],
+    "commands": [
+      {
+        "command": "kwon.background.chooseFolder",
+        "title": "选择图片文件夹",
+        "category": "Kwon 背景"
+      },
+      {
+        "command": "kwon.background.chooseImage",
+        "title": "选择单张图片",
+        "category": "Kwon 背景"
+      },
+      {
+        "command": "kwon.background.next",
+        "title": "下一张图片",
+        "category": "Kwon 背景"
+      },
+      {
+        "command": "kwon.background.toggle",
+        "title": "开启或关闭图片背景",
+        "category": "Kwon 背景"
+      },
+      {
+        "command": "kwon.cpp.goToDefinition",
+        "title": "Kwon: 转到定义（外部源码只读预览）",
+        "enablement": "editorLangId == cpp && isWorkspaceTrusted && resourceScheme == file"
+      },
+      {
+        "command": "kwon.cpp.allowExternalEdits",
+        "title": "Kwon: 解除外部源码只读并保留标签（当前会话）",
+        "enablement": "kwon.externalReadonly && editorReadonly && isWorkspaceTrusted && resourceScheme == file"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "kwon.cpp.goToDefinition",
+          "when": "editorLangId == cpp"
+        },
+        {
+          "command": "kwon.cpp.allowExternalEdits",
+          "when": "kwon.externalReadonly && editorReadonly"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "kwon.cpp.allowExternalEdits",
+          "when": "kwon.externalReadonly && editorReadonly",
+          "group": "navigation@22"
+        }
+      ]
+    },
+    "languages": [
+      {
+        "id": "cpp",
+        "extensions": [
+          ".ixx",
+          ".cppm",
+          ".cxxm",
+          ".ccm"
+        ]
+      }
+    ]
+  },
+  "files": [
+    "extension.js",
+    "frontend.js",
+    "navigationTabs.js",
+    "background.js",
+    "backgroundImages.js",
+    "README.md",
+    "themes/tide.json",
+    "clangd.js",
+    "nativeNavigation.js",
+    "nativeProviders.js",
+    "project.js",
+    "cmake.js",
+    "targets.js",
+    "native/**"
+  ]
+}

@@ -31,7 +31,7 @@ if ($LASTEXITCODE) { throw '全量请求未完成' }
 $exe = 'C:/No_Install_Apps/python/.pixi/envs/default/python.exe'
 & $exe -E -s -B -X utf8 tools/releases.py show T20261216.1
 & $exe -E -s -B -X utf8 tools/releases.py show 0.9.4
-$pkg = 'build/mkvoc_type_probe/vscode/kwon-cpp-ifc-0.9.4.vsix'
+$pkg = 'build/extension/kwon-cpp-ifc-0.9.4.vsix'
 & $exe -E -s -B -X utf8 tools/releases.py plan T20261216.1 $pkg
 ```
 
@@ -81,17 +81,17 @@ $versions = 'tools/versions.py'
 
 STL 后续审计失败时，已完成部分保留原始版本。若各部分的版本不一致，列表显示 `mixed`，可用 `show` 查看 `portions` 与错误信息。此类记录不能作为完整结果合并。
 
-[版本实现](../mkvoc_type_probe/run_version.py)列出了源码范围和运行时文件。采集常用 Python、Node、C++ 前端、文法绑定与 libclang 文件的摘要。缺失项不能当作已验证依赖。ZIP 不包含完整 SDK、第三方源码、运行时二进制、全部环境变量、正式库或已安装的 VSIX。
+[版本实现](../tools/probes/run_version.py)列出了源码范围和运行时文件。采集常用 Python、Node、C++ 前端、文法绑定与 libclang 文件的摘要。缺失项不能当作已验证依赖。ZIP 不包含完整 SDK、第三方源码、运行时二进制、全部环境变量、正式库或已安装的 VSIX。
 
 ## 选测试入口
 
 | 输入 | 执行与存储 | 版本对应的边界 |
 | --- | --- | --- |
 | 原生协议 P2 | [定向输入](protocol/cases.py) · [进程回放器](../tools/replay/protocol.py) · [命令和结果](../docs/native-p2.md)。本机记录在 `build/native/replay/<批次>/` | 只覆盖协议与小型导航样例。结果按源码、服务二进制、数据摘要分开记录，不加入旧全量基线 |
-| MSVC C++23 标准库 | [完整步骤](../mkvoc_type_probe/benchmarks/stl_physical.md) · [回归库](../mkvoc_type_probe/f12_history.md) · `build/mkvoc_type_probe/f12-history/verified.sqlite3` | `stl_cycle.py run` 核实 SDK 头文件和已复核参照。主测和补测须同一版本。独立的 `cases` 记录输入文件摘要。写入 `runs.info.version` |
-| OpenCV 构建后 F12 | [原测试流程](../mkvoc_type_probe/benchmarks/opencv_092.md) · `build/opencv-5.1.0/f12/results.sqlite3` | 记录源码、构建配置、构建日志、文件清单、逐点输入和选区。Kwon 与 LLVM 各用不同标签，在各自批次开始时登记到 `kwon_versions` |
-| OpenCV 内部快速解析 | [opencv_fast.py](../mkvoc_type_probe/benchmarks/opencv_fast.py) · 同目录 `<批次>.sqlite3` | 独立保存选中文件、分组和旧诊断数量的组合摘要。只有 `--all` 完成全文件处理才能标为全量。依赖旧库里的 `kwon093final` 和 `llvm092` 分组数据 |
-| 其他固定项目 | [30 项固定源码清单](../mkvoc_type_probe/benchmarks/fixed_sources.md) | 先核对锁定输入。尚未自动接入上述批次登记的旧脚本不能当成已登记套件 |
+| MSVC C++23 标准库 | [完整步骤](../tools/probes/benchmarks/stl_physical.md) · [回归库](../tools/probes/f12_history.md) · `build/mkvoc_type_probe/f12-history/verified.sqlite3` | `stl_cycle.py run` 核实 SDK 头文件和已复核参照。主测和补测须同一版本。独立的 `cases` 记录输入文件摘要。写入 `runs.info.version` |
+| OpenCV 构建后 F12 | [原测试流程](../tools/probes/benchmarks/opencv_092.md) · `build/opencv-5.1.0/f12/results.sqlite3` | 记录源码、构建配置、构建日志、文件清单、逐点输入和选区。Kwon 与 LLVM 各用不同标签，在各自批次开始时登记到 `kwon_versions` |
+| OpenCV 内部快速解析 | [opencv_fast.py](../tools/probes/benchmarks/opencv_fast.py) · 同目录 `<批次>.sqlite3` | 独立保存选中文件、分组和旧诊断数量的组合摘要。只有 `--all` 完成全文件处理才能标为全量。依赖旧库里的 `kwon093final` 和 `llvm092` 分组数据 |
+| 其他固定项目 | [30 项固定源码清单](../tools/probes/benchmarks/fixed_sources.md) | 先核对锁定输入。尚未自动接入上述批次登记的旧脚本不能当成已登记套件 |
 | 桌面工程 `mkui_learn`、`mkvoc\code` 和依赖 `imgui_mk` | 只检查当前功能，见[示例脚本](clangd/lessons.js)和[当前工程脚本](clangd/mkvoc.js) | 不做回归，不写测试数据库或版本登记，不与旧快照对比 |
 
 ## 一次新旧版本对照
@@ -100,7 +100,7 @@ STL 后续审计失败时，已完成部分保留原始版本。若各部分的�
 
 ```powershell
 $exe = 'C:/No_Install_Apps/python/.pixi/envs/default/python.exe'
-$bench = 'mkvoc_type_probe/benchmarks'
+$bench = 'tools/probes/benchmarks'
 $id = Get-Date -Format 'yyyyMMdd-HHmmss'
 & $exe -E -s -B -X utf8 "$bench/opencv_built.py" kwon --label "kwon-$id"
 & $exe -E -s -B -X utf8 "$bench/opencv_trace_reference.py" --label "llvm-$id"

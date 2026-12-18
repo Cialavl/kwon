@@ -10,7 +10,7 @@ const read = f => fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'').replace(/\r\n/
 const manifest = JSON.parse(read('build/mkvoc_type_probe/stdlib-f12/native/manifest.json'));
 const files = new Map(manifest.files.map(f => [path.basename(f.path),f.path]));
 const table = path.resolve(path.dirname(exe),'../lib/clang/23/share/clang/Basic/Builtins.td');
-assert.equal(read(table),read('third_party/llvm-project/clang/include/clang/Basic/Builtins.td'));
+assert.equal(read(table),read('llvm/clang/include/clang/Basic/Builtins.td'));
 const root = fs.mkdtempSync(path.join(base,'dev-sdk-modes-'));
 const main = path.join(root,'main.cpp');
 const cl = path.resolve(manifest.vc,'../bin/Hostx64/x64/cl.exe');
@@ -208,7 +208,7 @@ async function run() {
             assert.ok(hits.length && hits.every(t => key(t.target)!==key(files.get('xutility')) ||
                 !forwarders.includes(t.line)), 'recursive candidate for '+word);
         }
-        for (const item of JSON.parse(read('mkvoc_type_probe/stl_absent_cases.json'))) {
+        for (const item of JSON.parse(read('tools/probes/stl_absent_cases.json'))) {
             if (item.kind==='absent')
                 assert.deepEqual(await query(...item.source),item.expected,item.evidence);
         }

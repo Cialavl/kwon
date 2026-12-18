@@ -4,7 +4,7 @@ const {loadProject}=require(path.join(adapter,'project'));
 const {Clangd,key}=require(path.join(adapter,'clangd'));
 (async()=>{
  const root=process.env.KWON_VOC_ROOT || path.join(require('node:os').homedir(),'Desktop','mkvoc','code');
- const raw=JSON.parse(fs.readFileSync('mkvoc_type_probe/source_roots.json','utf8').replace(/^\uFEFF/,'')); const expandPath=s=>s.replace(/%([^%]+)%/g,(_,n)=>process.env[n] || (n==='USERPROFILE'?require('node:os').homedir():'')); const roots=Object.fromEntries(Object.entries(raw).map(([k,v])=>[expandPath(k),expandPath(v)]));
+ const raw=JSON.parse(fs.readFileSync('tools/probes/source_roots.json','utf8').replace(/^\uFEFF/,'')); const expandPath=s=>s.replace(/%([^%]+)%/g,(_,n)=>process.env[n] || (n==='USERPROFILE'?require('node:os').homedir():'')); const roots=Object.fromEntries(Object.entries(raw).map(([k,v])=>[expandPath(k),expandPath(v)]));
  const project=await loadProject(root,{buildDirectory:path.join(root,'out/build/default'),sourceRoots:Object.entries(roots)});
  const rel=process.argv[2] || 'backend/foundation/gpu_adapter.cpp'; const file=path.join(root,rel); const text=fs.readFileSync(file,'utf8');
  const directory=fs.mkdtempSync(path.join(base,'warm-foundation-')); let log=''; let idleResolve; const idle=new Promise(r=>idleResolve=r); let sawIdle=false;

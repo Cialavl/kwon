@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'mkvoc_type_probe/benchmarks'))
+sys.path.insert(0, str(ROOT / 'tools/probes/benchmarks'))
 import opencv_built as bench
 import run_version as versions
 

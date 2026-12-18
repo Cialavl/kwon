@@ -21,14 +21,14 @@ DB = HOME / 'releases.sqlite3'
 def components(manifest):
     groups = {}
     for name, checksum in manifest.items():
-        short = name.removeprefix('mkvoc_type_probe/')
+        short = name.removeprefix('tools/probes/')
         if short.startswith('vscode/'):
             continue  # Computed from the exact VSIX below.
         if name.startswith(('tools/', 'tests/')) or short.startswith(('benchmarks/', 'host_tests/', 'cppreference/', 'sdk_samples/')):
             area = 'harness'
-        elif name == 'third_party/lock.json':
+        elif name == 'docs/third_party/lock.json':
             area = 'dependencies'
-        elif name.startswith(('mkui_type_probe/', 'mkvoc_type_probe/')):
+        elif name.startswith(('tools/ifc_probe/', 'tools/probes/')):
             area = 'backend'
         else:
             area = 'native'
@@ -61,11 +61,11 @@ def bundle(vsix, snapshot, runtime, sdk):
             raw = z.read(path)
             if key.lower() == 'readme.md':
                 continue
-            expected_hash = native.get(key) if key.startswith('native/') else manifest.get('mkvoc_type_probe/vscode/'+key)
+            expected_hash = native.get(key) if key.startswith('native/') else manifest.get('extension/'+key)
             if expected_hash != hashlib.sha256(raw).hexdigest():
                 raise ValueError('VSIX differs from source snapshot at ' + path)
             inner[key] = hashlib.sha256(raw).hexdigest()
-        expected = {p.removeprefix('mkvoc_type_probe/vscode/') for p in manifest if p.startswith('mkvoc_type_probe/vscode/')}
+        expected = {p.removeprefix('extension/') for p in manifest if p.startswith('extension/')}
         if set(inner) != expected | set(native):
             raise ValueError('Incomplete extension payload')
         meta = json.loads(z.read('extension/package.json'))

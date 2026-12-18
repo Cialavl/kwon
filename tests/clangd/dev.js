@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const dev=path.resolve(__dirname,'../../build/dev');
 const base=path.join(dev,'native/p3');
-const adapter=path.resolve(__dirname,'../../mkvoc_type_probe/vscode');
+const adapter=path.resolve(__dirname,'../../extension');
 const exe=path.join(dev,'native/clangd/bin/clangd-dev.exe');
 
 // Limit these overrides to this test process and its children.

@@ -26,7 +26,7 @@
 - **触发条件**：前台打开/切换模块工程文件后 Outline 空白、着色/hover 慢、跳转很久不返回；输出日志出现 `Still waiting for module lock ... after Ns`。
 - **识别办法**：先看最新 `%APPDATA%/Code/logs/<时间>/window1/exthost/output_logging_*/1-Kwon C++.log`，把 `documentSymbol`/`semanticTokens` cancelled 耗时与 `Still waiting for module lock` 对照；再读 `工程/.kwon/modules/.locks/<hash>.lock` 的 `host pid`，用进程表核实 PID 是否存活。0.10.66 上实测 `BC6AEE55FAB73761.lock` 为 `localhost 45972`，PID 已不存在，`documentSymbol` 等 49,428ms 后被取消。
 - **根因**：LLVM `LockFileManager::processStillExecuting` 只在 Unix 检查 owner 存活，Windows 恒 true；clangd 被终止/取消留下 `.lock` 后，所有共享该模块源的 AST worker 永久等锁，不是 Outline 渲染或索引内容本身错。
-- **上游与修复**：采用上游 [PR #236327 / commit `516a9d40…`](https://github.com/llvm/llvm-project/commit/516a9d40b3717d7ef8fcf9bf0ef076f6748691d0)（Windows `OpenProcess`/`GetExitCodeProcess` + 计算机名 host ID），[LockFileManager.cpp](../third_party/llvm-project/llvm/lib/Support/LockFileManager.cpp) 另兼容旧版本 `localhost <pid>` 本机锁；不要靠不断重启或手动删锁当根治。
+- **上游与修复**：采用上游 [PR #236327 / commit `516a9d40…`](https://github.com/llvm/llvm-project/commit/516a9d40b3717d7ef8fcf9bf0ef076f6748691d0)（Windows `OpenProcess`/`GetExitCodeProcess` + 计算机名 host ID），[LockFileManager.cpp](../llvm/llvm/lib/Support/LockFileManager.cpp) 另兼容旧版本 `localhost <pid>` 本机锁；不要靠不断重启或手动删锁当根治。
 - **验证**：重编 `kwon-clangd-dev`、同步 `kwon-clang-dev` 后，在真实 `mkvoc/code` 运行 `node tests/clangd/nativeNavigation.js` 4.793s 通过，旧 `BC6…lock` 被自动回收；`node tests/clangd/editor.js` 原共享 Outline/取消检查 PASS；官方 STL [6eezcB](../build/dev/native/p3/dev-stl-regression-6eezcB/results.json) `complete=true`、0 failed。中断实验构建后残留的 17 个旧窗口 `.obj` 导致 `LNK2011 未链接预编译对象`，按时间戳确认是生成物后仅清理这些对象、增量重编恢复；保留此识别以免把链接错误误判成锁修复。
 - **下一步提前做**：修改锁/缓存生命周期后，必须用“残留锁文件 + 初次实际导航/Outline”验证，不只跑临时目录测试；发行前核对包内 clangd 哈希并让用户 `Developer: Reload Window`。
 
@@ -34,7 +34,7 @@
 
 - **触发条件**：每次扩展升级/重装后首次打开大型模块工程，旧 `.kwon/modules` 明明有 `.pcm` 却大量 `Built module`，CPU/内存长时间高；同一次运行内随后大量 `Reusing module`。
 - **识别办法**：日志统计 `reused_without_build`；查 `.kwon/modules/std.ixx-...` 下有多份命令哈希目录；检查日志 argv/编译命令中的 `-resource-dir=C:\Users\...\.vscode\extensions\kwon-local...-<版本>\native\lib\clang\23`。缓存键包含完整命令，版本目录一变全部失配；同时查 `Still waiting module lock` 的 owner PID，若等于当前 clangd 则是同进程后台索引/前台 AST 竞争，不是死锁。
-- **修复**：[clangd.js](../mkvoc_type_probe/vscode/clangd.js) `stableResourceDir` 复制随包资源到工程 `.kwon/toolchain/clang/23`，内容 SHA-256 标记避免重复复制，向 clangd 传 `--resource-dir=<稳定路径>`；0.10.68 首次切换需一次键迁移，之后版本目录变化不影响缓存。验证 `editor.js` clangd argv 与资源副本（303 文件）；大工程二次重载后应看 `reused_without_build > 0`。
+- **修复**：[clangd.js](../extension/clangd.js) `stableResourceDir` 复制随包资源到工程 `.kwon/toolchain/clang/23`，内容 SHA-256 标记避免重复复制，向 clangd 传 `--resource-dir=<稳定路径>`；0.10.68 首次切换需一次键迁移，之后版本目录变化不影响缓存。验证 `editor.js` clangd argv 与资源副本（303 文件）；大工程二次重载后应看 `reused_without_build > 0`。
 - **下次提前做**：涉及工具链升级的缓存必须检查 key 中是否有版本化安装路径/绝对路径；优先把缓存依赖的路径稳定到工程或内容寻址目录，避免每次补丁版本都重建数GB PCM。
 
 ## 2026-12-18 接手 GPT 第四批：最终 dev 二进制必须先过官方 STL
@@ -117,7 +117,7 @@
 | 原配置的词流里没有该名字 | 这个位置在当前配置下无法直接观察到绑定 | 对照宏条件、真实编译命令和另一配置，保留其来源。用头文件替代模块导入会改变可见性和宏隔离 |
 | 最小程序能编译 | 该输入在该配置下被接受 | 检查推导出的类型、约束、错误反例和跨文件回读。单个类型能解析，不足以证明重载、ABI、代码生成或库接口完整 |
 
-前端的正面例子是继承构造函数的类模板实参推导。用正确推导类型、应被拒绝的约束反例、生成的推导指引和 PCH 回读分别取证，结论限定在已覆盖的组合。见[前端报告](cpp23-frontend-report.md)、[一致性矩阵](cpp23-frontend-matrix.md)和[扩展使用记录](../mkvoc_type_probe/vscode/README.md)。
+前端的正面例子是继承构造函数的类模板实参推导。用正确推导类型、应被拒绝的约束反例、生成的推导指引和 PCH 回读分别取证，结论限定在已覆盖的组合。见[前端报告](cpp23-frontend-report.md)、[一致性矩阵](cpp23-frontend-matrix.md)和[扩展使用记录](../extension/README.md)。
 
 ### 3. 工作完成量和用户结果是两件事
 
@@ -141,7 +141,7 @@
 
 **测试题也可能选错。** 原矩阵用 `constexpr std::sqrt(4.0)` 检查 C++23 的 P0533R9。浮点 `std::sqrt` 的常量求值属于后续 C++26 工作，不能据此判定 C++23 实现缺失。P0533R9 可选用其明确列出的 `std::floor` 等函数，分别核对库声明、语言模式和常量求值结果。本轮没有运行替代探针。见 [P0533R9](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2021/p0533r9.pdf)、[P1383R2](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p1383r2.pdf) 和 [std::sqrt 版本说明](https://en.cppreference.com/w/cpp/numeric/math/sqrt)。
 
-**同一版本号下也要分开核对产物。** 历史报告中的补丁、VSIX 摘要与本次磁盘文件可能不同。当前[补丁](../third_party/patches/clangd-p3.patch)与[锁文件](../third_party/lock.json)匹配为 `7f14442e…`。当前 [0.10.81 VSIX](../build/mkvoc_type_probe/vscode/kwon-cpp-ifc-0.10.81.vsix) 内 clangd、dev clangd、[官方 STL 结果](../build/dev/native/p3/dev-stl-regression-6eezcB/results.json) 记录二进制 `83eba9e9…` 一致；dev/构建树 clang 为 `05568f34…`。仅凭摘要不能判定当前编辑器正在使用哪个文件。
+**同一版本号下也要分开核对产物。** 历史报告中的补丁、VSIX 摘要与本次磁盘文件可能不同。当前[补丁](../docs/third_party/patches/clangd-p3.patch)与[锁文件](../docs/third_party/lock.json)匹配为 `7f14442e…`。当前 [0.10.81 VSIX](../build/extension/kwon-cpp-ifc-0.10.81.vsix) 内 clangd、dev clangd、[官方 STL 结果](../build/dev/native/p3/dev-stl-regression-6eezcB/results.json) 记录二进制 `83eba9e9…` 一致；dev/构建树 clang 为 `05568f34…`。仅凭摘要不能判定当前编辑器正在使用哪个文件。
 
 | 本次读取的对象 | SHA-256 |
 |---|---|

@@ -6,7 +6,7 @@ const path=require('node:path');
 const {adapter,exe,base}=require('./dev');
 const {Clangd}=require(path.join(adapter,'clangd'));
 const root=path.resolve('build/mkvoc_type_probe/functional/opencv-5.1.0/workspace');
-const file=path.join(root,'modules/core/src/arithm.cpp');
+const file=path.join(root,'modules/core/llvm/arithm.cpp');
 const commands=JSON.parse(fs.readFileSync(path.join(root,'build/compile_commands.json'),'utf8'))
     .filter(c=>c.file===file);
 assert.equal(commands.length,1);

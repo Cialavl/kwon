@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {Clangd,key}=require('../../mkvoc_type_probe/vscode/clangd.js');
+const {Clangd,key}=require('../../extension/clangd.js');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  const c=Object.create(Clangd.prototype);

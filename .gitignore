@@ -11,6 +11,8 @@
 /.vscode-test/
 /.vsix/
 /.venv/
+/.kwon/
+/.vscode/
 .vs/
 __pycache__/
 *.py[cod]
@@ -52,7 +54,5 @@ node_modules/
 .env.*
 *.user
 *.suo
-# Third-party source is vendored; dirty generated checkout backups stay ignored.
-/third_party/ifc/
-/third_party/llvm-project-*/
-/third_party/*.partial
+/.kwon/
+.vscode/

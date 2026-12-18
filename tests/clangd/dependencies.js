@@ -34,7 +34,7 @@ function row(directory,target,file,extra=[]) {
 }
 const sdk=write(prefix,'share/api/paint.cppm',api);
 const src=write(lib,'modules/paint.cppm','\uFEFF'+api.replaceAll('\n','\r\n'));
-const impl=write(lib,'src/draw.cpp','module paint;\nvoid draw() {}\n');
+const impl=write(lib,'llvm/draw.cpp','module paint;\nvoid draw() {}\n');
 const ifc=write(prefix,'bmi/paint.ifc',header(src));
 const config=path.join(prefix,'lib/cmake/paint');
 write(config,'paintTargets.cmake','include("'+'$'+'{CMAKE_CURRENT_LIST_DIR}/exports/cxx-modules-Paint.cmake")');
