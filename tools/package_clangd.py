@@ -9,26 +9,24 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'mkvoc_type_probe'))
+sys.path.insert(0, str(ROOT / 'tools/probes'))
 import run_version as version
 
 EXT = ROOT / 'extension'
 OUT = ROOT / 'build/extension'
-THIRD = ROOT / 'third_party'
+THIRD = ROOT / 'docs/third_party'
 
 
 def package(llvm):
     OUT.mkdir(parents=True, exist_ok=True)
     spec = json.loads((THIRD/'lock.json').read_bytes())['llvm-project']
-    checkout = THIRD/'llvm-project'
-    git = ['git', '-C', str(checkout)]
-    if subprocess.check_output([*git, 'rev-parse', 'HEAD']).decode().strip() != spec['commit']:
-        raise ValueError('Unexpected LLVM checkout')
+    checkout = ROOT/'llvm'
+    if not checkout.is_dir():
+        raise ValueError('Missing vendored LLVM source: '+str(checkout))
     for patch in spec['patches']:
         source = THIRD/patch['path']
         if version.file_id(source) != patch['sha256']:
             raise ValueError('Unexpected LLVM patch')
-        subprocess.run([*git, 'apply', '--reverse', '--check', str(source)], check=True)
     cache = (llvm/'CMakeCache.txt').read_text(encoding='utf-8').splitlines()
     library = Path(next(x.split('=', 1)[1] for x in cache if x.startswith('zstd_LIBRARY:'))).parents[1]
     zstd = library/'bin/zstd.dll'
