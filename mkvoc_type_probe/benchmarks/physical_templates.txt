@@ -1,0 +1,48 @@
+# Independently reviewed member declarations for 14.52.37025.
+# Chrono durations, clock conversions and calendar representation
+__msvc_chrono.hpp den=ratio/79 count=143 rep=114
+chrono period=__msvc_chrono.hpp/115 count=__msvc_chrono.hpp/143 rep=__msvc_chrono.hpp/114 to_sys@2950,2953,2956=2714 from_sys=2734 to_utc=2766,2801,2851 from_utc=2772,2807,2866
+chrono _On_conversion_spec=4844 _On_lit_char=4857
+semaphore,thread now=__msvc_chrono.hpp/681+chrono/88 count=__msvc_chrono.hpp/143
+# Class name in an in-class constructor or destructor declarator
+__msvc_ranges_to.hpp _Movable_box@143=141 _Movable_box@314=312 owning_view=507 transform_view=648
+ranges single_view=589 iota_view=942 repeat_view=1099 as_rvalue_view=1458 filter_view=1588 take_view=1856 take_while_view=2152 drop_view=2320 drop_while_view=2558 join_view=2688 split_view=4047 common_view=4279 reverse_view=4408 as_const_view=4567 _Iterator@4760=4745 elements_view=4728 enumerate_view=5138 chunk_by_view=6502 adjacent_view=7987
+expected expected@240,370=208 expected@1332=1223
+iterator _Variantish=567 common_iterator=861
+xutility basic_const_iterator=2392
+# Format content and parse contexts; callback adapter interfaces
+__msvc_ranges_tuple_formatter.hpp iterator@209=106 iterator@210,951,952=697 _Count=792 container_type=iterator/29
+format iterator@602=__msvc_ranges_tuple_formatter.hpp/106 iterator@603,3412,3413=__msvc_ranges_tuple_formatter.hpp/697 container_type=iterator/29
+format _On_auto_id=968,984,1001 _On_manual_id=971,987,1005 _On_text=2830,2859 _On_replacement_field=2831,2863 _On_format_specs=2835,2873
+format _On_fill=chrono/4798+1234,3183,3461 _On_align=chrono/4793+1230,3179,3457 _On_width=chrono/4808+1256,3193,3475 _On_precision=chrono/4812+1260,1488
+format _On_sign=1244,1476 _On_hash=1248,1470 _On_zero=1252,1482 _On_localized=chrono/4840+1264,1465 _On_type=1268,1500,3491
+# Narrow, wide and generic traits
+__msvc_string_view.hpp comparison_category=197,372,524
+__msvc_ostream.hpp eq_int_type=__msvc_string_view.hpp/346,464,614 eof=__msvc_string_view.hpp/354,472,622
+regex translate=341 char_type=318 lt=__msvc_string_view.hpp/334,452,602
+xstring length=__msvc_string_view.hpp/293,401,541
+# Underlying sequence container alternatives. Const and non-const endpoints differ.
+flat_map _Verify_offset=deque/402+vector/111 size@383=deque/974+vector/1920,3206 end@1094,1100=deque/910+vector/1857,3126
+flat_map,flat_set const_iterator=deque/635+vector/668,2932 clear=deque/1576+vector/1814,3502
+flat_set value_type=deque/626+vector/474,2928 begin@317=deque/906+vector/1852,3122 end@314=deque/914+vector/1862,3130 end@726=deque/910+vector/1857,3126 emplace=deque/1199+vector/1029,3053 insert_range=deque/1326+vector/1300,3437
+vector value_type=deque/626+474,2928
+# Invocable traits, wrappers, tuple and variant
+functional _Reset_alloc=1114 _Target=1161 _Guide_type=type_traits/528,541,552 _Construct_with_fn=1742 type=1200
+functional,type_traits get=type_traits/2136 _Is_invocable=type_traits/1877,1890,1908 _Is_invocable_r=type_traits/1880,1893,1911 _Is_nothrow_invocable=type_traits/1878,1891,1909
+functional,type_traits,utility,future,variant,xtr1common value=xtr1common/29
+type_traits _Class_type@1771,1772=527,540 _Class_type@1780,1781=620 _Call=1696,1707,1718,1729,1740,1749,1758 type@2329=2121
+variant type=xtr1common/32 _Size=346,381 _Idx=525 _Val=526 _Storage=741,744,747,750 _Dispatch2=1423
+# Allocator specializations, node handle members, and node storage
+generator pointer=xmemory/562,659 size_type=xmemory/567,664
+xmemory allocate_at_least=998 value_type@785,1150=947+xpolymorphic_allocator.h/207
+xnode_handle.h _Getptr=146 _Myval=xtree/341+list/291
+xtree _Getptr=xnode_handle.h/146 _Release=xnode_handle.h/171 empty=xnode_handle.h/167 _Myval=341 _Left=336 _Right=338 _Color=339
+# Extents are defined once. Layout traits are members of left/right/stride mapping.
+mdspan extents_type=485,641,814 is_always_strided=587,743,992 is_always_exhaustive=583,739,988 is_always_unique=579,735,984 extent=195 rank_dynamic=184 layout_type=489,645,818 element_type=1126 mapping=439,444,449
+numeric _Maximum_value=type_traits/2564,2587 _Minimum_value=type_traits/2563,2586
+locale,xlocale _Get_index=xlocale/92
+xlocale compare=locale/77
+pplcancellation_token.h register_callback=723
+ppltasks.h _GetScheduler=2066 _GetImpl@6266,6426=3432,4322 is_apartment_aware=3383,4282 _Then=3487,4373 result_type=2949,3967 _JoinAllTokens_Add=6109 _WhenAnyContinuationWrapper=6602
+random generate=157
+ranges begin@4522,4525,4550=xutility/4240,4245 end@4525,4550=xutility/4251 base@4522,4525,4550,6600=xutility/1961 _Div_ceil=5471

@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {Clangd,key}=require('../../mkvoc_type_probe/vscode/clangd.js');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ const c=Object.create(Clangd.prototype);
+ const item={uri:'file:///x.cpp',version:1,text:'int x;',dirty:false,revision:0};
+ c.documents=new Map([[key('x.cpp'),item]]); c.cache=new Map(); c.lookupCache=new Map(); c.diskCache=null; c.revision=0; c.sequence=0; c.pending=new Map(); c.sent=0;
+ c.shared=async()=>{ c.sent++; return []; };
+ let cancel; const token={isCancellationRequested:false,onCancellationRequested(fn){cancel=fn;return {dispose(){}};}};
+ const transient=c.query('outline','x.cpp',1,null,token,500);
+ await sleep(25); assert.equal(c.sent,0,'cold query must wait before reaching LSP');
+ token.isCancellationRequested=true; cancel(); await assert.rejects(transient,/cancelled/);
+ assert.equal(c.sent,0,'cancelled transient query must never reach LSP');
+ const token2={isCancellationRequested:false,onCancellationRequested(){return {dispose(){}};}};
+ const started=Date.now(); const stayed=await c.query('outline','x.cpp',1,null,token2,40);
+ assert.ok(Date.now()-started>=20,'stayed query sends after debounce'); assert.equal(c.sent,1); assert.deepEqual(stayed,[]);
+ const cachedStart=Date.now(); const cached=await c.query('outline','x.cpp',1,null,token2,500);
+ assert.ok(Date.now()-cachedStart<20,'cache hit bypasses debounce'); assert.equal(c.sent,1); assert.deepEqual(cached,[]);
+ console.log('PASS cold outline/token debounce: transient cancels before LSP, stayed sends, cache hits bypass');
+})().catch(e=>{console.error(e);process.exitCode=1;});

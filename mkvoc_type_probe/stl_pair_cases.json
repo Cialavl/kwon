@@ -1,0 +1,14 @@
+[
+  {"source":["utility",381,95,"first_type"],"expected":[["utility",251,11]],"evidence":"Default _Myself is the injected pair class at utility:250. The nested alias is declared in this class."},
+  {"source":["utility",382,85,"second_type"],"expected":[["utility",252,11]],"evidence":"Default _Myself is the injected pair class at utility:250. The nested alias is declared in this class."},
+  {"source":["utility",393,74,"first_type"],"expected":[["utility",251,11]],"evidence":"Default _Myself is the injected pair class at utility:250. The nested alias is declared in this class."},
+  {"source":["utility",394,74,"second_type"],"expected":[["utility",252,11]],"evidence":"Default _Myself is the injected pair class at utility:250. The nested alias is declared in this class."},
+  {"source":["utility",398,25,"first"],"expected":[["utility",517,10]],"evidence":"_Right has the default pair specialization, with fields declared at utility:517-518."},
+  {"source":["utility",399,25,"second"],"expected":[["utility",518,10]],"evidence":"_Right has the default pair specialization, with fields declared at utility:517-518."},
+  {"source":["utility",405,95,"first_type"],"expected":[["utility",251,11]],"evidence":"Default _Myself is the injected pair class at utility:250. The nested alias is declared in this class."},
+  {"source":["utility",406,85,"second_type"],"expected":[["utility",252,11]],"evidence":"Default _Myself is the injected pair class at utility:250. The nested alias is declared in this class."},
+  {"source":["utility",417,79,"first_type"],"expected":[["utility",251,11]],"evidence":"Default _Myself is the injected pair class at utility:250. The nested alias is declared in this class."},
+  {"source":["utility",418,79,"second_type"],"expected":[["utility",252,11]],"evidence":"Default _Myself is the injected pair class at utility:250. The nested alias is declared in this class."},
+  {"source":["utility",422,44,"first"],"expected":[["utility",517,10]],"evidence":"_Right has the default pair specialization, with fields declared at utility:517-518."},
+  {"source":["utility",423,44,"second"],"expected":[["utility",518,10]],"evidence":"_Right has the default pair specialization, with fields declared at utility:517-518."}
+]

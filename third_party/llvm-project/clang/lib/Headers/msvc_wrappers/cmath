@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// /Zc:cmath supplies real overloads via __msvc_math.hpp. MSVC STL also
+// defines Clang-only overloads meant for the old UCRT templates (GH-4609).
+// Load the dependencies as Clang, then select only the native overload set
+// in <cmath>. Restore the predefined macro before returning to the caller.
+#ifndef __CLANG_MSVC_CMATH
+#define __CLANG_MSVC_CMATH
+#include <yvals.h>
+#if defined(_MSVC_LIBC_MATH) && _STL_COMPILER_PREPROCESSOR
+#include <cstdlib>
+#include <type_traits>
+#pragma push_macro("__clang__")
+#undef __clang__
+#include_next <cmath>
+#pragma pop_macro("__clang__")
+#else
+#include_next <cmath>
+#endif
+#endif

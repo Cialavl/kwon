@@ -1,0 +1,48 @@
+# MSVC header protocols, declaration assertions for unresolved source sites.
+# Single receiver syntax and call arity distinguish the timezone conversions.
+chrono to_sys@2509=1829 to_sys@2522=1841 widen=xlocale/2464,2712,2888,3089
+ios narrow=xlocale/2473,2721,2897,3098
+algorithm invoke=type_traits/1796
+__msvc_formatter.hpp key_type=flat_map/301+map/82,462+unordered_map/76,565 mapped_type=flat_map/302+map/83,463+unordered_map/77,566
+__msvc_ranges_to.hpp _Fun=651
+__msvc_iter_core.hpp value_type@166,226,227,336=135
+type_traits type@2330=2121
+type_traits,functional _Is_nothrow_invocable_r=type_traits/1882,1895,1913
+xstring assign=__msvc_string_view.hpp/326,444,594
+# Non-specialized and scoped allocators, PMR and the hint overload.
+xmemory allocate@526,589=scoped_allocator/219 allocate@591,601,1241=992+scoped_allocator/214+xpolymorphic_allocator.h/232 max_size=scoped_allocator/228 select_on_container_copy_construction=xpolymorphic_allocator.h/311
+xmemory allocate@696,709=992
+xmemory construct=scoped_allocator/233+xpolymorphic_allocator.h/286 destroy=scoped_allocator/253+xpolymorphic_allocator.h/307
+xutility,xhash,generator allocate=scoped_allocator/214+xmemory/992+xpolymorphic_allocator.h/232
+future,generator,xhash,xutility deallocate=scoped_allocator/224+xmemory/986+xpolymorphic_allocator.h/238
+xsmf_control.h _Construct_from=optional/230+variant/818,825
+xtree value_type@773=xmemory/947+xpolymorphic_allocator.h/207
+flat_map size@442,457=deque/974+vector/1920,3206
+format _Parse_context=2824,2852
+xutility _Get_current@4656=4662
+filesystem _Unwrapped@1597=1591
+thread get=memory/3496 release=memory/3504
+variant _Visit=611,641
+xhash _Kfn=unordered_map/51+unordered_set/49
+xstring select_on_container_copy_construction=xmemory/644,749
+unordered_set select_on_container_copy_construction=xmemory/644,749 value_type=xmemory/947+xpolymorphic_allocator.h/207
+map _Get_scary=xtree/1993
+# Views and adapters. Iterator base() is distinct from the enclosing reverse_view.
+ranges char_type=ios/26 traits_type=ios/27 _Current@7706=7189 _Current@8429,8449,8503=8007 _Current@8955,8956=8838
+ranges base@4497,4519,4548=4423,4428 base@4664,4691=__msvc_ranges_to.hpp/467
+ppltasks.h _GetImpl@6333=3432,4322
+iterator,xutility _Verify_offset=__msvc_string_view.hpp/1296+deque/402+span/85+vector/111+xstring/103
+iterator,xutility _Seek_to=__msvc_string_view.hpp/1449+array/120+deque/423+filesystem/1606+forward_list/183+list/218+span/181+vector/221+xstring/226+xtree/264
+# Lockable interfaces. Inherited operations are declared on _Mutex_base.
+mutex lock=51,635,695+shared_mutex/35,79 try_lock=65,111,644,718+shared_mutex/39,91 unlock@318=70,654,740+shared_mutex/43,131
+# streambuf and the synchronization base, not the forwarding methods.
+syncstream setp=streambuf/248 _Plocale=streambuf/398 _Emit_on_sync=64 _Sync_recorded=65
+deque _Reload_proxy=xmemory/1239
+__msvc_ostream.hpp,istream move=ios/124
+xhash _Extractable=xmemory/2169,2182,2188,2197 _Extract=xmemory/2170,2189,2198
+xmemory allocator_type=vector/475+xstring/615
+random max@1456=limits/513,558,602,647,692,738,782,827
+xutility _Seek_to@7015,7016=flat_map/223+list/218+vector/221
+safeint_internal.h Cast@1466,1495,2069=336,435
+safeint.h Cast@338,478,498,578=safeint_internal.h/336,348,366,376,386,402,418,435
+format,__msvc_ranges_tuple_formatter.hpp set_debug_format=__msvc_formatter.hpp/209,230,240,249,265,275

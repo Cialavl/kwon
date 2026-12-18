@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kwon · cppreference C++23 分析</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#162636;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1280px;margin:auto;padding:30px 4vw 70px}header,section{padding:22px 25px;margin:16px 0;background:white;border:1px solid #dbe1e7;border-radius:12px}
+header{border-top:5px solid #007761}h1,h2,p{margin:0 0 9px}h1{font-size:28px}h2{font-size:18px}a{color:#006c63;text-underline-offset:3px}
+small,#page{color:#566875}b{color:#006c63;font-size:23px;font-weight:650}#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:18px 0}
+input,select,button{font:inherit;padding:7px 12px;background:#fff;border:1px solid #bccbd4;border-radius:6px;max-width:100%}button{cursor:pointer}button:disabled{opacity:.4}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}input{flex:1;min-width:165px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}th,td{padding:10px 8px;border-bottom:1px solid #e1e7ec;vertical-align:top;overflow-wrap:anywhere}td:first-child{width:32%}
+th{background:#f2f6f8;color:#425362}code{font-size:13px;color:#516571;overflow-wrap:anywhere}summary{cursor:pointer;color:#006c63}
+.warn{color:#a04a0a}.muted{color:#6b7c87}#links a{display:inline-block;margin:4px 8px 2px 0}
+</style>
+<main>
+<header>
+<small>KWON　/　C++23　/　MSVC x64　/　2025-02-09 归档</small>
+<h1>cppreference 示例覆盖报告</h1>
+<div id="stats"></div>
+<p id="intro"></p>
+<p id="counts"></p>
+<small>无语法诊断允许存在头文件诊断，不能证明语义正确、F12 一致或 C++23 语法全覆盖。只进行静态分析，未运行示例。</small>
+</header>
+<section>
+<h2>样例定位</h2>
+<nav>
+<select aria-label="结果" id="scope">
+<option value="gap">MSVC 通过，Kwon 有语法诊断</option>
+<option value="missing">MSVC 通过，无语法诊断但有头文件问题</option>
+<option value="program">EXE 内的示例入口</option>
+<option value="linked">全部链接输入</option>
+<option value="unresolved">编译通过，缺少链接定义</option>
+<option value="rejected">MSVC 未独立通过</option>
+<option value="all">全部去重源码</option>
+</select>
+<select id="kind" aria-label="AST 节点"><option value="">全部 AST 节点</option></select>
+<input type="search" id="search" placeholder="搜索页面、ID 或诊断" aria-label="搜索">
+</nav>
+<nav><button id="previous">上一页</button><span id="page"></span><button id="next">下一页</button></nav>
+<div style="overflow:auto"><table>
+<thead><tr><th>原网页与代码块序号</th><th>本地源码</th><th>MSVC</th><th>Kwon 首条语法诊断</th></tr></thead>
+<tbody id="cases"></tbody>
+</table></div>
+</section>
+<section>
+<h2>语法覆盖边界</h2>
+<p id="features"></p>
+<details><summary>仍未观察到的前端节点</summary><code id="gaps"></code></details>
+<details><summary>未找到独立 C++ 代码块的语言页面</summary><code id="empty"></code></details>
+<details><summary>额外编写的定向样例</summary><div id="links"></div></details>
+</section>
+<section id="grammar" hidden>
+<h2>独立文法树 · <a href="https://timsong-cpp.github.io/cppwp/n4950/gram">N4950 附录 A</a></h2>
+<p id="grammarCounts"></p>
+<p>每个入口有一份手写片段。分支检查用这些片段组合输入，指定根产生式，再检查树和源码范围。它只证明分支可达，不检查名字查找或模板实例化。</p>
+<label>查看入口和分支 <select id="production"></select></label>
+<pre id="example" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+<p id="corpusCounts"></p>
+<p id="expandedCounts"></p>
+<details><summary>查看文法树未通过的原文和原因</summary><div id="grammarIssues"></div></details>
+<a href="grammar-coverage.json">定向检查明细</a>　<a href="grammar-corpus.json">原文检查明细</a>
+</section>
+<footer><small>来源为 <a href="https://en.cppreference.com/cppreference:Archives">cppreference.com 贡献者</a> 的英文站离线快照。<a href="manifest.json">来源清单</a>　<a href="coverage.json">统计</a>　<a href="linked.json">链接明细</a>　<a href="controls.json">补充检查</a></small></footer>
+</main>
+<script>
+const data=/*PAYLOAD*/;
+const el=id=>document.getElementById(id);
+if(data.grammar){
+  const g=data.grammar, pick=el('production');
+  el('grammar').hidden=false;
+  const names={manual:'手写入口',alternatives:'组合分支',invalid:'反例',nested:'嵌套结构',integration:'集成与错误恢复'};
+  el('grammarCounts').textContent=Object.entries(g.totals).map(([k,v])=>names[k]+' '+v.passed+'/'+v.total).join('　');
+  for(const key of Object.keys(g.examples).sort())pick.add(new Option(key,key));
+  pick.value='translation-unit';
+  pick.onchange=()=>{
+    const group=g.examples[pick.value];
+    el('example').textContent=[group.manual,...group.branches].map((r,i)=>
+      (i?'分支 '+i:'手写  ')+'  '+(r.passed?'✓  '+r.nodes+' 节点  '+JSON.stringify(r.source):'×  '+r.error)+
+      (i && g.observed.includes(pick.value+'/'+i)?'  · 已在归档中观察到':'')
+    ).join('\n');
+  };
+  pick.onchange();
+  const pp=g.preprocessing.counts,tu=g.translation.counts;
+  el('corpusCounts').textContent='预处理文法接受 '+pp.accepted+' 份，拒绝 '+pp.rejected+' 份。旧版对照只将 include 行替换为空格，接受 '+tu.accepted+' 份，拒绝 '+tu.rejected+' 份，跳过其他指令 '+tu.other_directives+' 份。';
+  const modes=[['预处理',g.preprocessing],['旧版对照',g.translation]];
+  if(g.expanded){
+    const counts=g.expanded.counts;
+    const recovered=Object.values(g.expanded.failures).filter(row=>row.diagnostics?.length).length;
+    el('expandedCounts').textContent='宏展开后检查全部 '+data.summary.groups.compiled.total+' 份 MSVC 通过的输入。严格接受 '+counts.accepted+' 份，拒绝 '+(counts.rejected||0)+' 份，映射失败 '+(counts.mapping_error||0)+' 份，超出预算 '+(counts.limit||0)+' 份。另有 '+recovered+' 份拒绝项返回了带诊断的树。归档中累计观察到 '+g.observed.length+' 个分支。';
+    modes.unshift(['宏展开',g.expanded]);
+  }
+  for(const [mode,result] of modes){
+    for(const [id,row] of Object.entries(result.failures)){
+      const p=document.createElement('p'),a=document.createElement('a');
+      a.href='src/'+id+'.cpp';a.textContent=id+' · '+(row.line||'—');
+      p.append(mode+'  ',a,'  '+row.reason+(row.errorNodes?'  · 错误节点 '+row.errorNodes:''));
+      el('grammarIssues').append(p);
+    }
+  }
+}
+const s=data.summary,g=s.groups,k=s.kinds;
+function add(parent,tag,text,url){
+ const x=document.createElement(tag);x.textContent=text;
+ if(url){x.href=url;x.target='_blank';x.rel='noopener noreferrer'}
+ parent.appendChild(x);return x;
+}
+for(const [label,n] of [['来源代码块',s.blocks],['去重源码',g.all.total],['编译通过',g.compiled.total],['链接输入',g.linked.total],['示例入口',g.programs.total]]){
+ const box=add(el('stats'),'div','');add(box,'b',n.toLocaleString());add(box,'div',label);
+}
+el('intro').textContent='共扫描 '+s.pages+' 个页面，'+s.withCode+' 个页面含代码。Kwon 处理了 '+s.nodes.toLocaleString()+' 个节点，记录了 '+s.symbols.toLocaleString()+' 个声明。';
+el('counts').textContent='MSVC 编译通过的样例中，'+g.compiled.clean+' 份没有语法诊断，'+g.compiled.noIncludeIssue+' 份同时没有头文件诊断。'+s.diagnosed.length+' 份仍有语法诊断。';
+el('counts').textContent+=' 无语法诊断的输入中，'+g.compiled.rangeClean+' 份通过父子范围、空节点与 NameId 拼写检查。';
+el('features').textContent='Kwon 前端列出 '+k.available+' 种 AST 节点。无语法诊断的原始样例中观察到 '+k.source+' 种，只看 MSVC 编译通过的原始样例有 '+k.compiled+' 种。补充检查通过 '+s.passed+'/'+s.controls+'，合并后分别为 '+k.combined+' 种和 '+k.checked+' 种。节点包括扩展和内部表示，不能按此推算标准语法产生式的覆盖率。';
+el('gaps').textContent=k.missing.join(' · ');el('empty').textContent=s.noLanguageBlock.join(' · ');
+for(const c of data.controls)add(el('links'),'a',c.id+(c.passed?' ✓':' ×'),c.file);
+for(const n of data.kinds)add(el('kind'),'option',n).value=n;
+let index=0;
+function render(){
+ const mode=el('scope').value,kind=el('kind').value,q=el('search').value.trim().toLowerCase();
+ const list=data.items.filter(x=>{
+   const accepted=x.status!=='rejected';
+   const keep={gap:accepted&&x.error,missing:accepted&&!x.error&&x.missing,program:x.status==='program',
+    linked:['program','linked'].includes(x.status),unresolved:x.status==='unresolved',rejected:!accepted,all:true}[mode];
+   return keep&&(!kind||x.kinds.includes(kind))&&(!q||[x.id,x.error,x.code,...x.sites.map(p=>p.label)].join(' ').toLowerCase().includes(q));
+ });
+ const start=index*40,end=Math.min(list.length,start+40);
+ el('page').textContent=list.length?(start+1)+'–'+end+' / '+list.length:'没有匹配项';
+ el('previous').disabled=index<1;el('next').disabled=end>=list.length;
+ const body=el('cases');body.replaceChildren();
+ for(const x of list.slice(start,end)){
+   const tr=add(body,'tr',''),site=add(tr,'td',''),file=add(tr,'td',''),status=add(tr,'td',''),diag=add(tr,'td','');
+   for(const origin of x.sites){add(site,'a',origin.label,origin.url);add(site,'br','')}
+   add(file,'a',x.id+'.cpp','src/'+x.id+'.cpp');add(file,'br','');add(file,'small',x.lines+' 行');
+   const label={program:'已链接入口',linked:'链接输入',unresolved:'未解析外部符号',rejected:x.code}[x.status];
+   add(status,'a',label,'msvc/'+x.id+'.json');
+   if(x.error)add(diag,'span',x.error).className='warn';
+   else add(diag,'span','无语法诊断').className='muted';
+   if(x.missing)add(diag,'div','头文件诊断 '+x.missing+' 条').className='warn';
+ }
+}
+for(const id of ['scope','kind','search'])el(id).oninput=()=>{index=0;render()};
+el('previous').onclick=()=>{index--;render()};el('next').onclick=()=>{index++;render()};render();
+</script>
+</html>

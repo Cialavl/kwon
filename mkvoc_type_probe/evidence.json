@@ -1,0 +1,537 @@
+{
+  "ifcs": 85,
+  "semantic_modules": [
+    "gsv",
+    "mkui-builder",
+    "mkui-controls_atoms",
+    "mkui-controls_composite",
+    "mkui-controls_container",
+    "mkui-controls_display",
+    "mkui-controls_input",
+    "mkui-layout",
+    "mkui-types",
+    "mkui-window",
+    "std",
+    "tvlib.runtime",
+    "voc.audio.buffer.audio_clip",
+    "voc.audio.playback.preview",
+    "voc.gui.components",
+    "voc.gui.desktop_state",
+    "voc.gui.main_layout",
+    "voc.gui.main_window",
+    "voc.gui.pages.gsv.synthesis",
+    "voc.gui.pages.longcat.clone.page_studio",
+    "voc.gui.pages.longcat.voice_library.page_library",
+    "voc.gui.pages.longcat.workshop.slice_editor.page_slice_workbench",
+    "voc.gui.pages.longcat.workshop.voice_batch.page_factory",
+    "voc.gui.pages.outputs.page_results",
+    "voc.gui.pages.rvc.page_rvc",
+    "voc.gui.pages.rvc.realtime.page_realtime",
+    "voc.gui.pages.rvc.training.page_train",
+    "voc.gui.pages.system.logs.page",
+    "voc.gui.pages.system.settings.page",
+    "voc.gui.theme",
+    "voc.inference.service.gsv.synthesis_session",
+    "voc.inference.service.rvc",
+    "voc.tasks.tasks",
+    "voc.training.service",
+    "voc.workflows",
+    "voc.workflows.assets.models",
+    "voc.workflows.assets.voices.voice_library",
+    "voc.workflows.enhancement.separation_job",
+    "voc.workflows.settings.config",
+    "voc.workflows.workshop.voice_export"
+  ],
+  "entries": [
+    {
+      "module": "voc.gui.main_window",
+      "table": "decl.field",
+      "row": 3,
+      "owner": "voc::ui::MainWindow",
+      "name": "window",
+      "type_index": "0x1144",
+      "location": "main_window.ixx:23"
+    },
+    {
+      "module": "voc.gui.main_layout",
+      "table": "decl.alias",
+      "row": 0,
+      "owner": "voc::ui::main_ui",
+      "name": "View",
+      "type_index": "0x1cc4",
+      "location": "main_layout.ixx:87"
+    },
+    {
+      "module": "voc.gui.pages.system.settings.page",
+      "table": "decl.field",
+      "row": 7,
+      "owner": "voc::ui::SettingsPage",
+      "name": "root",
+      "type_index": "0x42e4",
+      "location": "page.ixx:275"
+    },
+    {
+      "module": "voc.gui.components",
+      "table": "decl.field",
+      "row": 12,
+      "owner": "voc::ui::PathRow",
+      "name": "root",
+      "type_index": "0x6e4",
+      "location": "components_api.ixx:125"
+    }
+  ],
+  "node_counts": {
+    "window": {
+      "nodes": 40
+    },
+    "root": {
+      "nodes": 179,
+      "forwarded_nodes": 112
+    }
+  },
+  "latest": {
+    "rvc_speakers_task_": {
+      "location": "workflows_api.ixx:450",
+      "owner": "voc::tasks::Latest<std::expected<voc::RvcModelSpeakerInfo,std::basic_string<char,std::char_traits<char>,std::allocator<char>>>>",
+      "formal": "Value",
+      "pattern": "std::optional<std::pair<std::optional<Value>,std::exception_ptr>>",
+      "declaration": "tasks.ixx:48",
+      "result": "std::optional<std::pair<std::optional<std::expected<voc::RvcModelSpeakerInfo,std::basic_string<char,std::char_traits<char>,std::allocator<char>>>>,std::exception_ptr>>"
+    },
+    "script_job_": {
+      "location": "workflows_api.ixx:456",
+      "owner": "voc::tasks::Latest<voc::App::ScriptImport>",
+      "formal": "Value",
+      "pattern": "std::optional<std::pair<std::optional<Value>,std::exception_ptr>>",
+      "declaration": "tasks.ixx:48",
+      "result": "std::optional<std::pair<std::optional<voc::App::ScriptImport>,std::exception_ptr>>"
+    },
+    "voice_job_": {
+      "location": "workflows_api.ixx:457",
+      "owner": "voc::tasks::Latest<voc::VoiceLibrary>",
+      "formal": "Value",
+      "pattern": "std::optional<std::pair<std::optional<Value>,std::exception_ptr>>",
+      "declaration": "tasks.ixx:48",
+      "result": "std::optional<std::pair<std::optional<voc::VoiceLibrary>,std::exception_ptr>>"
+    },
+    "result_job_": {
+      "location": "workflows_api.ixx:458",
+      "owner": "voc::tasks::Latest<std::vector<voc::ResultItem,std::allocator<voc::ResultItem>>>",
+      "formal": "Value",
+      "pattern": "std::optional<std::pair<std::optional<Value>,std::exception_ptr>>",
+      "declaration": "tasks.ixx:48",
+      "result": "std::optional<std::pair<std::optional<std::vector<voc::ResultItem,std::allocator<voc::ResultItem>>>,std::exception_ptr>>"
+    },
+    "wave_job_": {
+      "location": "workflows_api.ixx:459",
+      "owner": "voc::tasks::Latest<voc::audio::Preview>",
+      "formal": "Value",
+      "pattern": "std::optional<std::pair<std::optional<Value>,std::exception_ptr>>",
+      "declaration": "tasks.ixx:48",
+      "result": "std::optional<std::pair<std::optional<voc::audio::Preview>,std::exception_ptr>>"
+    },
+    "model_job_": {
+      "location": "workflows_api.ixx:464",
+      "owner": "voc::tasks::Latest<voc::ModelCatalog>",
+      "formal": "Value",
+      "pattern": "std::optional<std::pair<std::optional<Value>,std::exception_ptr>>",
+      "declaration": "tasks.ixx:48",
+      "result": "std::optional<std::pair<std::optional<voc::ModelCatalog>,std::exception_ptr>>"
+    },
+    "gpu_probe_": {
+      "location": "workflows_api.ixx:473",
+      "owner": "voc::tasks::Latest<voc::App::GpuSupport>",
+      "formal": "Value",
+      "pattern": "std::optional<std::pair<std::optional<Value>,std::exception_ptr>>",
+      "declaration": "tasks.ixx:48",
+      "result": "std::optional<std::pair<std::optional<voc::App::GpuSupport>,std::exception_ptr>>"
+    },
+    "gsv_frontend_job_": {
+      "location": "workflows_api.ixx:480",
+      "owner": "voc::tasks::Latest<voc::App::GsvFrontendResult>",
+      "formal": "Value",
+      "pattern": "std::optional<std::pair<std::optional<Value>,std::exception_ptr>>",
+      "declaration": "tasks.ixx:48",
+      "result": "std::optional<std::pair<std::optional<voc::App::GsvFrontendResult>,std::exception_ptr>>"
+    },
+    "realtime_command_": {
+      "location": "workflows_api.ixx:488",
+      "owner": "voc::tasks::Latest<bool>",
+      "formal": "Value",
+      "pattern": "std::optional<std::pair<std::optional<Value>,std::exception_ptr>>",
+      "declaration": "tasks.ixx:48",
+      "result": "std::optional<std::pair<std::optional<bool>,std::exception_ptr>>"
+    }
+  },
+  "index_ms": {
+    "load_and_verify_ifc": 62.85,
+    "build": 37.58,
+    "total": 100.44
+  },
+  "ifc_record_counts": {
+    "decl.field": 5104,
+    "decl.method": 8873,
+    "decl.template": 6458,
+    "decl.alias": 3778,
+    "decl.reference": 4029,
+    "expr.call": 14119,
+    "expr.template-id": 33230,
+    "expr.product-type-value": 7072
+  },
+  "references": {
+    "main": 84,
+    "settings": 53,
+    "conversion": 28
+  },
+  "matched_sources": {
+    "voc.gui.main_window": {
+      "path": "%USERPROFILE%\\Desktop\\kwon\\build\\mkvoc_type_probe\\src\\main_window.ixx",
+      "sha256": "2dd17465b689f3e8d1eff988ca45aa8f66a313aca6fa50f6fb07a0b89e79be88"
+    },
+    "voc.gui.main_layout": {
+      "path": "%USERPROFILE%\\Desktop\\kwon\\build\\mkvoc_type_probe\\src\\main_layout.ixx",
+      "sha256": "119748b94b0ffd23977d86e5acd882e3785f13cce877367ada3f12f078d166a0"
+    },
+    "voc.gui.pages.system.settings.page": {
+      "path": "%USERPROFILE%\\Desktop\\kwon\\build\\mkvoc_type_probe\\src\\page.ixx",
+      "sha256": "39aae08ae548e4c9daaf9bd506ea0af4d5fc5ee45ca4e17860c7e6bd2603b0a0"
+    },
+    "voc.gui.components": {
+      "path": "%USERPROFILE%\\Desktop\\kwon\\build\\mkvoc_type_probe\\src\\components_api.ixx",
+      "sha256": "992603f51ca0a87cda144c0f75caf4eaf6dc0c7765c4ad2f76ab85080558d969"
+    },
+    "voc.workflows": {
+      "path": "%USERPROFILE%\\Desktop\\kwon\\build\\mkvoc_type_probe\\src\\workflows_api.ixx",
+      "sha256": "7d9d7c404b86b06e479835e7f482f46682c7740e2f5aed51c18c596642be8040"
+    },
+    "voc.tasks.tasks": {
+      "path": "%USERPROFILE%\\Desktop\\kwon\\build\\mkvoc_type_probe\\src\\tasks.ixx",
+      "sha256": "fb5c26f98b7135ef2f58a84d529536aa83417708fdc700037df11f4de75cd3ce"
+    },
+    "voc.inference.service.rvc": {
+      "path": "%USERPROFILE%\\Desktop\\kwon\\build\\mkvoc_type_probe\\src\\rvc_api.ixx",
+      "sha256": "68a3483fef73352159a00aae09ce552cba865118e20d7583a253617cc15fab0f"
+    },
+    "mkui-window": {
+      "path": "%USERPROFILE%\\Desktop\\kwon\\build\\mkui_type_probe\\sdk\\window.cppm",
+      "sha256": "62734115665e262edfc7205fbaf39bba99db54ef1c60bfe4b0f0eba7ed14142c"
+    },
+    "mkui-types": {
+      "path": "%USERPROFILE%\\Desktop\\kwon\\build\\mkui_type_probe\\sdk\\types.cppm",
+      "sha256": "bbf1dba1e1198f2c36c484ebcc4a12cd368810e9cfbd12df9e9ec0948f2523a7"
+    },
+    "mkui-builder": {
+      "path": "%USERPROFILE%\\Desktop\\kwon\\build\\mkui_type_probe\\sdk\\builder.cppm",
+      "sha256": "f35d7c7f85a9a6a904d9859d750ca273ba263b2d7cace2b7df40404b5f06dec8"
+    },
+    "mkui-layout": {
+      "path": "%USERPROFILE%\\Desktop\\kwon\\build\\mkui_type_probe\\sdk\\layout.cppm",
+      "sha256": "0b5ded2bbf073e37e7febc1f28529e47800ad9faff06521c6138624eb03b7a52"
+    },
+    "mkui-controls_container": {
+      "path": "%USERPROFILE%\\Desktop\\kwon\\build\\mkui_type_probe\\sdk\\controls_container.cppm",
+      "sha256": "11375cf2292dad6dc83af24415357d04f41d1f21495fb30f829415d718b6c881"
+    },
+    "mkui-controls_atoms": {
+      "path": "%USERPROFILE%\\Desktop\\kwon\\build\\mkui_type_probe\\sdk\\controls_atoms.cppm",
+      "sha256": "68aedf72ffbafd05a765a9617faba34dc5050488355ab33c85dcb0d7dfaeddaa"
+    }
+  },
+  "ui": {
+    "locals": {
+      "tabs": 87,
+      "save": 91,
+      "card": 104,
+      "col": 105,
+      "head": 107,
+      "rowRoot": 111
+    },
+    "expanded_new_expression": "root[\"setTabs\"_id][\"tabGeneral\"_id][\"tabGeneralWrap\"_id][\"generalScroll\"_id][\"tabGeneralCol\"_id][\"pathsCard\"_id][\"pathsCol\"_id][\"rowRoot\"_id][\"content\"_id][\"source\"_id][\"value\"_id]",
+    "cases": {
+      "root[\"setTabs\"_id][\"tabGeneral\"_id][\"tabGeneralWrap\"_id][\"generalScroll\"_id][\"tabGeneralCol\"_id][\"pathsCard\"_id][\"pathsCol\"_id][\"rowRoot\"_id].on": {
+        "status": "ok",
+        "type": "voc::ui::PathRow&",
+        "site": {
+          "module": "voc.gui.pages.system.settings.page",
+          "parent_call": 19,
+          "child_call": 2,
+          "location": "page.ixx:19",
+          "column0": 8
+        },
+        "complete_type": true,
+        "members": {
+          "onOpen": {
+            "kind": "field",
+            "location": "components_api.ixx:121",
+            "type_index": "0x284"
+          },
+          "onBrowse": {
+            "kind": "field",
+            "location": "components_api.ixx:122",
+            "type_index": "0x284"
+          }
+        }
+      },
+      "root[\"setTabs\"_id][\"tabGeneral\"_id][\"tabGeneralWrap\"_id][\"generalScroll\"_id][\"tabGeneralCol\"_id][\"pathsCard\"_id][\"pathsCol\"_id][\"pathsHead\"_id]": {
+        "status": "ok",
+        "type": "voc::ui::SectionTitle&",
+        "site": {
+          "module": "voc.gui.pages.system.settings.page",
+          "parent_call": 19,
+          "child_call": 1,
+          "location": "page.ixx:18",
+          "column0": 8
+        },
+        "complete_type": true
+      },
+      "window[\"body\"_id][\"content\"_id][\"monitor\"_id][\"summary\"_id][\"facts\"_id][\"heading\"_id].te": {
+        "status": "ok",
+        "type": "Mk::wg2::Label<\"heading\",void>&",
+        "site": {
+          "module": "voc.gui.main_layout",
+          "parent_call": 67,
+          "child_call": 57,
+          "location": "main_layout.ixx:26",
+          "column0": 12
+        },
+        "complete_type": true,
+        "members": {
+          "text": {
+            "kind": "field",
+            "location": "controls_atoms.cppm:18",
+            "type_index": "0x324"
+          },
+          "textFn": {
+            "kind": "field",
+            "location": "controls_atoms.cppm:21",
+            "type_index": "0x384"
+          },
+          "textColor": {
+            "kind": "field",
+            "location": "controls_atoms.cppm:22",
+            "type_index": "0x3c4"
+          }
+        }
+      },
+      "window[\"body\"_id][\"content\"_id][\"monitor\"_id][\"recent\"_id][\"events\"_id][\"head\"_id][\"heading\"_id]": {
+        "status": "ok",
+        "type": "Mk::wg2::Label<\"heading\",void>&",
+        "site": {
+          "module": "voc.gui.main_layout",
+          "parent_call": 85,
+          "child_call": 78,
+          "location": "main_layout.ixx:30",
+          "column0": 46
+        },
+        "complete_type": true
+      },
+      "rowRoot[\"content\"_id][\"source\"_id][\"value\"_id]": {
+        "status": "ok",
+        "type": "Mk::wg2::EllipsisLabel<\"value\",void,std::tuple<>>&",
+        "site": {
+          "module": "voc.gui.components",
+          "parent_call": 18,
+          "child_call": 17,
+          "location": "components_api.ixx:91",
+          "column0": 39
+        },
+        "complete_type": true
+      },
+      "root[\"setTabs\"_id][\"tabGeneral\"_id][\"tabGeneralWrap\"_id][\"generalScroll\"_id][\"tabGeneralCol\"_id][\"pathsCard\"_id][\"pathsCol\"_id][\"rowRoot\"_id][\"content\"_id][\"source\"_id][\"value\"_id]": {
+        "status": "ok",
+        "type": "Mk::wg2::EllipsisLabel<\"value\",void,std::tuple<>>&",
+        "site": {
+          "module": "voc.gui.components",
+          "parent_call": 18,
+          "child_call": 17,
+          "location": "components_api.ixx:91",
+          "column0": 39
+        },
+        "complete_type": true
+      },
+      "root[\"setTabs\"_id][\"tabGeneral\"_id][\"tabGeneralWrap\"_id][\"generalScroll\"_id][\"tabGeneralCol\"_id][\"pathsCard\"_id][\"pathsCol\"_id][\"rowRooX\"_id]": {
+        "status": "missing_id",
+        "step": 8,
+        "parent": "pathsCol",
+        "requested": "rowRooX",
+        "candidates": [
+          "pathsHead",
+          "rowRoot",
+          "rowVoices",
+          "rowOut",
+          "rowCfg",
+          "pathsActions",
+          "pathsTip",
+          "pathsFill"
+        ]
+      },
+      "root[\"setTabs\"_id][\"tabGeneral\"_id][\"tabGeneralWrap\"_id][\"generalScroll\"_id][\"tabGeneralCol\"_id][\"pathsCard\"_id][\"rowRoot\"_id]": {
+        "status": "missing_id",
+        "step": 7,
+        "parent": "pathsCard",
+        "requested": "rowRoot",
+        "candidates": [
+          "pathsCol"
+        ]
+      },
+      "window[\"body\"_id][\"content\"_id][\"monitor\"_id][\"summary\"_id][\"events\"_id][\"head\"_id][\"heading\"_id]": {
+        "status": "missing_id",
+        "step": 5,
+        "parent": "summary",
+        "requested": "events",
+        "candidates": [
+          "facts"
+        ]
+      },
+      "root[\"setTabs\"_id][\"tabGeneral\"_id][\"tabGeneralWrap\"_id][\"generalScroll\"_id][\"tabGeneralCol\"_id][\"pathsCard\"_id][\"pathsCol\"_id][\"rowRoot\"_id][\"content\"_id][\"bad\"_id]": {
+        "status": "missing_id",
+        "step": 10,
+        "parent": "content",
+        "requested": "bad",
+        "candidates": [
+          "caption",
+          "source",
+          "open",
+          "browse"
+        ]
+      },
+      "window[\"body\"_id][\"content\"_id][\"book\"_id][\"unknown\"_id]": {
+        "status": "unsupported",
+        "step": 4,
+        "parent": "book",
+        "requested": "unknown",
+        "candidates": []
+      }
+    }
+  },
+  "query_times": {
+    "path_11": {
+      "n": 10000,
+      "p50_us": 7.9,
+      "p95_us": 13.9,
+      "p99_us": 25.0
+    },
+    "mixed": {
+      "n": 10000,
+      "p50_us": 8.4,
+      "p95_us": 14.9,
+      "p99_us": 23.2
+    },
+    "rescan_local_111_lines_and_path": {
+      "n": 10000,
+      "p50_us": 31.8,
+      "p95_us": 56.1,
+      "p99_us": 84.9
+    },
+    "latest_substitution": {
+      "n": 2000,
+      "p50_us": 294.7,
+      "p95_us": 463.0,
+      "p99_us": 580.6
+    }
+  },
+  "comparison": {
+    "objects": {
+      "conversion": {
+        "records": 7874,
+        "function_rows": 1516,
+        "hash_names": 0,
+        "subtrees": {
+          "pathsCol": {
+            "count": 0
+          },
+          "monitor": {
+            "count": 0
+          },
+          "rowRoot": {
+            "count": 0
+          },
+          "value": {
+            "count": 0
+          },
+          "heading": {
+            "count": 0
+          }
+        },
+        "latest_polls": [
+          {
+            "line": 3085,
+            "signature": "public: std::optional<std::pair<std::optional<std::expected<voc::RvcModelSpeakerInfo,std::basic_string<char,std::char_traits<char>,std::allocator<char>>>>,std::exception_ptr>> __cdecl voc::tasks::Latest<std::expected<voc::RvcModelSpeakerInfo,std::basic_string<char,std::char_traits<char>,std::allocator<char>>>>::poll(void)",
+            "matched": true
+          }
+        ]
+      },
+      "settings": {
+        "records": 55580,
+        "function_rows": 12277,
+        "hash_names": 2270,
+        "subtrees": {
+          "pathsCol": {
+            "count": 176,
+            "first_line": 24815,
+            "symbol": "60E8"
+          },
+          "monitor": {
+            "count": 0
+          },
+          "rowRoot": {
+            "count": 221,
+            "first_line": 24779,
+            "symbol": "60C4"
+          },
+          "value": {
+            "count": 187,
+            "first_line": 24526,
+            "symbol": "5FC7"
+          },
+          "heading": {
+            "count": 0
+          }
+        },
+        "latest_polls": []
+      },
+      "main": {
+        "records": 131608,
+        "function_rows": 20504,
+        "hash_names": 4338,
+        "subtrees": {
+          "pathsCol": {
+            "count": 48,
+            "first_line": 42028,
+            "symbol": "A425"
+          },
+          "monitor": {
+            "count": 30,
+            "first_line": 42814,
+            "symbol": "A737"
+          },
+          "rowRoot": {
+            "count": 63,
+            "first_line": 42028,
+            "symbol": "A425"
+          },
+          "value": {
+            "count": 46,
+            "first_line": 41054,
+            "symbol": "A057"
+          },
+          "heading": {
+            "count": 496,
+            "first_line": 42194,
+            "symbol": "A4CB"
+          }
+        },
+        "latest_polls": []
+      }
+    },
+    "expected_storage": {
+      "pathsCol": "Mk::wg2::BasicVBoxStorage<\"pathsCol\",void,std::tuple<>,Mk::wg2::detail::ComponentStorage<\"pathsHead\",voc::ui::SectionTitle>,Mk::wg2::detail::ComponentStorage<\"rowRoot\",voc::ui::PathRow>,Mk::wg2::detail::ComponentStorage<\"rowVoices\",voc::ui::PathRow>,Mk::wg2::detail::ComponentStorage<\"rowOut\",voc::ui::PathRow>,Mk::wg2::detail::ComponentStorage<\"rowCfg\",voc::ui::PathRow>,Mk::wg2::BasicHBoxStorage<\"pathsActions\",void,std::tuple<>,Mk::wg2::Button<\"rescan\",std::function<void __cdecl(void)>,void>,Mk::wg2::Spacer<\"actionsGrow\",void,std::tuple<>>>,Mk::wg2::Label<\"pathsTip\",void>,Mk::wg2::Spacer<\"pathsFill\",void,std::tuple<>>>",
+      "monitor": "Mk::wg2::BasicVBoxStorage<\"monitor\",void,std::tuple<>,Mk::wg2::Card<\"summary\",Mk::wg2::BasicVBoxStorage<\"facts\",void,std::tuple<>,Mk::wg2::Label<\"heading\",void>,Mk::wg2::EllipsisLabel<\"state\",void,std::tuple<>>,Mk::wg2::detail::ComponentStorage<\"one\",voc::ui::InfoRow>,Mk::wg2::detail::ComponentStorage<\"two\",voc::ui::InfoRow>,Mk::wg2::detail::ComponentStorage<\"three\",voc::ui::InfoRow>,Mk::wg2::Button<\"related\",std::function<void __cdecl(void)>,void>>,void,std::tuple<>>,Mk::wg2::Card<\"recent\",Mk::wg2::BasicVBoxStorage<\"events\",void,std::tuple<>,Mk::wg2::BasicHBoxStorage<\"head\",void,std::tuple<>,Mk::wg2::Label<\"heading\",void>,Mk::wg2::Spacer<\"grow\",void,std::tuple<>>,Mk::wg2::Button<\"log\",std::function<void __cdecl(void)>,void>>,Mk::wg2::VirtualList<\"lines\",void,std::tuple<>>>,void,std::tuple<>>>",
+      "rowRoot": "Mk::wg2::detail::ComponentStorage<\"rowRoot\",voc::ui::PathRow>",
+      "value": "Mk::wg2::EllipsisLabel<\"value\",void,std::tuple<>>",
+      "heading": "Mk::wg2::Label<\"heading\",void>"
+    },
+    "expected_poll": "std::optional<std::pair<std::optional<std::expected<voc::RvcModelSpeakerInfo,std::basic_string<char,std::char_traits<char>,std::allocator<char>>>>,std::exception_ptr>> __cdecl voc::tasks::Latest<std::expected<voc::RvcModelSpeakerInfo,std::basic_string<char,std::char_traits<char>,std::allocator<char>>>>::poll(void)"
+  },
+  "scan_symbol_dumps_ms": 1830.1
+}

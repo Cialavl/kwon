@@ -1,0 +1,838 @@
+{
+  "source_sha256": "119748b94b0ffd23977d86e5acd882e3785f13cce877367ada3f12f078d166a0",
+  "search": {
+    "ifcs": 85,
+    "products": 7072,
+    "array_products": 5449,
+    "matches": {
+      "latencyLive_7Q93": {
+        "text": [],
+        "wide": [],
+        "constant": [],
+        "source": false
+      },
+      "latencyLive_7Q94": {
+        "text": [],
+        "wide": [],
+        "constant": [],
+        "source": false
+      },
+      "totals": {
+        "text": [],
+        "wide": [],
+        "constant": [
+          [
+            "voc.gui.main_layout",
+            58
+          ],
+          [
+            "voc.gui.main_layout",
+            63
+          ],
+          [
+            "voc.gui.main_layout",
+            220
+          ],
+          [
+            "voc.gui.main_layout",
+            221
+          ],
+          [
+            "voc.gui.main_window",
+            88
+          ]
+        ],
+        "source": true
+      }
+    }
+  },
+  "factory_checks": {
+    "button": 10,
+    "label": 4,
+    "progressBar": 1
+  },
+  "baseline_equal": [
+    "statusUI()",
+    "layout()",
+    "main_ui::View"
+  ],
+  "queries": [
+    {
+      "case": "unchanged IFC + constructed fresh argument",
+      "expression": "window[\"status\"_id][\"latencyLive_7Q93\"_id]",
+      "rejected": "static_assert(idx . second == 1)",
+      "step": 2
+    },
+    {
+      "case": "insert label",
+      "expression": "window[\"status\"_id][\"latencyLive_7Q93\"_id]",
+      "result": "Mk::wg2::Label<\"latencyLive_7Q93\",void>&",
+      "steps": [
+        {
+          "events": [
+            [
+              "operator[]",
+              "window.cppm:516"
+            ],
+            [
+              "root",
+              "window.cppm:512"
+            ],
+            [
+              "operator[]",
+              "layout.cppm:511"
+            ],
+            [
+              "at",
+              "layout.cppm:513"
+            ],
+            [
+              "childIndex",
+              "layout.cppm:506"
+            ],
+            [
+              "childIndexById",
+              "layout.cppm:255"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "widgetRef",
+              "types.cppm:810"
+            ]
+          ],
+          "steps": 351,
+          "result": "Mk::wg2::BasicHBoxStorage",
+          "lvalue": true
+        },
+        {
+          "events": [
+            [
+              "operator[]",
+              "layout.cppm:629"
+            ],
+            [
+              "at",
+              "layout.cppm:631"
+            ],
+            [
+              "childIndex",
+              "layout.cppm:624"
+            ],
+            [
+              "childIndexById",
+              "layout.cppm:255"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "widgetRef",
+              "types.cppm:810"
+            ]
+          ],
+          "steps": 696,
+          "result": "Mk::wg2::Label",
+          "lvalue": true
+        }
+      ]
+    },
+    {
+      "case": "shifted existing sibling",
+      "expression": "window[\"status\"_id][\"totals\"_id]",
+      "result": "Mk::wg2::Label<\"totals\",void>&",
+      "steps": [
+        {
+          "events": [
+            [
+              "operator[]",
+              "window.cppm:516"
+            ],
+            [
+              "root",
+              "window.cppm:512"
+            ],
+            [
+              "operator[]",
+              "layout.cppm:511"
+            ],
+            [
+              "at",
+              "layout.cppm:513"
+            ],
+            [
+              "childIndex",
+              "layout.cppm:506"
+            ],
+            [
+              "childIndexById",
+              "layout.cppm:255"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "widgetRef",
+              "types.cppm:810"
+            ]
+          ],
+          "steps": 351,
+          "result": "Mk::wg2::BasicHBoxStorage",
+          "lvalue": true
+        },
+        {
+          "events": [
+            [
+              "operator[]",
+              "layout.cppm:629"
+            ],
+            [
+              "at",
+              "layout.cppm:631"
+            ],
+            [
+              "childIndex",
+              "layout.cppm:624"
+            ],
+            [
+              "childIndexById",
+              "layout.cppm:255"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "widgetRef",
+              "types.cppm:810"
+            ]
+          ],
+          "steps": 486,
+          "result": "Mk::wg2::Label",
+          "lvalue": true
+        }
+      ]
+    },
+    {
+      "case": "replace label with button",
+      "expression": "window[\"status\"_id][\"latencyLive_7Q93\"_id]",
+      "result": "Mk::wg2::Button<\"latencyLive_7Q93\",std::function<void()>,void>&",
+      "steps": [
+        {
+          "events": [
+            [
+              "operator[]",
+              "window.cppm:516"
+            ],
+            [
+              "root",
+              "window.cppm:512"
+            ],
+            [
+              "operator[]",
+              "layout.cppm:511"
+            ],
+            [
+              "at",
+              "layout.cppm:513"
+            ],
+            [
+              "childIndex",
+              "layout.cppm:506"
+            ],
+            [
+              "childIndexById",
+              "layout.cppm:255"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "widgetRef",
+              "types.cppm:810"
+            ]
+          ],
+          "steps": 351,
+          "result": "Mk::wg2::BasicHBoxStorage",
+          "lvalue": true
+        },
+        {
+          "events": [
+            [
+              "operator[]",
+              "layout.cppm:629"
+            ],
+            [
+              "at",
+              "layout.cppm:631"
+            ],
+            [
+              "childIndex",
+              "layout.cppm:624"
+            ],
+            [
+              "childIndexById",
+              "layout.cppm:255"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "widgetRef",
+              "types.cppm:810"
+            ]
+          ],
+          "steps": 696,
+          "result": "Mk::wg2::Button",
+          "lvalue": true
+        }
+      ]
+    },
+    {
+      "case": "rename, old id",
+      "expression": "window[\"status\"_id][\"latencyLive_7Q93\"_id]",
+      "rejected": "static_assert(idx . second == 1)",
+      "step": 2
+    },
+    {
+      "case": "rename, new id",
+      "expression": "window[\"status\"_id][\"latencyLive_7Q94\"_id]",
+      "result": "Mk::wg2::Label<\"latencyLive_7Q94\",void>&",
+      "steps": [
+        {
+          "events": [
+            [
+              "operator[]",
+              "window.cppm:516"
+            ],
+            [
+              "root",
+              "window.cppm:512"
+            ],
+            [
+              "operator[]",
+              "layout.cppm:511"
+            ],
+            [
+              "at",
+              "layout.cppm:513"
+            ],
+            [
+              "childIndex",
+              "layout.cppm:506"
+            ],
+            [
+              "childIndexById",
+              "layout.cppm:255"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "widgetRef",
+              "types.cppm:810"
+            ]
+          ],
+          "steps": 351,
+          "result": "Mk::wg2::BasicHBoxStorage",
+          "lvalue": true
+        },
+        {
+          "events": [
+            [
+              "operator[]",
+              "layout.cppm:629"
+            ],
+            [
+              "at",
+              "layout.cppm:631"
+            ],
+            [
+              "childIndex",
+              "layout.cppm:624"
+            ],
+            [
+              "childIndexById",
+              "layout.cppm:255"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "widgetRef",
+              "types.cppm:810"
+            ]
+          ],
+          "steps": 696,
+          "result": "Mk::wg2::Label",
+          "lvalue": true
+        }
+      ]
+    },
+    {
+      "case": "duplicate id, checked by subscript",
+      "expression": "window[\"status\"_id][\"latencyLive_7Q93\"_id]",
+      "rejected": "static_assert(idx . second == 1)",
+      "step": 2
+    },
+    {
+      "case": "undo",
+      "expression": "window[\"status\"_id][\"latencyLive_7Q93\"_id]",
+      "rejected": "static_assert(idx . second == 1)",
+      "step": 2
+    },
+    {
+      "case": "restored existing sibling",
+      "expression": "window[\"status\"_id][\"fps\"_id]",
+      "result": "Mk::wg2::Label<\"fps\",void>&",
+      "steps": [
+        {
+          "events": [
+            [
+              "operator[]",
+              "window.cppm:516"
+            ],
+            [
+              "root",
+              "window.cppm:512"
+            ],
+            [
+              "operator[]",
+              "layout.cppm:511"
+            ],
+            [
+              "at",
+              "layout.cppm:513"
+            ],
+            [
+              "childIndex",
+              "layout.cppm:506"
+            ],
+            [
+              "childIndexById",
+              "layout.cppm:255"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "widgetRef",
+              "types.cppm:810"
+            ]
+          ],
+          "steps": 351,
+          "result": "Mk::wg2::BasicHBoxStorage",
+          "lvalue": true
+        },
+        {
+          "events": [
+            [
+              "operator[]",
+              "layout.cppm:629"
+            ],
+            [
+              "at",
+              "layout.cppm:631"
+            ],
+            [
+              "childIndex",
+              "layout.cppm:624"
+            ],
+            [
+              "childIndexById",
+              "layout.cppm:255"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "childIdMatches",
+              "layout.cppm:246"
+            ],
+            [
+              "fixed_equal",
+              "types.cppm:376"
+            ],
+            [
+              "widgetRef",
+              "types.cppm:810"
+            ]
+          ],
+          "steps": 376,
+          "result": "Mk::wg2::Label",
+          "lvalue": true
+        }
+      ]
+    }
+  ],
+  "buffer_examples": [
+    "label(\"voice\"_id, \"\"), label(\"totals\"_id, \"\"), label(\"fps\"_id, \"\"));",
+    "label(\"voice\"_id, \"\"), label(\"latencyLive_7Q93\"_id, \"Latency\"), label(\"totals\"_id, \"\"), label(\"fps\"_id, \"\"));",
+    "label(\"voice\"_id, \"\"), button(\"latencyLive_7Q93\"_id, \"Latency\"), label(\"totals\"_id, \"\"), label(\"fps\"_id, \"\"));",
+    "label(\"voice\"_id, \"\"), label(\"latencyLive_7Q94\"_id, \"Latency\"), label(\"totals\"_id, \"\"), label(\"fps\"_id, \"\"));"
+  ],
+  "other_edit_rejected": "edit outside selected argument list",
+  "projected_tokens": [
+    {
+      "module": "mkui-types",
+      "location": "types.cppm:365",
+      "tokens": "FixedString ( const char ( & ) [ N ] ) -> FixedString < N >"
+    },
+    {
+      "module": "mkui-types",
+      "location": "types.cppm:340",
+      "tokens": "constexpr FixedString ( const char ( & s ) [ N ] ) { for ( std :: size_t i = 0 ; i < N ; ++ i ) data [ i ] = s [ i ] ; }"
+    },
+    {
+      "module": "mkui-builder",
+      "location": "builder.cppm:134",
+      "tokens": "{ using W = Button < Id , std :: function < void ( ) > , R > ; return CaptionSpec < W > { std :: move ( text ) } ; }"
+    },
+    {
+      "module": "mkui-builder",
+      "location": "builder.cppm:128",
+      "tokens": "{ using W = Label < Id , R > ; return CaptionSpec < W > { std :: move ( text ) } ; }"
+    },
+    {
+      "module": "mkui-builder",
+      "location": "builder.cppm:146",
+      "tokens": "{ return ProgressSpec < Key > { } ; }"
+    },
+    {
+      "module": "mkui-builder",
+      "location": "builder.cppm:208",
+      "tokens": "{ static_assert ( uniqueChildren < detail :: Storage < S > ... > ( ) , \"...\" ) ; using W = Box < Id , R , detail :: Storage < S > ... > ; return BoxSpec < W , R , S ... > { gap , inset , std :: tuple < S ... > { std :: move ( specs ) ... } , resource } ; }"
+    }
+  ],
+  "literal_operator": "{ return IdTag < Id > { } ; }",
+  "deferred": [
+    "static_assert ( uniqueChildren < detail :: Storage < S > ... > ( ) , \"...\" )",
+    "template parameter constraint at builder.cppm:208"
+  ],
+  "times": {
+    "reparse_project_query": {
+      "n": 200,
+      "p50_ms": 5.581,
+      "p95_ms": 5.774
+    },
+    "query": {
+      "n": 200,
+      "p50_ms": 3.99,
+      "p95_ms": 4.146
+    }
+  }
+}

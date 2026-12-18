@@ -1,0 +1,45 @@
+{
+  "based_on": "T20261216.1",
+  "production": {
+    "format": 1,
+    "plugin": {
+      "name": "kwon-local.kwon-cpp-ifc",
+      "version": "0.9.4",
+      "vsix_sha256": "eeb644a8af2808dae44771ccdb2c4ebd40d478c37cb8c021573e6e88ffa5d7eb"
+    },
+    "source": "8ac34f1867ad38de2c77ae4d3a87e36fd3e2423b6c756c88d2e1be9639e64e2e",
+    "engine": "6ea1ebc01b0705adbe07c8b8acbe48ddd7b40c9c379bd73daf104179089bbce6",
+    "components": {
+      "backend": "95bc75dabd1d04e9c2f6885dd4b1a8f08d2fa33f665b02386c23d3fc8745d036",
+      "harness": "205ac49bc792518fa75925dcf9d1826a591f4f1ae4678716080c10b477347a06",
+      "dependencies": "b20b4c005baaa8ee1843d18e56cbe1980482d9383ce2a5f4f8e8718bc3c4043a",
+      "background": "6d602c70e99f0c0ae9f16090f6945786cf5cb608af19665793ac5cb4e8f651a0",
+      "entry": "02daa287cc8c58c8020d3c851672b2d2690b70cce43f132e562a5def93980f2f",
+      "other_extension": "5c36145d8e12ee35bf45c546d5a946a6c424b43aa0a60d6e6e68e5ab872980b2",
+      "runtime": "fcb04a25377742f582366a19e4854b34bc67c13419340d3117c4fad010639f1c",
+      "sdk_models_and_python": "8915edd8146bb13177f3014afe67e03e1dd86397f58a55bccc46f48dff411058"
+    }
+  },
+  "changed": [
+    "background",
+    "dependencies",
+    "entry",
+    "harness"
+  ],
+  "suggested_checks": [
+    "host-background",
+    "host-navigation",
+    "msvc-frontend",
+    "package-activation",
+    "review-dependency-impact",
+    "review-harness-impact",
+    "workspace-modules"
+  ],
+  "observations": {
+    "msvc-stl-cxx23=base-3200dbb25924-1216": "partial-review-only",
+    "opencv-f12=kwon-base-3200dbb25924-1216": "historical-only-input-unchecked",
+    "opencv-f12=llvm-base-3200dbb25924-1216": "historical-only-input-unchecked",
+    "opencv-fast=fast-base-3200dbb25924-1216": "historical-only-input-unchecked"
+  },
+  "executed_tests": []
+}

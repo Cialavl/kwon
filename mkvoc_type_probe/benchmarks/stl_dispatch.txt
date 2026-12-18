@@ -1,0 +1,139 @@
+# Expected declaration lines reviewed against MSVC 14.52 / SDK 26100.
+# "models" mean witnesses over the finite library types documented in this suite.
+# "fixed" means a written owner or a closed dispatch family. No test input is used at runtime.
+safeint.h Cast@338 models safeint_internal.h/336,366,376,386,402,418,435 Integral and Boolean source and result pairs select the seven valid cast branches.
+safeint.h Cast@478 models safeint_internal.h/336,386,402,418,435 SafeInt assignment takes two integral storage types.
+safeint.h Cast@498,505 models safeint_internal.h/336,402,435 Default signed char and signed char output. The source is integral.
+safeint.h Cast@512,578 models safeint_internal.h/336,386,402,418 Unsigned 8 and 16 bit destinations. The source is integral.
+safeint.h Subtract@408,852,880,1460 models safeint_internal.h/2184,2219,2252,2272,2298,2318,2395,2460,2534,2619,2658,2709 Ordered pairs of signed and unsigned integer widths, using the default method selector.
+safeint.h Subtract@859,866 models safeint_internal.h/2184,2219,2272,2460 Both operands have the same storage type.
+safeint.h Modulus@710 models safeint_internal.h/590,617,644,670,697 Mixed signedness and width dispatch via ValidComparison.
+safeint.h Modulus@717 fixed safeint_internal.h/590 T and T always use ComparisonMethod_Ok.
+safeint.h Multiply@748,755 models safeint_internal.h/786,805,824,843,1354,1441 Only same-type multiplication selectors.
+safeint.h Multiply@769 models safeint_internal.h/786,805,824,843,1354,1364,1375,1394,1403,1413,1432,1441,1451,1461,1480,1490 Both template operands are independent.
+safeint.h Divide models safeint_internal.h/1536,1657 Signed and unsigned same-type division.
+safeint.h Addition models safeint_internal.h/1739,1758,1796,1836,1857,1966 Only same-type addition selectors.
+safeint.h IsEquals models safeint_internal.h/484,490,496,502,518 ValidComparison includes both signedness directions and the widening cases.
+safeint_internal.h SafeIntOnOverflow models safeint.h/302,317+safeint_internal.h/95 Named SafeInt error policies. The template parameter E remains open.
+__msvc_iter_core.hpp allocator_type models deque/625+list/796+map/87+set/64+unordered_map/81+unordered_set/77+vector/475,2924+xstring/615 Sequence and associative container allocator aliases.
+__msvc_iter_core.hpp iterator_concept models __msvc_string_view.hpp/1221+array/304+span/32+vector/261+xstring/270 Contiguous iterator concept tags on library iterator types.
+__msvc_iter_core.hpp iterator_category models __msvc_string_view.hpp/1223+array/37,306+deque/239,437+forward_list/121,192+list/133,227+span/33+vector/36,263+xstring/33,272+xtree/179,273 Member category of mutable and constant iterators.
+__msvc_iter_core.hpp value_type@77 models __msvc_string_view.hpp/1224+array/38,307+deque/241,439+forward_list/124,195+list/136,230+span/34+vector/37,264+xstring/34,273+xtree/182,276 Iterator aliases in the single-member requirement.
+__msvc_iter_core.hpp value_type@154 models __msvc_ranges_to.hpp/695+__msvc_string_view.hpp/1224+array/38,307+deque/241,439+filesystem/1434+flat_map/53+format/305+forward_list/124,195+generator/480+iterator/25,76,126,1136+list/136,230+ranges/700,1122,1620,7201+span/34+vector/37,264,2550,2748+xstring/34,273+xtree/182,276+xutility/1291,1927,4424 Indirectly readable traits admit range adapters, output iterators and projected types that expose a nested value_type.
+__msvc_iter_core.hpp,xutility element_type@80,157,707 models memory/1316,3387,3529+span/282 Smart pointer and span element aliases.
+__msvc_iter_core.hpp element_type@165 models span/282 Span provides both aliases required by this conjunction.
+__msvc_iter_core.hpp value_type@165,166 models span/283 Span provides both aliases required by this conjunction.
+__msvc_iter_core.hpp difference_type@83 models __msvc_string_view.hpp/1225+array/39,308+deque/242,440+forward_list/125,196+list/137,231+span/35+vector/38,265+xstring/35,274+xtree/183,277 Iterator distance types.
+__msvc_iter_core.hpp pointer models __msvc_string_view.hpp/1226+array/40,309+deque/243,441+forward_list/126,197+list/138,232+span/36+vector/39,266+xstring/36,275+xtree/184,279 Nested iterator pointer aliases.
+__msvc_iter_core.hpp reference models __msvc_string_view.hpp/1227+array/41,310+deque/244,442+forward_list/127,198+list/139,233+span/37+vector/40,267+xstring/37,276+xtree/185,280 Nested iterator reference aliases.
+__msvc_iter_core.hpp _From_primary models __msvc_iter_core.hpp/369+xmemory/945 Primary iterator traits and allocator markers.
+__msvc_iter_core.hpp difference_type@228 fixed __msvc_iter_core.hpp/97,105,116+iterator/1093 Incrementable traits on pointers, member, subtraction and common iterator specializations.
+__msvc_ranges_to.hpp reserve models vector/1730,3110+xstring/2373 Sized reservable sequence storage.
+__msvc_ranges_to.hpp capacity models vector/1930,3114+xstring/2368 Sized reservable sequence storage.
+__msvc_ranges_to.hpp max_size models vector/1925,3210+xstring/2306 Sized reservable sequence storage.
+__msvc_ranges_to.hpp iterator_category models __msvc_iter_core.hpp/196,376 Iterator traits for native iterators and pointers.
+__msvc_ranges_to.hpp emplace_back models deque/1189+list/1008+vector/925,3043 Forward a single element into a sequence.
+__msvc_ranges_to.hpp push_back models deque/1248,1253+list/988,1273+vector/935,939,3302+xstring/2220 Sequence push with lvalue and rvalue references.
+__msvc_ranges_to.hpp emplace models deque/1199+list/1019+vector/1029,3053 Positional emplacement takes the end iterator.
+__msvc_ranges_to.hpp end models deque/910+list/1112+vector/1857,3126+xhash/721+xstring/2098+xtree/1161 Mutable container end.
+__msvc_ranges_to.hpp insert models deque/1300,1304+list/992,1387+vector/1062,1066,3394+xhash/868,872+xstring/1803+xtree/1266,1274 Hint or position followed by one value.
+__msvc_string_view.hpp find models __msvc_string_view.hpp/304,416,561 Generic, narrow and wide character traits.
+__msvc_string_view.hpp compare models __msvc_string_view.hpp/281,379,531 Generic, narrow and wide character traits.
+__msvc_string_view.hpp eq models __msvc_string_view.hpp/330,448,598 Generic, narrow and wide character traits.
+algorithm min models random/448,688,908,1095,1178,1333,4718 Static URBG minima for the standard engines and random device.
+algorithm max models random/455,692,912,1099,1182,1337,4722 Static URBG maxima for the standard engines and random device.
+algorithm _Min fixed __msvc_minmax.hpp/26,31,36,41,46,51,56,61,66,71,76 Value minmax dispatch covers eight integer widths, float, double and pointers. Excludes minmax_element.
+algorithm _Max fixed __msvc_minmax.hpp/27,32,37,42,47,52,57,62,67,72,77 Value minmax dispatch covers eight integer widths, float, double and pointers. Excludes minmax_element.
+atomic fetch_add@2560 fixed atomic/1608,1837,1938 Volatile atomic, one operand.
+atomic fetch_add@2565,2578 fixed atomic/1292,1350,1408,1467,1824,1922 Nonvolatile integral size specializations, floating and pointer. Order defaults to sequential consistency.
+atomic fetch_add@2572 fixed atomic/1612,1837,1942 Volatile atomic with explicit order.
+atomic fetch_sub@2584 fixed atomic/1624,1849,1946 Volatile atomic, one operand.
+atomic fetch_sub@2589 fixed atomic/1620,1841,1950 Nonvolatile atomic, one operand.
+atomic fetch_sub@2596 fixed atomic/1632,1849,1954 Volatile atomic with explicit order.
+atomic fetch_sub@2602 fixed atomic/1628,1841,1958 Nonvolatile atomic with explicit order.
+pplinterface.h fetch_sub models atomic/1620,1841,1950 Nonvolatile atomic decrement by integer literal.
+pplinterface.h fetch_add@277 models atomic/1292,1350,1408,1467,1824 The second operand is T itself, excluding pointer difference operands.
+chrono ok models chrono/239,298,390,466,527,548,578,620,649,673,706,829,1107,1225,1344 Calendar components and compound date models with a Boolean validity predicate.
+execution _Parallelize fixed execution/79,92,107,124 All four execution policies.
+filesystem value_type models __msvc_string_view.hpp/1498+xstring/617 Stringoid conversion returns string_view or an owning string.
+filesystem _Unwrapped fixed xstring/222 Path stores a string const iterator. Calling the surrounding path method would recurse.
+flat_map _Verify_offset models deque/402+vector/111 Key and mapped sequences use random access iterators.
+flat_map size models deque/974+vector/1920,3206 Size of sequence storage, including bool specialization.
+flat_map insert models deque/1304+vector/1066,3394 End position and an rvalue select the move overload.
+__msvc_ranges_tuple_formatter.hpp,format parse@209,602 models __msvc_ranges_tuple_formatter.hpp/984+chrono/5861+format/2899,3567 Primitive, text, sequence, tuple and year formatters.
+__msvc_ranges_tuple_formatter.hpp,format format@210,603 models __msvc_ranges_tuple_formatter.hpp/989,1183+chrono/5866+format/2913 Primitive, text, sequence, tuple and year formatters.
+__msvc_ranges_tuple_formatter.hpp,vector parse@1062,3665 fixed format/2899 Text and Boolean specializations inherit the formatter base parse implementation.
+__msvc_ranges_tuple_formatter.hpp,vector,format format@1081,1083,3670,3395,3403 fixed format/2913 Text and Boolean specializations inherit the formatter base format implementation.
+__msvc_ranges_tuple_formatter.hpp,format set_debug_format@1064,3390 fixed __msvc_formatter.hpp/275 The receiver is formatter of basic_string_view.
+__msvc_ranges_tuple_formatter.hpp parse@1116 models __msvc_ranges_tuple_formatter.hpp/984 Sequence range default parser.
+__msvc_ranges_tuple_formatter.hpp format@1130 models __msvc_ranges_tuple_formatter.hpp/989 Sequence range output.
+format _On_dynamic_width@119 models chrono/4822+format/1358,1395,3203,3485 Automatic ID tag and generic handlers.
+format _On_dynamic_width@120 models chrono/4816+format/1358,1389,3197,3479 Size ID and generic handlers.
+format _On_dynamic_precision@125 models chrono/4834+format/1363,1407,1494 Automatic ID tag and generic handlers.
+format _On_dynamic_precision@126 models chrono/4828+format/1363,1401,1494 Size ID and generic handlers.
+format parse@2814 models __msvc_ranges_tuple_formatter.hpp/984,1014,1037,1061,1115+chrono/5861,6035,6055,6076,6100,6124+format/2899,3567+stacktrace/352,373+thread/313+vector/3664 Handle mapping preserves the custom type, including stacktrace_entry and basic_stacktrace.
+format set_debug_format@3321,3323,3559,3560 models __msvc_formatter.hpp/209,219,230,240,249,265,275 Character, C strings, arrays, strings and string views.
+format set_debug_format@3400 fixed __msvc_formatter.hpp/265 Owning string formatter.
+iterator,xutility _Verify_offset models __msvc_string_view.hpp/1296+deque/402+span/85+vector/111+xstring/103 Verified offsets on the underlying random access iterators.
+iterator,xutility _Seek_to models __msvc_string_view.hpp/1449+array/120,238+deque/423+filesystem/1606+flat_map/223+forward_list/183+list/218+span/181+vector/221+xstring/226+xtree/264 Underlying seek, including both array iterator debug layouts.
+iterator,xutility _Unwrapped@216,219,1445,1448,2916,4639 models __msvc_string_view.hpp/1439+array/114,224,383+deque/398,511+filesystem/1591+forward_list/179,223+list/214,269+span/175+vector/217,345+xstring/222,346+xtree/260,316 Named lvalue, including the const lvalue path overload.
+iterator,xutility _Unwrapped@222,225,1452,1455,4644 models __msvc_string_view.hpp/1439+array/114,224,383+deque/398,511+filesystem/1595+forward_list/179,223+list/214,269+span/175+vector/217,345+xstring/222,346+xtree/260,316 Moved iterator, including the rvalue path overload.
+xutility _Unwrapped@2901,2909,2917 models __msvc_string_view.hpp/1439+array/114,224,383+deque/398,511+filesystem/1591,1595+forward_list/179,223+list/214,269+span/175+vector/217,345+xstring/222,346+xtree/260,316 Forwarding references can select either ref-qualified path overload.
+locale,xlocale id models locale/91+xlocale/671,844,1142,1395,1676,1919,2118,2482,2730,2906,3107+xlocmes/51+xlocmon/244,319,631+xlocnum/97,264,1216+xloctime/117,861,1001 Static locale facet fields only, excluding unrelated types named id.
+locale _Getcat models locale/103+xlocale/681,864,1162,1400,1681,1931,2130,2494,2753,2918,3119+xlocmes/63+xlocmon/251,331,643+xlocnum/132,255,1207+xloctime/217,873,1013 Locale facet category implementations.
+mdspan is_exhaustive models mdspan/595,751,1000 The three standard layout mapping classes.
+memory get fixed memory/3496,3638 Scalar and array unique_ptr specializations.
+memory reset models memory/1767,1775,1783,3508,3651 Reset requires a pointer, optionally a deleter and an allocator.
+mutex unlock models mutex/70,654,740+shared_mutex/43,131 Lockable receiver families including inherited mutex base.
+mutex lock models mutex/51,635,695+shared_mutex/35,79 Lockable receiver families including inherited mutex base.
+mutex try_lock models mutex/65,111,644,718+shared_mutex/39,91 Immediate acquisition only.
+ppltasks.h push_back models vector/935,3302 Lvalue and bit vector cases.
+ppltasks.h insert models vector/1062,3394 Begin position followed by an lvalue.
+ppltasks.h begin models vector/1847,3118 Non-const result vector.
+ppltasks.h value_type models __msvc_iter_core.hpp/197,377 Iterator traits over native iterators and pointers.
+random result_type models random/443,632,836,1041,1137,1288 Seedable engines and adapters.
+random seed models random/479,667,879,1068,1170,1324 Seed sequence overloads.
+random max fixed limits/871,921,971 Real distribution permits float, double and long double.
+ranges size models ranges/571,625 Empty and single views have a static size.
+ranges _Unwrapped@1906,1909,2203,2206 models __msvc_string_view.hpp/1439+array/114,224,383+deque/398,511+forward_list/179,223+iterator/215+list/214,269+span/175+vector/217,345+xstring/222,346+xtree/260,316 Const lvalue sentinel and common iterator models.
+ranges _Unwrapped@1912,1915,2209,2212 models __msvc_string_view.hpp/1439+array/114,224,383+deque/398,511+forward_list/179,223+iterator/221+list/214,269+span/175+vector/217,345+xstring/222,346+xtree/260,316 Moved sentinel and common iterator models.
+ranges end fixed ranges/7490,7502 _Inner_view aliases zip_view, with constness selected by the Boolean argument.
+ranges base fixed ranges/8280 Moved adjacent_view selects base() &&.
+regex swap fixed utility/500 sub_match inherits pair and calls swap on the mutable base.
+sal.h __AuToQuOtE models sal.h/1545 SAL metadata macro in the analysis-enabled configuration.
+sal.h __In_impl_ models sal.h/1583,1608 Attribute and declspec SAL preprocessor implementations.
+type_traits _Call fixed type_traits/1696,1707,1718,1729,1740,1749,1758 Functor and three receiver modes for both member data and member functions.
+unordered_set,xutility value_type models xmemory/947+xpolymorphic_allocator.h/207 Standard allocator and PMR allocator.
+variant _Visit fixed variant/577,611,621,631,641 Strategy values -1, 1, 2, 3 and 4 each have a distinct specialization.
+xcall_once.h __std_init_once_complete fixed xcall_once.h/72 The renamed Windows API is declared in this header.
+xmemory deallocate@1185 models __msvc_tzdb.hpp/151+scoped_allocator/224+xmemory/986+xpolymorphic_allocator.h/238 Storage of one object may use the internal CRT time-zone allocator in addition to the public allocators.
+xhash deallocate@406 models scoped_allocator/224+xmemory/986+xpolymorphic_allocator.h/238 Scoped, standard and PMR allocator.
+xhash _Kfn fixed unordered_map/51+unordered_set/49 Key projection for the two unordered container traits.
+xlocale _CvtTy fixed xlocale/766 Enclosing function template type parameter before a qualified codecvt call.
+xmemory _Tidy models deque/1671+regex/3794+vector/2089+xlocmon/217+xlocnum/200+xloctime/633 Guard uses include _Mpunct and decltype(_Nfa) bound to _Builder3, with the out-of-line definition.
+xmemory deallocate@607 models __msvc_tzdb.hpp/151+execution/328+scoped_allocator/224+xpolymorphic_allocator.h/238 Normal traits exclude the primary std::allocator but include the CRT, parallel, scoped and PMR allocators.
+xmemory allocate models scoped_allocator/214+xmemory/992+xpolymorphic_allocator.h/232 No allocation hint is supplied.
+xmemory value_type models vector/474,2928+xstring/617 ASAN alignment query in vector and string containers.
+xmemory is_transparent models compare/352+functional/162,173,183,196,207,217,228,239,250,260,270,280,290,300,310,3417,3428,3439+memory/3920+type_traits/2536+xutility/756,862,874,886,898,910,922,934,946,3885,3896,3907 Transparent functor marker aliases.
+xstring select_on_container_copy_construction fixed xmemory/644,749 Allocator traits have default and normal branches.
+xutility to_address models __msvc_string_view.hpp/1474+array/292,395+span/198+vector/235,357+xstring/240,358 Iterator specializations of pointer_traits.
+xutility _Iterator fixed xutility/1288 Iterator alias of projected implementation.
+xutility _Projection fixed xutility/1289 Projection alias of projected implementation.
+xutility _Prevent_inheriting_unwrap models __msvc_string_view.hpp/1437+array/112,381+deque/396,509+filesystem/1588+flat_map/187+forward_list/177,221+iterator/213,1442+list/212,267+ranges/1903,2200+span/173+vector/215,343,2698,2821+xstring/220,344+xtree/258,314+xutility/2058,4629 Nested unwrap markers in the SDK.
+xutility _Verify_range models __msvc_string_view.hpp/1430+deque/417+filesystem/1583+flat_map/190+list/207+span/166+vector/208,2700+xstring/213+xtree/253+xutility/2061 ADL finds hidden friends on checked iterator models.
+xutility is_unsigned_v fixed type_traits/1101 Namespace variable template inside the discarded assertion.
+xutility begin models __msvc_string_view.hpp/1551+array/431,435+deque/902,906+forward_list/805,809+list/1104,1108+ranges/559,607,610+span/489+vector/1847,1852,3118,3122+xhash/713,717+xstring/2090,2094+xtree/1151,1156 Mutable and constant ranges.
+xutility end models __msvc_string_view.hpp/1559+array/439,443+deque/910,914+forward_list/813,817+list/1112,1116+ranges/563,614,617+span/497+vector/1857,1862,3126,3130+xhash/721,725+xstring/2098,2104+xtree/1161,1166 Mutable and constant ranges.
+xutility _Unchecked_begin models __msvc_string_view.hpp/1591+array/479,483+deque/918,922+forward_list/825,829+list/1120,1124+span/534+vector/1899,1903+xhash/729,733+xstring/2110,2114+xtree/1171,1175 Unchecked member of mutable and constant ranges.
+xutility _Unchecked_end models __msvc_string_view.hpp/1595+array/487,491+deque/926,930+forward_list/833+list/1128,1132+span/538+vector/1907,1911+xhash/737,741+xstring/2118,2122+xtree/1179 Unchecked member of mutable and constant ranges.
+xutility rbegin models __msvc_string_view.hpp/1575+array/447,451+deque/938,942+list/1144,1148+span/516+vector/1867,1871,3182,3186+xstring/2126,2130+xtree/1187,1191 Mutable and constant reversible ranges.
+xutility rend models __msvc_string_view.hpp/1579+array/455,459+deque/946,950+list/1152,1156+span/520+vector/1875,1879,3190,3194+xstring/2134,2138+xtree/1195,1199 Mutable and constant reversible ranges.
+xutility size models __msvc_string_view.hpp/1599+array/495+deque/974+list/1203+ranges/571,625+span/446+vector/1920,3206+xhash/753+xstring/2302+xtree/1219 Sized ranges.
+xutility data models __msvc_string_view.hpp/1611+array/556,560+span/484+vector/1839,1843+xstring/2288,2293 Contiguous storage only.
+conio.h _cgets absent - Deprecated API warning uses only stringization. The active SDK exposes _cgets_s but no _cgets.
+tchar.h _Size absent - The active CRT overload wrapper drops _SecureDstType or the entire definition, with no size parameter.
+sal.h SAL_analysisMode absent - A token-pasted annotation declaration under analysis. No separate reference at this spelling.
+sal.h SAL_functionClassNew absent - A token-pasted annotation declaration under analysis. No separate reference at this spelling.
+sal.h mode absent - Only a parameter declaration inside an erased annotation signature.
+sal.h _In_function_class_ absent - Token-pasted primop declaration. The later macro definition is not in scope here.
+xutility pointer_to external - The primary delegates to a user fancy pointer. The raw pointer specialization and the enclosing wrapper are not targets.

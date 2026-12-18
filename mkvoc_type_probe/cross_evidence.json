@@ -1,0 +1,578 @@
+{
+  "provider": "voc.gui.shared_page_layout_templates.form_with_results",
+  "location": "form_with_results.ixx:14",
+  "signature": "auto formWithResults ( IdTag < Body > body , IdTag < Scroll > viewport , Form content , Actions ... footer )",
+  "ifcs": 85,
+  "control_calls": [
+    {
+      "module": "voc.gui.pages.gsv.data_tools.annotation.page_gsv_annotation",
+      "site": 20,
+      "callee": "formCard"
+    },
+    {
+      "module": "voc.gui.pages.gsv.data_tools.dataset.page_gsv_prepare",
+      "site": 58,
+      "callee": "formCard"
+    },
+    {
+      "module": "voc.gui.pages.gsv.data_tools.enhancement.page_gsv_enhance",
+      "site": 85,
+      "callee": "formCard"
+    },
+    {
+      "module": "voc.gui.pages.gsv.data_tools.slicing.page_gsv_slice",
+      "site": 91,
+      "callee": "formCard"
+    },
+    {
+      "module": "voc.gui.pages.gsv.data_tools.transcription.page_gsv_asr",
+      "site": 71,
+      "callee": "formCard"
+    },
+    {
+      "module": "voc.gui.pages.gsv.training.page_gsv_training",
+      "site": 122,
+      "callee": "formCard"
+    }
+  ],
+  "revisions": [
+    {
+      "revision": 1,
+      "variant": "original",
+      "body": "{ return column ( body ) . children ( scroll ( viewport , std :: move ( content ) ) , std :: move ( footer ) ... ) ; }",
+      "consumers": [
+        {
+          "caller": "voc.gui.pages.gsv.synthesis",
+          "location": "synthesis_api.ixx:199",
+          "call_index": 275,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 2,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicVBoxStorage<\"gsvParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,M",
+            "chars": 46762,
+            "sha256": "f686709c84432d79f98fbda0b5730499ff2e800f50114f330774802520300122"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicVBoxStorage<\"gsvP",
+            "chars": 66619,
+            "sha256": "6919fd6b792141876417bdbe589ba0431d6212a51311c5eb186f4bc851451c89"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicVBox",
+            "chars": 66633,
+            "sha256": "91edd0d3ef69fc13d92687d1f3da6abc3ba0850426d5671356b38c3cf55e924f"
+          },
+          "equivalent_to_original": [
+            true,
+            true,
+            true
+          ],
+          "field_path": [
+            "gsvParamsCard",
+            "gsvParamsBody"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicVBoxStorage",
+            "prefix": "Mk::wg2::BasicVBoxStorage<\"gsvParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,Mk::wg2::detail::",
+            "chars": 9795,
+            "sha256": "0756b74dc6457adbea84033b2d78d7a910a04190072cf9cf7cb13add99efaaef"
+          },
+          "lvalue": true
+        },
+        {
+          "caller": "voc.gui.pages.rvc.training.page_train",
+          "location": "page_train.ixx:245",
+          "call_index": 369,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 1,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicVBoxStorage<\"trainParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",vo",
+            "chars": 40395,
+            "sha256": "80dd3d482d8a8bfb7716ef83723fa3faa3263929cb38a0bfd1a6c5fe03b76c35"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::BasicVBoxStorage<\"",
+            "chars": 57786,
+            "sha256": "a31f2252faa99d1d48b3797a6b6b9e0e203285a1d377f21b70003a70a8243a63"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::Basic",
+            "chars": 57800,
+            "sha256": "8b94e3d57e1267177752a4ff818103e622c9ba5945c58de11f399a7d0572cbe3"
+          },
+          "equivalent_to_original": [
+            true,
+            true,
+            true
+          ],
+          "field_path": [
+            "trainParamsCard",
+            "trainParamsBody"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicVBoxStorage",
+            "prefix": "Mk::wg2::BasicVBoxStorage<\"trainParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",void,Mk::wg2::deta",
+            "chars": 8559,
+            "sha256": "f1466cc85b4a2cc2e90f63d4a6d6308e5ddbedfe99403fb3fe5042b93c1127a8"
+          },
+          "lvalue": true
+        }
+      ]
+    },
+    {
+      "revision": 2,
+      "variant": "row",
+      "body": "{ return row ( body ) . children ( scroll ( viewport , std :: move ( content ) ) , std :: move ( footer ) ... ) ; }",
+      "consumers": [
+        {
+          "caller": "voc.gui.pages.gsv.synthesis",
+          "location": "synthesis_api.ixx:199",
+          "call_index": 275,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 2,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,M",
+            "chars": 46762,
+            "sha256": "ed80256c2107caaad78ca3242946ffe3327f75cb3e0cf9947f15b51bb28a6346"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicHBoxStorage<\"gsvP",
+            "chars": 66619,
+            "sha256": "ce31024596a7dc42da1958181c6bae82798ea33658cef7f2a32dae37aeaaacf2"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicHBox",
+            "chars": 66633,
+            "sha256": "c75d81a152d04f297295fc309610bd1f6129b5d61131e0dcdfcc3f48a22b787a"
+          },
+          "equivalent_to_original": [
+            false,
+            false,
+            false
+          ],
+          "field_path": [
+            "gsvParamsCard",
+            "gsvParamsBody"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicHBoxStorage",
+            "prefix": "Mk::wg2::BasicHBoxStorage<\"gsvParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,Mk::wg2::detail::",
+            "chars": 9795,
+            "sha256": "4415949cd6509f015213aed91b08517a4c9b6ace3919553753213661d4ab899a"
+          },
+          "lvalue": true
+        },
+        {
+          "caller": "voc.gui.pages.rvc.training.page_train",
+          "location": "page_train.ixx:245",
+          "call_index": 369,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 1,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",vo",
+            "chars": 40395,
+            "sha256": "6ab427751cea88b573ac54a1a340799dc8ceb846e0397cef2e6c66c3baa937f8"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::BasicHBoxStorage<\"",
+            "chars": 57786,
+            "sha256": "61286773350c1f5f3043076f098fe00f971ac15d01388599efe80d64866c8a2a"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::Basic",
+            "chars": 57800,
+            "sha256": "39ca522c6ddb4a6ad7aeb7819c351630a0d9bd0b82183905506d742de47103fb"
+          },
+          "equivalent_to_original": [
+            false,
+            false,
+            false
+          ],
+          "field_path": [
+            "trainParamsCard",
+            "trainParamsBody"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicHBoxStorage",
+            "prefix": "Mk::wg2::BasicHBoxStorage<\"trainParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",void,Mk::wg2::deta",
+            "chars": 8559,
+            "sha256": "bcafdc9b223aaf06ab9e32a08a8cb3c1cd49752fbb06127664a84f838bcc4b08"
+          },
+          "lvalue": true
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "variant": "scroll",
+      "body": "{ return scroll ( viewport , std :: move ( content ) ) ; }",
+      "consumers": [
+        {
+          "caller": "voc.gui.pages.gsv.synthesis",
+          "location": "synthesis_api.ixx:199",
+          "call_index": 275,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 2,
+          "result": {
+            "name": "Mk::ui::ChildrenSpec",
+            "prefix": "Mk::ui::ChildrenSpec<Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicVBoxStorage<\"gsvParamsCol\",vo",
+            "chars": 36077,
+            "sha256": "4b58b657edceeec2f5b94904003d5bc00b4fd0523307aad4c0238a24618bbe4a"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicSubWindowStorage<",
+            "chars": 54882,
+            "sha256": "f287c1e9c3ec2c12ad19235b5e5fa898bcb6a78d0c4d8b919fe320727121a4c0"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicSubW",
+            "chars": 54896,
+            "sha256": "75781652bfc178170b59fd608d271b0ad230f77b02e58bde47279c97d4993170"
+          },
+          "equivalent_to_original": [
+            false,
+            false,
+            false
+          ],
+          "field_path": [
+            "gsvParamsCard",
+            "gsvParamsScroll"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicSubWindowStorage",
+            "prefix": "Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicVBoxStorage<\"gsvParamsCol\",void,Mk::wg2::detail::R",
+            "chars": 9269,
+            "sha256": "a287ac71d6f209100f8011d859a2668c08a4b2491a636f63709b959f1c1a1afb"
+          },
+          "lvalue": true,
+          "rejected_old_path": "static_assert(detail :: childIdMatches < Child , Key > ( ))"
+        },
+        {
+          "caller": "voc.gui.pages.rvc.training.page_train",
+          "location": "page_train.ixx:245",
+          "call_index": 369,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 1,
+          "result": {
+            "name": "Mk::ui::ChildrenSpec",
+            "prefix": "Mk::ui::ChildrenSpec<Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicVBoxStorage<\"trainParamsCol",
+            "chars": 31018,
+            "sha256": "9ec7deae6b57959eb8d6a66246989e8df37810024f6fefab0b046deb4b622482"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::BasicSubWindowStor",
+            "chars": 47483,
+            "sha256": "21f6b84cca059dadf0bb05dfae33959639561f27ae54a3a11f5db1acf63c13bf"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::Basic",
+            "chars": 47497,
+            "sha256": "f47b47d8d87c1d68d1bece5e049d7406aa5188cee20e28dd93a1a589fa6a1b96"
+          },
+          "equivalent_to_original": [
+            false,
+            false,
+            false
+          ],
+          "field_path": [
+            "trainParamsCard",
+            "trainParamsScroll"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicSubWindowStorage",
+            "prefix": "Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicVBoxStorage<\"trainParamsCol\",void,Mk::wg2::detai",
+            "chars": 8096,
+            "sha256": "fce57c6be25a798a62b8bfe0a6b1ae52d0fb4671297a6cb2348b366db6510f8d"
+          },
+          "lvalue": true,
+          "rejected_old_path": "static_assert(detail :: childIdMatches < Child , Key > ( ))"
+        }
+      ]
+    },
+    {
+      "revision": 4,
+      "variant": "content",
+      "body": "{ return content ; }",
+      "consumers": [
+        {
+          "caller": "voc.gui.pages.gsv.synthesis",
+          "location": "synthesis_api.ixx:199",
+          "call_index": 275,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 2,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicVBoxStorage<\"gsvParamsCol\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::detail::ComponentStorage<\"gsvParamsTitle\",voc::",
+            "chars": 26785,
+            "sha256": "d71f8057618ff9d3d34e67ca87a7bf06d827cdec743c01a60433cbe58fbf7cfb"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicVBoxStorage<\"gsvP",
+            "chars": 45406,
+            "sha256": "dc62e7ebcfc11eed8819cf93e13ae7708dfe5aa13c0918efcb788736759a616e"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicVBox",
+            "chars": 45420,
+            "sha256": "e1593080d63d09eaf29a814429778c0d3ccbaea5d89057447f7bfa5d32545ad5"
+          },
+          "equivalent_to_original": [
+            false,
+            false,
+            false
+          ],
+          "field_path": [
+            "gsvParamsCard",
+            "gsvParamsCol"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicVBoxStorage",
+            "prefix": "Mk::wg2::BasicVBoxStorage<\"gsvParamsCol\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::detail::ComponentStorage<\"gsvParamsTitle\",voc::ui::SectionTitle",
+            "chars": 9177,
+            "sha256": "7e96090247eb4ef7871f5699f0fe623fd6708e2e1bad678646198b87d4688a38"
+          },
+          "lvalue": true,
+          "rejected_old_path": "static_assert(detail :: childIdMatches < Child , Key > ( ))"
+        },
+        {
+          "caller": "voc.gui.pages.rvc.training.page_train",
+          "location": "page_train.ixx:245",
+          "call_index": 369,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 1,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicVBoxStorage<\"trainParamsCol\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::detail::ComponentStorage<\"trainParamsTitle\",v",
+            "chars": 22899,
+            "sha256": "e963f18f216ab3ca924ad129df1c273ca695ba1635f2f2c43277f85f460e6e4c"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::BasicVBoxStorage<\"",
+            "chars": 39176,
+            "sha256": "035bc190d419603d207bfca1a339b86147dcefca8eea5cc9e042699cec204f8f"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::Basic",
+            "chars": 39190,
+            "sha256": "4bb3c910e1fe27c6cbc5776cc27e1f9361eff9b9eaf86b83a2a6532acce643d2"
+          },
+          "equivalent_to_original": [
+            false,
+            false,
+            false
+          ],
+          "field_path": [
+            "trainParamsCard",
+            "trainParamsCol"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicVBoxStorage",
+            "prefix": "Mk::wg2::BasicVBoxStorage<\"trainParamsCol\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::detail::ComponentStorage<\"trainParamsTitle\",voc::ui::SectionT",
+            "chars": 8002,
+            "sha256": "553cb8a2923cf0400ba4bd853a106d267cf1ebbeac6ce7aafe4a1abdea7d261e"
+          },
+          "lvalue": true,
+          "rejected_old_path": "static_assert(detail :: childIdMatches < Child , Key > ( ))"
+        }
+      ]
+    },
+    {
+      "revision": 5,
+      "variant": "original",
+      "body": "{ return column ( body ) . children ( scroll ( viewport , std :: move ( content ) ) , std :: move ( footer ) ... ) ; }",
+      "consumers": [
+        {
+          "caller": "voc.gui.pages.gsv.synthesis",
+          "location": "synthesis_api.ixx:199",
+          "call_index": 275,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 2,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicVBoxStorage<\"gsvParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,M",
+            "chars": 46762,
+            "sha256": "f686709c84432d79f98fbda0b5730499ff2e800f50114f330774802520300122"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicVBoxStorage<\"gsvP",
+            "chars": 66619,
+            "sha256": "6919fd6b792141876417bdbe589ba0431d6212a51311c5eb186f4bc851451c89"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"gsvRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"gsvParamsCard\",Mk::wg2::BasicVBox",
+            "chars": 66633,
+            "sha256": "91edd0d3ef69fc13d92687d1f3da6abc3ba0850426d5671356b38c3cf55e924f"
+          },
+          "equivalent_to_original": [
+            true,
+            true,
+            true
+          ],
+          "field_path": [
+            "gsvParamsCard",
+            "gsvParamsBody"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicVBoxStorage",
+            "prefix": "Mk::wg2::BasicVBoxStorage<\"gsvParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"gsvParamsScroll\",void,Mk::wg2::detail::",
+            "chars": 9795,
+            "sha256": "0756b74dc6457adbea84033b2d78d7a910a04190072cf9cf7cb13add99efaaef"
+          },
+          "lvalue": true
+        },
+        {
+          "caller": "voc.gui.pages.rvc.training.page_train",
+          "location": "page_train.ixx:245",
+          "call_index": 369,
+          "decl_reference_index": 2,
+          "resolved_template_index": 1,
+          "footer_pack": 1,
+          "result": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicVBoxStorage<\"trainParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",vo",
+            "chars": 40395,
+            "sha256": "80dd3d482d8a8bfb7716ef83723fa3faa3263929cb38a0bfd1a6c5fe03b76c35"
+          },
+          "layout": {
+            "name": "Mk::ui::BoxSpec",
+            "prefix": "Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::BasicVBoxStorage<\"",
+            "chars": 57786,
+            "sha256": "a31f2252faa99d1d48b3797a6b6b9e0e203285a1d377f21b70003a70a8243a63"
+          },
+          "root": {
+            "name": "Mk::ui::Part",
+            "prefix": "Mk::ui::Part<Mk::ui::BoxSpec<Mk::wg2::BasicHBoxStorage<\"trainRoot\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::Card<\"trainParamsCard\",Mk::wg2::Basic",
+            "chars": 57800,
+            "sha256": "8b94e3d57e1267177752a4ff818103e622c9ba5945c58de11f399a7d0572cbe3"
+          },
+          "equivalent_to_original": [
+            true,
+            true,
+            true
+          ],
+          "field_path": [
+            "trainParamsCard",
+            "trainParamsBody"
+          ],
+          "subscript": {
+            "name": "Mk::wg2::BasicVBoxStorage",
+            "prefix": "Mk::wg2::BasicVBoxStorage<\"trainParamsBody\",void,Mk::wg2::detail::ResourceBases<void>,Mk::wg2::BasicSubWindowStorage<\"trainParamsScroll\",void,Mk::wg2::deta",
+            "chars": 8559,
+            "sha256": "f1466cc85b4a2cc2e90f63d4a6d6308e5ddbedfe99403fb3fe5042b93c1127a8"
+          },
+          "lvalue": true
+        }
+      ]
+    }
+  ],
+  "unresolved_edits": {
+    "incomplete": "incomplete return expression",
+    "signature": "('template signature changed or ambiguous', 0)"
+  },
+  "deferred": [
+    "static_assert ( uniqueChildren < detail :: Storage < S > ... > ( ) , \"...\" )",
+    "template parameter constraint at builder.cppm:208",
+    "template parameter constraint at builder.cppm:264",
+    "template parameter constraint at builder.cppm:281",
+    "template parameter constraint at builder.cppm:353"
+  ],
+  "timing": {
+    "edit_and_retype_two_roots": {
+      "n": 100,
+      "p50_ms": 2.864,
+      "p95_ms": 4.097
+    },
+    "including_two_path_queries": {
+      "n": 100,
+      "p50_ms": 11.155,
+      "p95_ms": 13.61
+    }
+  },
+  "control_evaluations": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "restored": true,
+  "templates_visited": [
+    {
+      "module": "mkui-builder",
+      "name": "card",
+      "location": "builder.cppm:271"
+    },
+    {
+      "module": "mkui-builder",
+      "name": "scroll",
+      "location": "builder.cppm:353"
+    },
+    {
+      "module": "mkui-builder",
+      "name": "child",
+      "location": "builder.cppm:264"
+    },
+    {
+      "module": "mkui-builder",
+      "name": "column",
+      "location": "builder.cppm:218"
+    },
+    {
+      "module": "mkui-builder",
+      "name": "children",
+      "location": "builder.cppm:208"
+    },
+    {
+      "module": "mkui-types",
+      "name": "?",
+      "location": "types.cppm:365"
+    },
+    {
+      "module": "mkui-types",
+      "name": "FixedString",
+      "location": "types.cppm:340"
+    },
+    {
+      "module": "mkui-builder",
+      "name": "row",
+      "location": "builder.cppm:223"
+    },
+    {
+      "module": "mkui-builder",
+      "name": "part",
+      "location": "builder.cppm:281"
+    }
+  ]
+}

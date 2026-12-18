@@ -1,0 +1,5 @@
+# Preserve byte-for-byte digests of old samples and scripts on Windows.
+* -text
+*.md text eol=lf
+*.zip binary
+*.png binary

@@ -1,0 +1,5 @@
+{
+  "name": "mkvoc-ast",
+  "private": true,
+  "dependencies": { "cxx-frontend": "1.1.27" }
+}

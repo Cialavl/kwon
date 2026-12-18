@@ -1,0 +1,16 @@
+[
+  {"source":["conio.h",428,51,"_cgets"],"expected":[],"kind":"absent","evidence":"Deprecated API warning uses only stringization. The active SDK exposes _cgets_s but no _cgets."},
+  {"source":["sal.h",2927,14,"SAL_analysisMode"],"expected":[],"kind":"absent","evidence":"A token-pasted annotation declaration under analysis. No separate reference at this spelling."},
+  {"source":["sal.h",2927,60,"mode"],"expected":[],"kind":"absent","evidence":"Only a parameter declaration inside an erased annotation signature."},
+  {"source":["sal.h",2957,14,"SAL_functionClassNew"],"expected":[],"kind":"absent","evidence":"A token-pasted annotation declaration under analysis. No separate reference at this spelling."},
+  {"source":["sal.h",2958,15,"_In_function_class_"],"expected":[],"kind":"absent","evidence":"Token-pasted primop declaration. The later macro definition is not in scope here."},
+  {"source":["tchar.h",2235,114,"_Size"],"expected":[],"kind":"absent","evidence":"The active CRT overload wrapper drops _SecureDstType or the entire definition, with no size parameter."},
+  {"source":["tchar.h",2241,113,"_Size"],"expected":[],"kind":"absent","evidence":"The active CRT overload wrapper drops _SecureDstType or the entire definition, with no size parameter."},
+  {"source":["tchar.h",2253,117,"_Size"],"expected":[],"kind":"absent","evidence":"The active CRT overload wrapper drops _SecureDstType or the entire definition, with no size parameter."},
+  {"source":["tchar.h",2260,116,"_Size"],"expected":[],"kind":"absent","evidence":"The active CRT overload wrapper drops _SecureDstType or the entire definition, with no size parameter."},
+  {"source":["tchar.h",2284,117,"_Size"],"expected":[],"kind":"absent","evidence":"The active CRT overload wrapper drops _SecureDstType or the entire definition, with no size parameter."},
+  {"source":["tchar.h",2291,116,"_Size"],"expected":[],"kind":"absent","evidence":"The active CRT overload wrapper drops _SecureDstType or the entire definition, with no size parameter."},
+  {"source":["tchar.h",2301,114,"_Size"],"expected":[],"kind":"absent","evidence":"The active CRT overload wrapper drops _SecureDstType or the entire definition, with no size parameter."},
+  {"source":["tchar.h",2307,113,"_Size"],"expected":[],"kind":"absent","evidence":"The active CRT overload wrapper drops _SecureDstType or the entire definition, with no size parameter."},
+  {"source":["xutility",694,21,"pointer_to"],"expected":[],"kind":"external","evidence":"The primary delegates to a user fancy pointer. The raw pointer specialization and the enclosing wrapper are not targets."}
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "source": ["xmemory", 2532, 76, "first_type"],
+    "expected": [["utility", 251, 11]],
+    "evidence": "pair member alias, reviewed at round24"
+  },
+  {
+    "source": ["mdspan", 419, 55, "index_type"],
+    "expected": [["mdspan", 51, 11]],
+    "evidence": "fixed extents, MSVC /FR and isolated editor, round24"
+  },
+  {
+    "source": ["atomic", 1776, 67, "fetch_and"],
+    "expected": [["atomic", 1299, 11], ["atomic", 1357, 11], ["atomic", 1415, 11], ["atomic", 1474, 11]],
+    "evidence": "atomic_ref storage width specializations, round24"
+  }
+]

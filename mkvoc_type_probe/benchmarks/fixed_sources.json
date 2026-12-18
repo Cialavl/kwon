@@ -1,0 +1,413 @@
+{
+  "format": 1,
+  "functional_only": [
+    "mkvoc",
+    "mkui_learn",
+    "imgui_mk",
+    "mkui"
+  ],
+  "excluded_release": {
+    "mkui": "自研库持续变化，仅功能验证",
+    "g2pk2": "规则数据",
+    "tojyutping": "规则数据",
+    "tvlib": "缺少可信上游与源码版本"
+  },
+  "fixed": [
+    {
+      "id": "abseil-cpp-20220623.1",
+      "root": "src",
+      "dir": "abseil-cpp-20220623.1",
+      "kind": "git",
+      "upstream": "https://github.com/abseil/abseil-cpp",
+      "tag": "20220623.1",
+      "revision": "8c0b94e793a66495e0b1f34a5eb26bd7dc672db0",
+      "release": [
+        "abseil"
+      ],
+      "files": 682,
+      "sha256": "baced7bb30b42a50c70469d6653b4f9e7855ed2d3ec9fb06f5ed75abbd84015b"
+    },
+    {
+      "id": "abseil-cpp-20250814.1",
+      "root": "src",
+      "dir": "abseil-cpp-20250814.1",
+      "kind": "archive",
+      "upstream": "https://github.com/abseil/abseil-cpp",
+      "revision": "20250814.1",
+      "files": 836,
+      "sha256": "7f71b11d2206ab1f5f0e676f6da64fa0cb7d5fc161d6c98056247a3a08db030e"
+    },
+    {
+      "id": "assimp-6.0.6",
+      "root": "src",
+      "dir": "assimp-6.0.6",
+      "kind": "git",
+      "upstream": "https://github.com/assimp/assimp",
+      "tag": "v6.0.6",
+      "revision": "a79ff6bbce54d3e01186a918dc6374ed55317426",
+      "release": [
+        "assimp"
+      ],
+      "files": 1560,
+      "sha256": "6de4b5bd35db99f84ad0eafc92864f86e120dc46f46eed6ac6706a5f980e68fa"
+    },
+    {
+      "id": "boost-1.91.0",
+      "root": "src",
+      "dir": "boost-1.91.0",
+      "kind": "git",
+      "upstream": "https://github.com/boostorg/boost",
+      "tag": "boost-1.91.0",
+      "revision": "1a80576db6b70828803819fb6925132193bc5d0e",
+      "release": [
+        "Boost"
+      ],
+      "submodules": "libs",
+      "files": 38975,
+      "sha256": "833b5212c16c165c73d8ed73e176482f9491914a9c9e3b8580cab321b9ce124a"
+    },
+    {
+      "id": "cpp-reflection-c01c947d",
+      "root": "src",
+      "dir": "cpp-reflection-c01c947de5bbc27f8d3b824420cefb3364df9fdb",
+      "kind": "archive",
+      "upstream": "https://github.com/SculkCatalystMC/cpp-reflection",
+      "revision": "c01c947de5bbc27f8d3b824420cefb3364df9fdb",
+      "files": 53,
+      "sha256": "b1de0f77fa250ed9f6b8e04ba78c9eac6d2bac5747f5d3e2c36bddc76256d20f"
+    },
+    {
+      "id": "cppreference-20250209",
+      "root": "src",
+      "dir": "cppreference-20250209",
+      "kind": "archive",
+      "upstream": "https://en.cppreference.com/",
+      "revision": "html-book-20250209",
+      "files": 5588,
+      "sha256": "d341051f7b08f68e8b2f4059bf476fc201d337ef934d20bcc3573c831209443d"
+    },
+    {
+      "id": "CTranslate2-4.9.1",
+      "root": "src",
+      "dir": "CTranslate2-4.9.1",
+      "kind": "git",
+      "upstream": "https://github.com/OpenNMT/CTranslate2",
+      "tag": "v4.9.1",
+      "revision": "88e735ac42a2a97c7c10daec4e7ce9db49edf562",
+      "release": [
+        "ctranslate2-4.9.1-static-openblas",
+        "ctranslate2-4.9.1-cpu-static-openblas"
+      ],
+      "files": 442,
+      "sha256": "f1ddcb0d6204112822c227ccf8a66dc578cdc42bcea8c7548f5b0b5ca28745e1"
+    },
+    {
+      "id": "fastText-0.9.2",
+      "root": "src",
+      "dir": "fastText-0.9.2",
+      "kind": "git",
+      "upstream": "https://github.com/facebookresearch/fastText",
+      "tag": "v0.9.2",
+      "revision": "5b5943c118b0ec5fb9cd8d20587de2b2d3966dfe",
+      "release": [
+        "fasttext"
+      ],
+      "files": 33,
+      "sha256": "90b265401318bca598989c54d7dc184812131034c8ac204f6b5c79a232d2a9e5"
+    },
+    {
+      "id": "FFmpeg-8.1",
+      "root": "src",
+      "dir": "FFmpeg-8.1",
+      "kind": "git",
+      "upstream": "https://github.com/FFmpeg/FFmpeg",
+      "tag": "n8.1",
+      "revision": "9047fa1b084f76b1b4d065af2d743df1b40dfb56",
+      "release": [
+        "ffmpeg-8.1-lgpl-static"
+      ],
+      "files": 4566,
+      "sha256": "f4dec82809bbb7b27d5c4ac0f5c760a3d3a3a09c0c85b3758f1972d00b41022b"
+    },
+    {
+      "id": "flash-attention-2.8.3",
+      "root": "src",
+      "dir": "flash-attention-2.8.3",
+      "kind": "git",
+      "upstream": "https://github.com/Dao-AILab/flash-attention",
+      "tag": "v2.8.3",
+      "revision": "060c9188beec3a8b62b33a3bfa6d5d2d44975fab",
+      "release": [
+        "flash-attention-2.8.3"
+      ],
+      "files": 654,
+      "sha256": "280b438f780fb11a001018b2888b491141645dcf9ee135d13572ef727b40848b"
+    },
+    {
+      "id": "FunASR-a57c05bf",
+      "root": "src",
+      "dir": "FunASR-a57c05bf",
+      "kind": "archive",
+      "upstream": "https://github.com/modelscope/FunASR",
+      "revision": "a57c05bfe2a91b5e0cb0983479634eba3e28ede5",
+      "provenance": "已有 runtime/llama.cpp 部分源码，按本地内容锁定",
+      "files": 10,
+      "sha256": "6bd9e8c38aa79d4cb5f776b939c1a05254656b739ff6f80c91c404c251450099"
+    },
+    {
+      "id": "glaze-43b175e7",
+      "root": "src",
+      "dir": "glaze-43b175e7446862b84ed07b2e5f5138433777680e",
+      "kind": "archive",
+      "upstream": "https://github.com/stephenberry/glaze",
+      "revision": "43b175e7446862b84ed07b2e5f5138433777680e",
+      "files": 457,
+      "sha256": "86503fbee9bd95548af59e19d01efe1bf6dc1f869e33961dd197a14a73c6285e"
+    },
+    {
+      "id": "glfw-3.5.1",
+      "root": "src",
+      "dir": "glfw-3.5.1",
+      "kind": "git",
+      "upstream": "https://github.com/glfw/glfw",
+      "tag": "3.5.1",
+      "revision": "d9d6f0f1f967807ffade6598ea9a631ebaf37a56",
+      "release": [
+        "glfw"
+      ],
+      "files": 97,
+      "sha256": "812e3bc58cb8bf6ae635525364a5e86e6e9829f641703de6cf9506c1398668ee"
+    },
+    {
+      "id": "googletest-1.14.0",
+      "root": "src",
+      "dir": "googletest-1.14.0",
+      "kind": "git",
+      "upstream": "https://github.com/google/googletest",
+      "tag": "v1.14.0",
+      "revision": "f8d7d77c06936315286eb55f8de22cd23c188571",
+      "release": [
+        "gtest"
+      ],
+      "files": 155,
+      "sha256": "bbb29ab11b222f9581843b17406f5256199e3704da80b9ac35a7965be9eea04a"
+    },
+    {
+      "id": "hts_engine_API-214e26df",
+      "root": "src",
+      "dir": "hts_engine_API-214e26df",
+      "kind": "git",
+      "upstream": "https://github.com/r9y9/hts_engine_API",
+      "revision": "214e26dfb7f728ff9db39c14a59db709abcc121d",
+      "release": [
+        "openjtalk"
+      ],
+      "provenance": "SDK 头文件与上游 1.09 一致，安装说明标注为 1.10。",
+      "files": 12,
+      "sha256": "8fdfa36e342623cae2f6e2bfc11e55dedbb634f6d755f13fcb1f51e54c411033"
+    },
+    {
+      "id": "libsndfile-1.2.2",
+      "root": "src",
+      "dir": "libsndfile-1.2.2",
+      "kind": "git",
+      "upstream": "https://github.com/libsndfile/libsndfile",
+      "tag": "1.2.2",
+      "revision": "72f6af15e8f85157bd622ed45b979025828b7001",
+      "release": [
+        "libsndfile-1.2.2-static"
+      ],
+      "files": 209,
+      "sha256": "76ad6c394fe6fb13b6efaa7d42b160356dbad6b364da58a06eed9e7562f7dda1"
+    },
+    {
+      "id": "llama.cpp-3ed7284f",
+      "root": "src",
+      "dir": "llama.cpp-3ed7284f",
+      "kind": "git",
+      "upstream": "https://github.com/ggml-org/llama.cpp",
+      "revision": "3ed7284f2d9e22b2d1a7d05c1416c00c5a9f0bc7",
+      "release": [
+        "llamacpp"
+      ],
+      "provenance": "静态库中记录的源码目录含完整提交号",
+      "files": 1574,
+      "sha256": "af4e2321fda89e5308cc58c974820a55f36d79d60a0264ae3bb69643bfeb6d6a"
+    },
+    {
+      "id": "llama.cpp-87fc32a5",
+      "root": "src",
+      "dir": "llama.cpp-87fc32a5",
+      "kind": "git",
+      "upstream": "https://github.com/ggml-org/llama.cpp",
+      "revision": "87fc32a540247fdf74e0f34ed534b6790ed2501b",
+      "release": [
+        "llamacpp-funasr-cpu-803b7fca"
+      ],
+      "files": 1802,
+      "sha256": "f11560cf57ac72f32322b8e0f54514b4c2a25c23a27b237b4d55a2425a6617c6"
+    },
+    {
+      "id": "onnxruntime-1.20.1",
+      "root": "src",
+      "dir": "onnxruntime-1.20.1",
+      "kind": "git",
+      "upstream": "https://github.com/microsoft/onnxruntime",
+      "tag": "v1.20.1",
+      "revision": "5c1b7ccbff7e5141c1da7a9d963d660e5741c319",
+      "release": [
+        "onnxruntime"
+      ],
+      "files": 4949,
+      "sha256": "0a17efafc0e4ee11bb48a002dd2022332b7c8f2da88703d00945f69bb3b05729"
+    },
+    {
+      "id": "open_jtalk-462fc38e",
+      "root": "src",
+      "dir": "open_jtalk-462fc38e",
+      "kind": "git",
+      "upstream": "https://github.com/r9y9/open_jtalk",
+      "revision": "462fc38e7520aa89e4d32b2611749208528c901e",
+      "release": [
+        "openjtalk"
+      ],
+      "provenance": "源码版本 1.11，SDK 原始提交未确认",
+      "files": 132,
+      "sha256": "d52abf290102ab8d7125fefe60b8bb0a3dac5f29a0504e1630cbbba1b27d4a46"
+    },
+    {
+      "id": "OpenBLAS-76d96659",
+      "root": "src",
+      "dir": "OpenBLAS-76d96659",
+      "kind": "git",
+      "upstream": "https://github.com/OpenMathLib/OpenBLAS",
+      "revision": "76d966599f4fea0d3c2373f2185ab48559804033",
+      "release": [
+        "OpenBLAS-dynarch"
+      ],
+      "provenance": "按安装时间选择的上游快照。CMake 版本 0.3.34.dev 与 SDK 相同，原提交未确认。",
+      "files": 7056,
+      "sha256": "7557254d46a1f50be076786ac497f3fa023ae146222f120eae1730c37bdc8c2d"
+    },
+    {
+      "id": "opencv-5.1.0",
+      "root": "src",
+      "dir": "opencv-5.1.0",
+      "kind": "git",
+      "upstream": "https://github.com/opencv/opencv",
+      "tag": "5.1.0",
+      "revision": "e4f78fbcf1a773fbed69e14500e8b734963eb585",
+      "release": [
+        "opencv"
+      ],
+      "files": 4044,
+      "sha256": "f062a11618d47cef01cf6b344b948f11244221906258cdeffb53cece27e0a43f"
+    },
+    {
+      "id": "PaddleOCR-dab3fe35",
+      "root": "src",
+      "dir": "PaddleOCR-dab3fe35",
+      "kind": "git",
+      "upstream": "https://github.com/PaddlePaddle/PaddleOCR",
+      "revision": "dab3fe35379033fdcb2d0e9572fac0b36c9a9ebf",
+      "release": [
+        "PaddleOCR"
+      ],
+      "provenance": "按安装时间选择的上游快照。40 个公开头文件与 SDK 一致，原提交未确认。",
+      "files": 119,
+      "sha256": "fe6a7cb4852cb98134e8224c4b64c4839f47fb3eb90077c8baf87aa9e5cac4b1"
+    },
+    {
+      "id": "pytorch-2.15.0",
+      "root": "src",
+      "dir": "pytorch-2.15.0",
+      "kind": "git",
+      "upstream": "https://github.com/pytorch/pytorch",
+      "tag": "v2.15.0",
+      "revision": "31a77fc9c0a7c6fff15a1ff58c743f53b1a9d457",
+      "release": [
+        "libtorch"
+      ],
+      "files": 5475,
+      "sha256": "36aa6918d9f7f328f8b7ba5e52c04c6440ae0134933bf273c775aea7bc81fe59"
+    },
+    {
+      "id": "SDL3-3.4.22",
+      "root": "src",
+      "dir": "SDL3-3.4.22",
+      "kind": "archive",
+      "upstream": "https://github.com/libsdl-org/SDL",
+      "revision": "4efb4a0d95e8187a77f2574d197e6843e483c5bf",
+      "release": [
+        "SDL3"
+      ],
+      "files": 1414,
+      "sha256": "6be5934f124017db3c2beec1a8a1a09c3fe33635cfeb45764888122965cf014d"
+    },
+    {
+      "id": "sentencepiece-0.2.1",
+      "root": "src",
+      "dir": "sentencepiece-0.2.1",
+      "kind": "git",
+      "upstream": "https://github.com/google/sentencepiece",
+      "tag": "v0.2.1",
+      "revision": "31646a467d2051eb904e0b45de3a73e91fe1c1e3",
+      "release": [
+        "sentencepiece"
+      ],
+      "files": 181,
+      "sha256": "373ca4a25729fef829b160017cb2e85e631aee496e33dfa1d1da862b97f9899c"
+    },
+    {
+      "id": "sherpa-onnx-1.12.20",
+      "root": "src",
+      "dir": "sherpa-onnx-1.12.20",
+      "kind": "git",
+      "upstream": "https://github.com/k2-fsa/sherpa-onnx",
+      "tag": "v1.12.20",
+      "revision": "5ce3d6d93a5f4fe11657bf11a6bf3a022eeef22f",
+      "release": [
+        "sherpa-onnx-1.12.20"
+      ],
+      "files": 917,
+      "sha256": "e173a17aa93fe1bee8ca5ccdbe2e338c90c3ddc200379c054404b4d49f9ceaa2"
+    },
+    {
+      "id": "soxr-0.1.3",
+      "root": "src",
+      "dir": "soxr-0.1.3",
+      "kind": "git",
+      "upstream": "https://github.com/chirlu/soxr",
+      "tag": "0.1.3",
+      "revision": "945b592b70470e29f917f4de89b4281fbbd540c0",
+      "release": [
+        "libsoxr"
+      ],
+      "files": 86,
+      "sha256": "4698bcec50270302262c12c500b04e2b1bd4647d2e4a9df66a6e4f9f97f2fbc3"
+    },
+    {
+      "id": "STL-vs-2022-17.14",
+      "root": "src",
+      "dir": "STL-vs-2022-17.14",
+      "kind": "archive",
+      "upstream": "https://github.com/microsoft/STL",
+      "revision": "vs-2022-17.14",
+      "files": 1366,
+      "sha256": "b31bd367ade9d05e5a8a374ec2e8054ec37afb379e74cd70487c5f248ed218e6"
+    },
+    {
+      "id": "whisper.cpp-c331e9ca",
+      "root": "src",
+      "dir": "whisper.cpp-c331e9ca",
+      "kind": "git",
+      "upstream": "https://github.com/ggml-org/whisper.cpp",
+      "revision": "c331e9ca30b539cb5104150cabd654b6d6cd011c",
+      "release": [
+        "whispercpp"
+      ],
+      "files": 1140,
+      "sha256": "11a568d51de54f58673e9e00d78ce005ea4f40b73dc6851fb80bacc57ea1d7b2"
+    }
+  ]
+}

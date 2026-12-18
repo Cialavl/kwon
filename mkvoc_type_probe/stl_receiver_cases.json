@@ -1,0 +1,20 @@
+[
+  {"source":["corecrt_io.h",517,47,"_open"],"expected":[["corecrt_io.h",392,30]],"evidence":"The CRT recommendation names the inline C++ replacement taking a defaulted pmode."},
+  {"source":["corecrt_io.h",537,32,"_sopen"],"expected":[["corecrt_io.h",405,30]],"evidence":"The recommended C++ overload wraps _sopen_dispatch in this header."},
+  {"source":["corecrt_io.h",554,32,"_unlink"],"expected":[["corecrt_io.h",268,26]],"evidence":"Prefer the same-header declaration over the equivalent redeclaration in stdio.h."},
+  {"source":["__msvc_stdlib.hpp",160,34,"strerror"],"expected":[["string.h",178,24]],"evidence":"The CRT replacement is the global narrow string function."},
+  {"source":["__msvc_stdlib.hpp",164,34,"strerror"],"expected":[["string.h",178,24]],"evidence":"Both error accessors recommend the same CRT symbol."},
+  {"source":["vcruntime_string.h",36,32,"memcpy_s"],"expected":[["corecrt_memcpy_s.h",40,44]],"evidence":"The memory deprecation macro names the bounds-checked copy."},
+  {"source":["vcruntime_string.h",51,32,"memmove_s"],"expected":[["corecrt_memcpy_s.h",69,44]],"evidence":"The memory deprecation macro names the bounds-checked move."},
+  {"source":["chrono",5007,84,"count"],"expected":[["__msvc_chrono.hpp",143,35]],"evidence":"Fractional seconds use a duration precision. The member returns its representation."},
+  {"source":["execution",689,18,"_Segment_lock"],"expected":[["execution",691,11]],"evidence":"The SAL annotation refers to the mutex of this work stealing deque."},
+  {"source":["execution",1602,39,"_Populate"],"expected":[["execution",871,12],["execution",908,12]],"evidence":"The basis at line 1441 is a forward partition range. Only the two-argument overloads apply to this call."},
+  {"source":["execution",1604,69,"_Get_result"],"expected":[["execution",422,9],["execution",484,9]],"evidence":"The conditional member at lines 1444–1446 selects the maximum atomic result or chunk collector."},
+  {"source":["functional",1695,31,"_Copy"],"expected":[["functional",849,25]],"evidence":"The static return of function::_Getimpl is _Ptrt*, an alias for the _Func_base interface."},
+  {"source":["functional",1733,55,"_Copy"],"expected":[["functional",849,25]],"evidence":"The large-object branch calls the same interface through the pointer obtained at line 1686."},
+  {"source":["functional",2398,70,"_Is_invocable_r"],"expected":[["type_traits",1880,11],["type_traits",1893,11],["type_traits",1911,11]],"evidence":"The argument pack is dependent. Cover the common success base and both primary failure forms."},
+  {"source":["functional",2404,69,"_Is_nothrow_invocable_r"],"expected":[["type_traits",1882,11],["type_traits",1895,11],["type_traits",1913,11]],"evidence":"The noexcept test follows the same conditional alias in type_traits."},
+  {"source":["type_traits",2001,60,"_Is_nothrow_invocable_r"],"expected":[["type_traits",1882,11],["type_traits",1895,11],["type_traits",1913,11]],"evidence":"The base specifier names the nested template from _Select_invoke_traits at line 1927."},
+  {"source":["ranges",3798,41,"_Current"],"expected":[["ranges",3666,19]],"evidence":"The left operand derives from the forward-range specialization of _Outer_iter_base."},
+  {"source":["ranges",3798,60,"_Current"],"expected":[["ranges",3666,19]],"evidence":"The right operand is the same constrained outer iterator type."}
+]

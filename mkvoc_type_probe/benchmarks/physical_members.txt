@@ -1,0 +1,88 @@
+# MSVC 14.52.37025, reviewed call families in the unresolved cohort.
+# Source header   identifier[@use-lines]=decl-line-list[+other-header/decl-lines]
+# Separate constexpr facades from the atomic storage and signed-size specializations.
+atomic fetch_add@1613,1682,1686,1740=1292,1350,1408,1467 fetch_and=1299,1357,1415,1474 fetch_or=1306,1364,1422,1481 fetch_xor=1313,1371,1429,1488
+atomic _Init_spinlock_for_ref=645 _Storage=654,770,875,980,1097,1278 _Spinlock=651 store=541,683,789,894,999,1116 exchange=556,711,817,922,1028,1165 compare_exchange_strong=565,719,825,930,1046,1173 load=548,698,804,909,1014,1121
+# zoned_traits, local_info and sys_info
+chrono default_zone=2446 locate_zone=2450 result=1732 first=1733 offset=1722 abbrev=1724
+compare _Shifted_sign_mask=type_traits/2583 _Sign_shift=type_traits/2574 _Shifted_exponent_mask=type_traits/2584
+complex _Val@949,954=42,46,50,931 _Val@1332,1333,1343,1344,1349,1354,1359,1360,1365,1366=931
+# Underlying pointer traits and both allocator-traits strategies.
+deque,forward_list,list,xstring,xtree pointer_to=xutility/723
+xmemory pointer_to@298,308,348=xutility/723 pointer_to@1154=xutility/692,723
+deque,forward_list,list,vector,xhash,xtree,scoped_allocator,sstream,stacktrace is_always_equal=xmemory/573,670
+forward_list,list,vector,xstring,xtree _Orphan_all=xmemory/1196
+vector,xhash,xstring _Alloc_proxy=xmemory/1198
+forward_list,vector,xstring _Reload_proxy=xmemory/1199
+forward_list,list _Getcont=xmemory/1204
+list,xhash,xtree _Swap_proxy_and_iterators=xmemory/1197
+forward_list _Before_head=289 _Next=243
+list _Myhead=583 _Mysize=584 _Next=289 _Prev=290
+deque _Block_size=550
+forward_list,xnode_handle.h,memory destroy=xmemory/624,737
+xnode_handle.h deallocate=xmemory/606,713
+vector construct=xmemory/611,728
+scoped_allocator _Get_inner_object=71,75,105,109 allocate=xmemory/581,586,678,692 outer_allocator=206,210
+scoped_allocator propagate_on_container_copy_assignment=xmemory/570,667
+scoped_allocator,stacktrace propagate_on_container_move_assignment=xmemory/571,668
+scoped_allocator,sstream propagate_on_container_swap=xmemory/572,669
+# Parallel partition, iterator range, vector temporaries and pair returns.
+execution _Get_chunk=892,975 _First=856 _Last=857 _Imbue=430,492 _Populate=871,879,908,933
+execution size=vector/1920,3206 capacity=vector/1930,3114
+# _Vb_val::_Myvec stores words, not another vector<bool>. Its const
+# word iterators never dispatch to the bit iterator specialization.
+vector size=1920 capacity=1930 empty=1915 _Unchecked_begin=1903 _Unchecked_end=1911
+execution clear=vector/1814,3502 reserve=vector/1730,3110 emplace_back=vector/925,3043
+execution _Ivdep=80,93,108,125 _Parallelize=79,92,107,124
+execution,functional,map,set,ppltasks.h,regex,unordered_map,xtree,xmemory,flat_map first=utility/517 second=utility/518
+algorithm,xutility size=initializer_list/50
+filesystem value_type=__msvc_iter_core.hpp/377
+flat_map swap=737 keys=355 values=356
+flat_set swap=443
+fstream setstate=ios/49 clear=ios/38 swap=istream/774
+functional _Reset_to_null=1680 _Noexcept=1936,1953,1970,1988,2006,2024,2044,2061,2078,2096,2114,2132 _Is_null=1810 _Fix=2338,2355,2366,2377
+functional _Destroy=3186,3301
+future _Held_value=214 _Running=432 _Call_immediate=546 _Get_value=300 _Set_exception=796 swap=1265 _Get_fn=563
+istream _Current=805 _Size=801
+iterator _Verify_range=1424
+map,set emplace=xtree/1058
+mdspan _Counter=84 _Rank_dynamic=62 rank=180 extents=562,718,945 stride=603,759,1030
+memory _Get_first=xmemory/1558,1583 get=1787 owner_before=1323 swap=1755 _Esft_type=3291
+memory,xstring _Myval2=xmemory/1544,1571
+optional _Has_value=98,129 _Construct=199 _Value=96,127
+# Task continuation and shared task state.
+ppltasks.h _CancellationTokenState=pplcancellation_token.h/227 _M_fUnwrappedTask=2077 _IsCanceled=1717 _IsCompleted=1712 _FinalizeAndRunContinuations=2232 _GetResult=2307 _GetImpl@2050,6137,6617=3432 _HasUserException=1722
+ppltasks.h _CancelWithExceptionHolder=1658 _GetExceptionHolder=1727 _Cancel=1652 set=2703 _M_completeCount=6064,6087 _M_numTasks=6065,6088 Get=659 Set=654 _M_pTokenState=2090 _M_exceptionRelatedToken=6595
+# Views include owner and nested iterator storage. Do not mix view families.
+ranges _Defaultabox=199 _Non_propagating_cache=423 _Has_cache=142,180 _Get_cache=146,184 _Set_cache=151,189
+ranges _Current@953=695 _Last=918 _Outer@2763,2771,2833,2905,2911=2723 _Outer@2765,2773=2680 _Inner@2781,2860=2670 _Emplace=489,537 _Val@2781=2666 _Range@2787,2883,2959=2692 _Val@2860,3250=503,544
+ranges _Outer_it@3216,3226,3234=3127 _Range@3216,3360,3482=3141 _Outer_it@3232,3310=3181 _Inner@3242,3250=3117 _Val@3242=3113 _Contains=iterator/849 _Variantish_state=iterator/560 _Pattern=3142
+ranges _Current@3692,3700=3643 _Range@3706=3654 _Current@3746,3798=3666 _Last_element=6106 _Get_last_element=6114 _Func=8389 _Bases=8814 _Current@8949=8838 _Function=7588
+ratio num=78 den=79
+regex length@1107=646 _First=1898 _Last=1899 length@2318,2411,2439=323 imbue=460 getloc=467 _Res=3241 _Rx_unwind_ops=1859 _Outer_rep=6002
+# SafeInt specializations. Integer result kinds exclude bool, float and unsupported types.
+safeint.h isInt=safeint_internal.h/37,38,39,40,44,45,46,47,48,49
+safeint.h GreaterThan=safeint_internal.h/536,542,548,554,570 IsEquals=safeint_internal.h/484,490,496,502,518
+safeint_internal.h isLT32Bit=69
+sstream swap@655,660,668=istream/69 swap@774,779,787=__msvc_ostream.hpp/51 str=241
+tuple _Myfirst=958 _Val=154 _Get_rest=865 swap=272,274
+unordered_map rehash=xhash/846 _Ptr=list/81 _Myval=list/291
+unordered_set rehash=xhash/846
+variant _Array@582=567 _Array@1463=1447 _Reset=803,809 _Which=738
+vector size_type=480 difference_type=481 _Myfirst=437 _Mylast=438 _Myvec=2907
+xhash _Buyheadnode=list/299 _Freenode0=list/307 _Myhead=list/583 _Mysize=list/584 _Myfirst=vector/437 _Mylast=vector/438 _Myend=vector/439
+xhash _Kfn=unordered_map/51+unordered_set/49 _Multi=unordered_map/41+unordered_set/40 _Supports_transparency=48 _Has_transparent_overloads=37,44 _Myval=list/291 _Make=xnode_handle.h/202
+xlocnum _Base=246 _Bad_grouping=247
+xmemory first_type=utility/251 second_type=utility/252 deallocate@1154=606,713
+xstring _Ptr=230 _Myptr=443 _Check_offset=467
+xtree _Tree_child=403 _Myhead=792 _Mysize=793 _Erase_head=786 _Kfn=map/66+set/45 _Insert_node=680
+xutility _Max_possible_v=1633 _Min_possible_v=1636 difference_type=1928 _Size_type=4177 _Size=4166 advance=4321 distance=1863
+__msvc_ranges_tuple_formatter.hpp _Basic_format_arg_type=__msvc_formatter.hpp/81 set_brackets=978,1155 set_separator=974,1151
+__msvc_ranges_to.hpp _Movable_box@158=141
+__msvc_string_view.hpp find=304,416,561 compare=281,379,531 eq=330,448,598
+istream get=xlocnum/285,290,295,300,305,310,315,320,325,330,335
+__msvc_ostream.hpp put@262,344=xlocnum/1247 put@362=xlocnum/1252 put@380=xlocnum/1257 put@398=xlocnum/1262 put@434=xlocnum/1267 put@452=xlocnum/1272
+map,unordered_map,list,xtree value_type=xmemory/947+xpolymorphic_allocator.h/207
+xhash,list deallocate=xmemory/986+xpolymorphic_allocator.h/238
+flat_map,flat_set begin@982,540=deque/906+vector/1852 end@982,540=deque/914+vector/1862 begin@1000,568=deque/902+vector/1847 end@1001,1055,1056,570=deque/910+vector/1857 erase=deque/1523+vector/1789 push_back=deque/1253+vector/939 append_range=deque/1285+vector/1017
+flat_map value_type=deque/626+vector/474

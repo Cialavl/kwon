@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "llvm-project": {
+    "tag": "llvmorg-23.1.7",
+    "tag_object": "93e9f48a188da98f9a6d28aeed459da11f8a7c3f",
+    "commit": "6532c21545b74e8dbc62183785d397da73e2442e",
+    "repository": "https://github.com/llvm/llvm-project.git",
+    "paths": [
+      "clang-tools-extra/clang-apply-replacements",
+      "clang-tools-extra/clang-change-namespace",
+      "clang-tools-extra/clang-doc",
+      "clang-tools-extra/clang-include-fixer",
+      "clang-tools-extra/clang-move",
+      "clang-tools-extra/clang-query",
+      "clang-tools-extra/clang-reorder-fields",
+      "clang-tools-extra/clang-tidy",
+      "clang-tools-extra/clangd",
+      "clang-tools-extra/include-cleaner",
+      "clang-tools-extra/modularize",
+      "clang-tools-extra/pp-trace",
+      "clang-tools-extra/tool-template",
+      "clang/cmake",
+      "clang/include",
+      "clang/lib",
+      "clang/runtime",
+      "clang/tools",
+      "clang/utils",
+      "cmake",
+      "libc/hdr",
+      "libc/include",
+      "libc/shared",
+      "libc/src/__support",
+      "libc/src/string/memory_utils",
+      "llvm/cmake",
+      "llvm/include",
+      "llvm/lib",
+      "llvm/projects",
+      "llvm/tools",
+      "llvm/utils",
+      "third-party"
+    ],
+    "licenses": {
+      "clang/LICENSE.TXT": "3b6226c32e168c83b891d8d6f0d3c29c2116dc3ef93dc93c307b54f279ecf383",
+      "libc/LICENSE.TXT": "3b6226c32e168c83b891d8d6f0d3c29c2116dc3ef93dc93c307b54f279ecf383",
+      "llvm/LICENSE.TXT": "a9ed3eae930adbc631b83300b78ab5d228c9b1e4560d64ec4b4ea2bcf69f4569",
+      "clang-tools-extra/LICENSE.TXT": "3b6226c32e168c83b891d8d6f0d3c29c2116dc3ef93dc93c307b54f279ecf383"
+    },
+    "patches": [
+      {
+        "path": "patches/clangd-p3.patch",
+        "sha256": "20558724aa869da473d919a3fcb857b9e277864ede8562180c9edb22378d6f07"
+      }
+    ]
+  }
+}

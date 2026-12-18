@@ -1,0 +1,347 @@
+"""Independent source fragments. These are syntactic contexts, not complete programs."""
+CASES = {}
+
+
+def add(text,names):
+    for name in names.split():
+        if name in CASES:
+            raise ValueError(name)
+        CASES[name] = text
+
+
+add('X','typedef-name namespace-name namespace-alias class-name enum-name template-name')
+add('A','n-char h-char q-char identifier-start nondigit hexadecimal-digit basic-c-char basic-s-char r-char d-char')
+add('LATIN CAPITAL LETTER A','n-char-sequence')
+add(r'\N{LATIN CAPITAL LETTER A}','named-universal-character')
+add('00AB','hex-quad simple-hexadecimal-digit-sequence hexadecimal-digit-sequence')
+add(r'\u{3c0}','universal-character-name')
+add('struct','preprocessing-token keyword token')
+add('<version>','header-name')
+add('path/unit.hpp','h-char-sequence q-char-sequence')
+add('4.3e+5f','pp-number')
+add('二分_π2','identifier')
+add('1','identifier-continue digit binary-digit octal-digit nonzero-digit')
+add('##','preprocessing-op-or-punc preprocessing-operator')
+add('<=>','operator-or-punctuator')
+add("0b11'10uz",'literal integer-literal')
+add("0B10'11",'binary-literal')
+add('0755','octal-literal')
+add("1'024",'decimal-literal digit-sequence')
+add('0xF0','hexadecimal-literal')
+add('0X','hexadecimal-prefix')
+add('UZ','integer-suffix')
+add('U','unsigned-suffix')
+add('l','long-suffix')
+add('LL','long-long-suffix')
+add('z','size-suffix')
+add(r"U'\u{3c0}'",'character-literal')
+add('u8','encoding-prefix')
+add(r'\n','c-char-sequence c-char escape-sequence simple-escape-sequence s-char s-char-sequence')
+add('n','simple-escape-sequence-char')
+add('101','simple-octal-digit-sequence')
+add(r'\o{101}','numeric-escape-sequence octal-escape-sequence')
+add(r'\x{3C0}','hexadecimal-escape-sequence')
+add(r'\q','conditional-escape-sequence')
+add('q','conditional-escape-sequence-char')
+add('0x1.abp-4F','floating-point-literal hexadecimal-floating-point-literal')
+add('0.5e+3','decimal-floating-point-literal')
+add('12.5','fractional-constant')
+add('a.1','hexadecimal-fractional-constant')
+add('e+3','exponent-part')
+add('P-4','binary-exponent-part')
+add('-','sign')
+add('f32','floating-point-suffix')
+add('u8R"tag(abc)tag"','string-literal')
+add('"tag(hi)tag"','raw-string')
+add('abc','r-char-sequence d-char-sequence')
+add('false','boolean-literal')
+add('nullptr','pointer-literal')
+add('12_ms','user-defined-literal user-defined-integer-literal')
+add('1.2_km','user-defined-floating-point-literal')
+add('"abc"_id','user-defined-string-literal')
+add("'x'_ch",'user-defined-character-literal')
+add('_id','ud-suffix')
+
+add('export module my.lib; export int answer() { return 42; }','translation-unit')
+add('this','primary-expression')
+add('X::template f<T>','id-expression qualified-id')
+add('~X','unqualified-id')
+add('T::template A<U>::','nested-name-specifier')
+add('[]<class T>(this auto&& self, T v) { return v; }','lambda-expression')
+add('[&, x]','lambda-introducer')
+add('(int x) static noexcept -> int','lambda-declarator')
+add('static','lambda-specifier')
+add('static constexpr','lambda-specifier-seq')
+add('=, &x','lambda-capture')
+add('=','capture-default')
+add('x, &y','capture-list')
+add('*this','simple-capture capture')
+add('...xs = args','init-capture')
+add('(args + ... + 0)','fold-expression')
+add('&&','fold-operator')
+add('requires(T t) { typename T::value; { t.f() } noexcept -> C; }','requires-expression')
+add('(T t)','requirement-parameter-list')
+add('{ t.f(); }','requirement-body')
+add('t.f(); typename T::value;','requirement-seq')
+add('t.f();','simple-requirement requirement')
+add('typename T::value;','type-requirement')
+add('{ t.f() } noexcept -> C;','compound-requirement')
+add('-> C','return-type-requirement')
+add('requires C<T>;','nested-requirement')
+add('a[i,j]','postfix-expression')
+add('a, b','expression-list expression')
+add('sizeof...(args)','unary-expression')
+add('!','unary-operator')
+add('co_await ready','await-expression')
+add('noexcept(f())','noexcept-expression noexcept-specifier')
+add('new (p) T[4]{}','new-expression')
+add('(p)','new-placement')
+add('int[4]','new-type-id')
+add('[4]','new-declarator noptr-new-declarator noptr-abstract-declarator')
+add('{1}','new-initializer')
+add('delete[] p','delete-expression')
+add('(int)x','cast-expression')
+add('x.*p','pm-expression')
+add('x*y','multiplicative-expression')
+add('x+y','additive-expression')
+add('x>>1','shift-expression')
+add('x<=>y','compare-expression')
+add('x<=y','relational-expression')
+add('x!=y','equality-expression')
+add('x&y','and-expression')
+add('x^y','exclusive-or-expression')
+add('x|y','inclusive-or-expression')
+add('x and y','logical-and-expression')
+add('x or y','logical-or-expression')
+add('x?y:z','conditional-expression')
+add('co_yield x','yield-expression')
+add('throw X{}','throw-expression')
+add('x+=1','assignment-expression')
+add('>>=','assignment-operator')
+add('1+2','constant-expression')
+add('x++;','statement expression-statement')
+add('int n=0;','init-statement declaration-statement')
+add('auto a = f()','condition')
+add('end:','label')
+add('end: return;','labeled-statement')
+add('{ end: }','compound-statement')
+add('int n; ++n;','statement-seq')
+add('a: b:','label-seq')
+add('if !consteval { f(); } else {}','selection-statement')
+add('for (using T = int; T x : xs) {}','iteration-statement')
+add('auto&& [a,b]','for-range-declaration')
+add('{1,2}','for-range-initializer braced-init-list expr-or-braced-init-list')
+add('return {};','jump-statement')
+add('co_return x;','coroutine-return-statement')
+add('int a; int b;','declaration-seq')
+add('int a;','declaration name-declaration block-declaration simple-declaration')
+add('export int a;','special-declaration export-declaration')
+add('X();','nodeclspec-function-declaration')
+add('using A = int;','alias-declaration')
+add('static_assert(true);','static_assert-declaration')
+add(';','empty-declaration')
+add('[[vendor::mark]];','attribute-declaration')
+add('constinit','decl-specifier')
+add('static const int','decl-specifier-seq')
+add('thread_local','storage-class-specifier')
+add('explicit(false)','function-specifier explicit-specifier')
+add('int','type-specifier defining-type-specifier simple-type-specifier')
+add('unsigned long','type-specifier-seq defining-type-specifier-seq')
+add('T','type-name')
+add('class X','elaborated-type-specifier')
+add('decltype(auto)','placeholder-type-specifier')
+add('decltype(f())','decltype-specifier')
+add('a=1,b=2','init-declarator-list')
+add('x{1}','init-declarator')
+add('(*p)(int)','declarator ptr-declarator')
+add('x[3]','noptr-declarator')
+add('(int) const & noexcept','parameters-and-qualifiers')
+add('-> T','trailing-return-type')
+add('X::*','ptr-operator')
+add('const volatile','cv-qualifier-seq')
+add('const','cv-qualifier')
+add('&&','ref-qualifier')
+add('...args','declarator-id')
+add('int(*)(float)','type-id defining-type-id')
+add('(*)[4]','abstract-declarator ptr-abstract-declarator')
+add('*...','abstract-pack-declarator')
+add('...[4]','noptr-abstract-pack-declarator')
+add('this X& self, int n','parameter-declaration-clause parameter-declaration-list')
+add('this X& self','parameter-declaration')
+add('= 42','initializer brace-or-equal-initializer')
+add('42','initializer-clause')
+add('a,b...','initializer-list')
+add('.x=1,.y=2','designated-initializer-list')
+add('.x=1','designated-initializer-clause')
+add('.x','designator')
+add('auto f() -> int { return 42; }','function-definition')
+add('= default;','function-body')
+add('enum class E:int { a,b }','enum-specifier')
+add('enum class E:int','enum-head')
+add('E','enum-head-name using-enum-declarator')
+add('enum E : int;','opaque-enum-declaration')
+add('enum struct','enum-key')
+add(': int','enum-base')
+add('a,b=3','enumerator-list')
+add('b=3','enumerator-definition')
+add('a','enumerator')
+add('using enum E;','using-enum-declaration')
+add('namespace A {}','namespace-definition named-namespace-definition')
+add('namespace {}','unnamed-namespace-definition')
+add('namespace A::inline B {}','nested-namespace-definition')
+add('A::B','enclosing-namespace-specifier qualified-namespace-specifier')
+add('void f();','namespace-body')
+add('namespace A = B::C;','namespace-alias-definition')
+add('using namespace A;','using-directive')
+add('using A::f;','using-declaration')
+add('A::f,B::g','using-declarator-list')
+add('typename A::X','using-declarator typename-specifier')
+add('asm("nop");','asm-declaration')
+add('extern "C" void f();','linkage-specification')
+add('[[nodiscard]]','attribute-specifier-seq attribute-specifier')
+add('alignas(16)','alignment-specifier')
+add('using vendor:','attribute-using-prefix')
+add('likely, vendor::flag','attribute-list')
+add('nodiscard("reason")','attribute')
+add('vendor::flag','attribute-token attribute-scoped-token')
+add('vendor','attribute-namespace')
+add('(1,[2])','attribute-argument-clause')
+add('a,(b)','balanced-token-seq')
+add('[()]','balanced-token')
+add('export module a.b:c;','module-declaration')
+add('a.b','module-name')
+add(':detail','module-partition')
+add('a.b.','module-name-qualifier')
+add('import :detail;','module-import-declaration')
+add('module;','global-module-fragment')
+add('module :private;','private-module-fragment')
+
+add('struct X final : B { int n; }','class-specifier')
+add('struct X final : B','class-head')
+add('X','class-head-name mem-initializer-id')
+add('final','class-virt-specifier')
+add('struct','class-key')
+add('public: int n;','member-specification')
+add('int n;','member-declaration')
+add('a,b','member-declarator-list')
+add('bits:4','member-declarator')
+add('override final','virt-specifier-seq')
+add('override','virt-specifier')
+add('= 0','pure-specifier')
+add('operator int*','conversion-function-id')
+add('int*','conversion-type-id')
+add('*','conversion-declarator')
+add(': public B','base-clause')
+add('A, virtual B','base-specifier-list')
+add('virtual public B','base-specifier')
+add('decltype(x)','class-or-decltype')
+add('private','access-specifier')
+add(': x(1), y{}','ctor-initializer')
+add('x(1), y{}','mem-initializer-list')
+add('x(1)','mem-initializer')
+add('operator[]','operator-function-id')
+add('new[]','operator')
+add('operator""_id','literal-operator-id')
+add('template<class T> struct Box {};','template-declaration')
+add('template<class T> requires C<T>','template-head')
+add('class T, int N','template-parameter-list')
+add('requires C<T>','requires-clause')
+add('A<T> || B<T>','constraint-logical-or-expression constraint-expression')
+add('A<T> && B<T>','constraint-logical-and-expression')
+add('typename... Ts','template-parameter type-parameter')
+add('typename','type-parameter-key')
+add('ns::C<int>','type-constraint')
+add('Box<Box<int>>','simple-template-id template-id')
+add('int, 42','template-argument-list')
+add('int*','template-argument')
+add('Box(T) -> Box<T>;','deduction-guide')
+add('concept C = true;','concept-definition')
+add('C','concept-name')
+add('extern template class X<int>;','explicit-instantiation')
+add('template<> struct X<int> {};','explicit-specialization')
+add('try {} catch(...) {}','try-block function-try-block')
+add('catch(...) {}','handler-seq handler')
+add('const E& e','exception-declaration')
+
+add('#define A 1\n#if A\nint x;\n#endif\n','preprocessing-file')
+add('module;\nexport module a;\nmodule :private;\n','module-file')
+add('module;\n','pp-global-module-fragment')
+add('module :private;\n','pp-private-module-fragment')
+add('#define F(x,...) x __VA_OPT__(,) __VA_ARGS__\n','group group-part control-line')
+add('#ifdef X\n#elifndef Y\n#else\n#endif\n','if-section')
+add('#if X\n','if-group')
+add('#elifdef Y\n','elif-groups elif-group')
+add('#else\n','else-group')
+add('#endif\n','endif-line')
+add('int x;\n','text-line')
+add('vendor xyz\n','conditionally-supported-directive')
+add('(','lparen')
+add('a,b','identifier-list')
+add('x ## y','replacement-list pp-tokens')
+add('\n','new-line')
+add('defined(X)','defined-macro-expression')
+add('file','h-preprocessing-token')
+add('file.h','h-pp-tokens')
+add('<file.h>','header-name-tokens')
+add('__has_include(<file>)','has-include-expression')
+add('__has_cpp_attribute(nodiscard)','has-attribute-expression')
+add('export module project;\n','pp-module')
+add('import <string>;\n','pp-import')
+add('__VA_OPT__(,)','va-opt-replacement')
+
+
+INVALID = [
+    ('identifier','for'), ('integer-literal',"1''2"), ('floating-point-literal','1e+'),
+    ('raw-string','"a(text)b"'), ('string-literal','"unclosed'), ('character-literal',"''"),
+    ('simple-template-id','T<U,V'), ('expression','a[(x]'), ('module-declaration','module a..b;'),
+    ('module-import-declaration','import :;'), ('translation-unit','int x'),
+    ('lambda-expression','[x](int n) { return n;'), ('parameter-declaration','this'),
+    ('requires-expression','requires { typename T::; }'), ('requires-clause','requires'),
+    ('selection-statement','if consteval return 1;'), ('fold-expression','(x + ...) +'),
+    ('new-expression','new int[3'), ('attribute-specifier','[[x(])]]'),
+    ('designated-initializer-clause','.x='), ('preprocessing-file','#if 1\n'),
+    ('preprocessing-file','#else\n'), ('va-opt-replacement','__VA_OPT__(a'),
+    ('translation-unit','/* unterminated'),
+    ('expression','u"left" U"right"'), ('expression','"x"_a "y"_b'),
+    ('preprocessing-file','#ifdef FOO\n#else\n#else\n#endif\n'),
+    ('preprocessing-file','#include\n<broken>\n'),
+    ('translation-unit','void f() throw(int);'), ('type-id','typename T::'),
+    ('declaration','auto [x,y] = ;'), ('lambda-expression','[]<typename>() -> {}'),
+    ('simple-template-id','X<int,,T>'), ('expression','f(a,,b)'),
+    ('template-head','template<typename T> requires'), ('module-declaration','module :;')
+]
+
+
+# Required descendants exercise the choices made *without* forcing alternatives.
+NESTED = [
+    ('translation-unit','module;\nexport module ui.layout;\nimport :types;\nmodule :private;',
+     'global-module-fragment module-declaration module-import-declaration private-module-fragment'),
+    ('translation-unit','using V = decltype(make(Spec<int>{}))::View;',
+     'alias-declaration decltype-specifier simple-template-id'),
+    ('translation-unit','template<class T> concept Fits = requires(T t) { { t.f() } -> C; };',
+     'concept-definition requires-expression compound-requirement return-type-requirement'),
+    ('translation-unit','int f(){if !consteval {return 1;} else {return 0;}}',
+     'selection-statement jump-statement'),
+    ('translation-unit','auto f=[]<class T>(this auto&& self, T x) {return x;};',
+     'lambda-expression template-parameter-list parameter-declaration'),
+    ('preprocessing-file','// license\nexport module ui;\nimport <string>;\n','pp-module pp-import'),
+    ('preprocessing-file','#if defined X && __has_include(<version>)\n#endif\n',
+     'if-section defined-macro-expression has-include-expression'),
+    ('preprocessing-file','#define N 1\\\n2\n#ifdef N\n#endif','control-line if-section'),
+    ('expression','matrix[a, b]','postfix-expression expression-list'),
+    ('expression','a >> 2','shift-expression'),
+    ('expression','"ab" u"cd"','literal'),
+    ('expression','panel["hint"_id]','postfix-expression literal user-defined-string-literal ud-suffix'),
+    ('translation-unit','int count;','init-declarator declarator-id'),
+    ('translation-unit','struct Data { const Foo value; };','member-declarator declarator-id'),
+    ('translation-unit',r'auto x = U"\N{LATIN CAPITAL LETTER A}\o{77}\x{42}";',
+     'string-literal named-universal-character octal-escape-sequence hexadecimal-escape-sequence'),
+    ('translation-unit',"auto len = 23uz;",'integer-literal size-suffix unsigned-suffix'),
+    ('translation-unit','auto number = 0x1.3p-8F;','hexadecimal-floating-point-literal binary-exponent-part'),
+    ('expression','"a" u"b"','literal string-literal encoding-prefix'),
+    ('expression','1\\\n23uz','integer-literal decimal-literal size-suffix'),
+    ('simple-template-id','X<Y<Z<int>>>','template-argument-list template-argument'),
+    ('simple-template-id','T<U<V>','relational-expression'),
+    ('statement','for (auto&& [x,y] : pairs) { f(x,y); }','iteration-statement for-range-declaration'),
+    ('translation-unit','int f() <% return a<:0:>; %>','compound-statement postfix-expression')
+]
