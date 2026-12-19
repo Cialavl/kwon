@@ -1,144 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 940" width="1280" height="940" role="img" aria-labelledby="title desc">
-  <title id="title">Kwon 的 C++ 导航与工程索引，P3 目标架构</title>
-  <desc id="desc">VS Code 扩展用 LSP 连接 clangd。Clang 解析 C++，clangd 合并打开文档的内存索引和各工程的后台索引，向编辑器返回跳转位置。各工程使用编译数据库旁的独立缓存。</desc>
-  <style>
-    svg{--paper:#f8fafc;--ink:#132c42;--body:#36536a;--line:#b8c9d6;--teal:#007565;--blue:#2456ae;--sky:#e8f1ff;--mint:#daf3ea;--card:#fff}
-    text{font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:21px;fill:var(--ink)}
-    .title{font-size:38px;font-weight:700}.name{font-weight:650;font-size:26px}
-    .note{font-size:19px;fill:var(--body)}.small{font-size:17px}.mono{font-family:Consolas,"Microsoft YaHei",monospace}
-    .teal{fill:var(--teal)}.blue{fill:var(--blue)}.bold{font-weight:650}
-    .line,.wire,.green,.bluewire{fill:none;stroke-linecap:round;stroke-linejoin:round}
-    .line{stroke:var(--line);stroke-width:1.6}.wire{stroke:var(--body);stroke-width:2}
-    .green{stroke:var(--teal);stroke-width:2.5}.bluewire{stroke:var(--blue);stroke-width:2.5}
-    .face{fill:var(--card);stroke:#617d92;stroke-width:1.7}
-  </style>
-  <defs>
-    <marker id="a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M2 1 10 6 2 11" class="bluewire"/>
-    </marker>
-    <marker id="b" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M2 1 10 6 2 11" class="green"/>
-    </marker>
-    <g id="files">
-      <path d="M0 5h50l12 14h108v81H0Z" fill="var(--mint)" stroke="var(--teal)" stroke-width="1.8"/>
-      <path d="M15 26h134v67H15z" class="face"/>
-      <path d="M30 38h100m-100 12h70" class="line"/>
-      <path d="M0 100 10 60h170l-10 40Z" fill="#b0e2d1" stroke="var(--teal)" stroke-width="1.8"/>
-      <text x="89" y="87" text-anchor="middle" class="mono teal bold">*.idx</text>
-    </g>
-  </defs>
-  <rect width="1280" height="940" fill="var(--paper)"/>
-  <path d="M56 42v51" stroke="var(--blue)" stroke-width="7"/>
-  <text x="80" y="80" class="title">Kwon 的 C++ 导航与工程索引</text>
-  <text x="1222" y="77" class="blue bold" text-anchor="end">P3　目标架构</text>
-  <path d="M55 122h1170" class="line"/>
-  <g text-anchor="middle">
-    <text x="203" y="171" class="name">VS Code · Kwon</text>
-    <text x="640" y="171" class="name">clangd 语言服务</text>
-    <text x="1077" y="171" class="name">Clang 编译器前端</text>
-  </g>
-  <!-- Editor, scheduler and AST. -->
-  <g transform="translate(65 201)">
-    <rect x="3" y="4" width="276" height="128" rx="9" fill="#dbe5ee"/>
-    <rect width="276" height="128" rx="9" class="face"/>
-    <path d="M0 33h276M30 33v95" class="line"/>
-    <text x="15" y="23" class="small mono">caller.cpp</text>
-    <rect x="122" y="73" width="69" height="22" rx="3" fill="var(--sky)"/>
-    <g class="mono" style="font:17px Consolas">
-      <text x="42" y="59" class="mono small">int run() {</text>
-      <text x="58" y="89" class="mono small">return <tspan class="blue bold">compute</tspan>(7);</text>
-      <text x="42" y="116" class="mono small">}</text>
-    </g>
-    <path d="M124 96h65" class="bluewire"/>
-    <rect x="210" y="6" width="49" height="21" rx="4" fill="var(--sky)"/>
-    <text x="234" y="22" text-anchor="middle" class="mono small blue bold">F12</text>
-  </g>
-  <g transform="translate(510 205)">
-    <rect x="3" y="5" width="260" height="122" rx="10" fill="#dbe5ee"/>
-    <rect width="260" height="122" rx="10" class="face"/>
-    <text x="130" y="30" text-anchor="middle" class="mono bold">TUScheduler</text>
-    <path d="M0 43h260" class="line"/>
-    <text x="16" y="72" class="small note">编辑</text>
-    <text x="16" y="103" class="small note">查询</text>
-    <path d="M64 66h174M64 97h174" class="line"/>
-    <g fill="var(--blue)"><rect x="67" y="58" width="52" height="16" rx="3"/><rect x="128" y="58" width="30" height="16" rx="3"/><rect x="168" y="58" width="62" height="16" rx="3"/></g>
-    <g fill="var(--teal)"><rect x="89" y="89" width="72" height="16" rx="3"/><rect x="171" y="89" width="59" height="16" rx="3"/></g>
-  </g>
-  <g transform="translate(948 196)">
-    <path d="M129 29v19H58v16M115 78h29M196 94v13h-49v12m49-12h48v12" class="wire"/>
-    <rect x="73" width="112" height="32" rx="7" fill="var(--sky)" stroke="var(--blue)"/>
-    <rect x="1" y="62" width="114" height="32" rx="7" class="face"/>
-    <rect x="144" y="62" width="104" height="32" rx="7" class="face"/>
-    <g text-anchor="middle">
-      <text x="129" y="22" class="mono small blue bold">Function</text>
-      <text x="58" y="84" class="mono small">ReturnStmt</text>
-      <text x="196" y="84" class="mono small">CallExpr</text>
-      <text x="147" y="140" class="mono small teal bold">compute</text>
-      <text x="244" y="140" class="mono small bold">7</text>
-    </g>
-  </g>
-  <g text-anchor="middle">
-    <text x="424" y="228" class="small blue">LSP 请求</text>
-    <path d="M357 244H493" class="bluewire" marker-end="url(#a)"/>
-    <path d="M493 282H357" class="green" marker-end="url(#b)"/>
-    <text x="425" y="311" class="small teal">跳转位置</text>
-    <text x="859" y="228" class="small blue">源码与编译参数</text>
-    <path d="M790 244H929" class="bluewire" marker-end="url(#a)"/>
-    <path d="M929 282H790" class="green" marker-end="url(#b)"/>
-    <text x="859" y="311" class="small teal">AST 与语义</text>
-    <text x="203" y="375" class="note">传递工程、文档版本和光标</text>
-    <text x="640" y="375" class="note">调度解析，按当前版本查询</text>
-    <text x="1077" y="375" class="note">预处理、类型检查、重载决议</text>
-    <path d="M640 398v76" class="bluewire" marker-start="url(#a)" marker-end="url(#a)"/>
-    <text x="665" y="442" text-anchor="start" class="small blue">按符号查询</text>
-  </g>
-  <!-- Both layers contribute to a single query. -->
-  <rect x="55" y="440" width="333" height="267" rx="16" fill="var(--sky)"/>
-  <rect x="892" y="440" width="333" height="267" rx="16" fill="var(--mint)"/>
-  <g text-anchor="middle">
-    <text x="222" y="482" class="name mono blue">FileIndex</text>
-    <text x="222" y="517" class="bold">打开文档 · 内存</text>
-    <text x="1058" y="482" class="name mono teal">BackgroundIndex</text>
-    <text x="1058" y="517" class="bold">工程文件 · 后台</text>
-    <text x="640" y="521" class="name mono">MergedIndex</text>
-    <text x="640" y="554" class="bold">合并查询</text>
-  </g>
-  <g transform="translate(125 546)">
-    <rect width="192" height="52" rx="7" fill="var(--card)" stroke="#9db9de"/>
-    <path d="M18 12h146" class="line"/>
-    <rect x="18" y="21" width="192" height="52" rx="7" fill="var(--card)" stroke="var(--blue)" stroke-width="1.5"/>
-    <text x="32" y="53" class="mono blue bold">v4</text>
-    <path d="M76 38h111M76 53h69" class="bluewire"/>
-  </g>
-  <path d="M402 582h85" class="bluewire" marker-end="url(#a)"/>
-  <path d="M878 582h-85" class="green" marker-end="url(#b)"/>
-  <g transform="translate(511 575)">
-    <rect width="258" height="79" rx="7" class="face"/>
-    <path d="M0 39h258M75 0v79" class="line"/>
-    <text x="16" y="26" class="small blue bold">声明</text>
-    <text x="16" y="65" class="small teal bold">实现</text>
-    <text x="92" y="26" class="mono note">api.hpp</text>
-    <text x="92" y="65" class="mono note">caller.cpp</text>
-  </g>
-  <use href="#files" x="973" y="527"/>
-  <g text-anchor="middle">
-    <text x="222" y="655" class="note">编辑时优先使用最新文本</text>
-    <text x="222" y="683" class="note">未保存内容留在内存</text>
-    <text x="640" y="695" class="note">结合当前 AST 定位声明与实现</text>
-    <text x="1058" y="655" class="note">初次覆盖全部编译单元</text>
-    <text x="1058" y="683" class="note">之后只更新受影响的索引</text>
-  </g>
-  <path d="M1058 719v38" class="green" marker-start="url(#b)" marker-end="url(#b)"/>
-  <text x="55" y="754" class="bold">工程索引按编译数据库分别读写</text>
-  <path d="M55 770h1170" class="line"/>
-  <g class="mono">
-    <text x="55" y="806" class="note mono">A/build/compile_commands.json</text>
-    <text x="55" y="839" class="note mono">B/build/compile_commands.json</text>
-    <path d="M465 799h105" class="green" marker-end="url(#b)"/>
-    <path d="M465 832h105" class="green" marker-end="url(#b)"/>
-    <text x="610" y="806" class="teal mono">A/build/.cache/clangd/index/*.idx</text>
-    <text x="610" y="839" class="teal mono">B/build/.cache/clangd/index/*.idx</text>
-  </g>
-  <rect x="55" y="869" width="1170" height="48" rx="7" fill="#e8edf3"/>
-  <text x="75" y="900" class="note"><tspan class="bold">P2 现状</tspan>　原生服务已接入 Clang 并通过定向回放。扩展默认仍用 Python，尚未接入 clangd 后台索引。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1240" viewBox="0 0 1600 1240" role="img" aria-labelledby="title desc">
+<title id="title">Kwon 的 C++ 导航与工程索引</title><desc id="desc">当前原生 clangd 导航链路：VS Code Kwon 扩展经 LSP 请求随包 clangd；clangd 用 TUScheduler、FileIndex、BackgroundIndex、MergedIndex 与修改版 Clang 前端完成 AST、模块 PCM、PCH 和语义查询；工程索引与缓存保存在 .kwon；最终跳转以 AST 原始结果为权威。</desc>
+<style>
+svg{--ink:#142e43;--muted:#3b5468;--blue:#1f55b5;--green:#006f60;--gold:#8a4b0f;--line:#b9cad8;--paper:#f5f8fc}
+text{font:20px "Segoe UI","Microsoft YaHei",sans-serif;fill:var(--ink)}
+.heading{font-size:44px;font-weight:700}.h{font-size:27px;font-weight:700}.b{font-weight:650}.note{font-size:18px;fill:var(--muted)}
+.blue{fill:var(--blue)}.green{fill:var(--green)}.gold{fill:var(--gold)}
+.box{fill:#fff;stroke:var(--line);stroke-width:1.6}.thin{stroke:var(--line);stroke-width:1.5;fill:none}
+.wire{stroke:#425b6f;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bluewire{stroke:var(--blue);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.key{font-size:18px;font-weight:700;letter-spacing:.6px}
+</style>
+<defs><marker id="ink" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L10 6 2 11" class="wire"/></marker><marker id="inkstart" viewBox="0 0 12 12" refX="2" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M10 1L2 6 10 11" class="wire"/></marker><marker id="blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L10 6 2 11" class="bluewire"/></marker><marker id="bluestart" viewBox="0 0 12 12" refX="2" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M10 1L2 6 10 11" class="bluewire"/></marker></defs>
+<rect width="1600" height="1240" fill="#f5f8fc"/>
+<path d="M50 38v46" stroke="#1f55b5" stroke-width="7"/><text x="76" y="76" class="heading">Kwon 的 C++ 导航与工程索引</text><text x="1550" y="74" text-anchor="end" class="note">当前实现 · 原生 clangd · AST 权威 · 运行时无 Python</text>
+<rect x="50" y="146" width="390" height="250" rx="12" fill="#fff" stroke="#b9cad8" stroke-width="1.6"/>
+<text x="72" y="185" class="b" style="fill:#1f55b5;font-size:25px">VS Code · Kwon 扩展</text>
+<text x="72" y="222" class="note" style="font-size:18px">extension.js：命令、语言功能、导航标签</text>
+<text x="72" y="251" class="note" style="font-size:18px">nativeNavigation.js：真实 provider</text>
+<text x="72" y="280" class="note" style="font-size:18px">clangd.js：托管子进程、LSP、取消/缓存</text>
+<text x="72" y="309" class="note" style="font-size:18px">文档版本、脏状态、导航结果缓存</text>
+<text x="72" y="338" class="note" style="font-size:18px">用户主题、外部只读预览、后台/影子文档</text>
+<path d="M444 270h82" class="bluewire" marker-start="url(#bluestart)" marker-end="url(#blue)"/><text x="470" y="252" class="note blue">LSP</text><text x="449" y="294" class="note" style="font-size:15px">JSON-RPC</text>
+<rect x="534" y="146" width="530" height="250" rx="12" fill="#e7f0fd" stroke="#b2c9ec" stroke-width="1.6"/>
+<text x="556" y="185" class="b" style="fill:#006f60;font-size:24px">clangd 语言服务（随包 clangd.exe）</text>
+<text x="556" y="222" class="note" style="font-size:18px">vendored 修改版 LLVM / Clang 23.1.7</text>
+<text x="556" y="251" class="note" style="font-size:18px">TUScheduler：当前文档、版本调度、AST workers</text>
+<text x="556" y="280" class="note" style="font-size:18px">definition / declaration / implementation / references</text>
+<text x="556" y="309" class="note" style="font-size:18px">hover / completion / semanticTokens / outline</text>
+<text x="556" y="338" class="note" style="font-size:18px">取消令牌与文档生命周期；磁盘 PCH</text>
+<path d="M1068 270h66" class="bluewire" marker-start="url(#bluestart)" marker-end="url(#blue)"/><text x="1084" y="252" class="note blue" style="font-size:16px">AST</text>
+<rect x="1140" y="146" width="410" height="250" rx="12" fill="#fff" stroke="#b9cad8" stroke-width="1.6"/>
+<text x="1162" y="185" class="b" style="fill:#1f55b5;font-size:24px">Clang 编译器前端（修改版）</text>
+<text x="1162" y="222" class="note" style="font-size:18px">预处理 → 语法分析 → AST / Sema</text>
+<text x="1162" y="251" class="note" style="font-size:18px">C++23 命名模块、PCH、MSVC 兼容</text>
+<text x="1162" y="280" class="note" style="font-size:18px">P1467 扩展浮点类型、字面量与 Codegen</text>
+<text x="1162" y="309" class="note" style="font-size:18px">模块接口构建 / PCM 读取 / 诊断</text>
+<text x="1162" y="338" class="note" style="font-size:18px">修改位于 llvm/clang 与 clangd</text>
+<path d="M610 700v96" class="wire" marker-start="url(#inkstart)" marker-end="url(#ink)"/><text x="624" y="744" class="note">读写工程索引</text>
+<rect x="50" y="500" width="350" height="208" rx="12" fill="#eaf1fd" stroke="#b2c9ec" stroke-width="1.6"/>
+<text x="72" y="539" class="b" style="fill:#1f55b5;font-size:24px">FileIndex · 打开文档</text>
+<text x="72" y="576" class="note" style="font-size:18px">当前打开/保存文档的内存索引</text>
+<text x="72" y="605" class="note" style="font-size:18px">未保存内容始终来自最新内存文本</text>
+<text x="72" y="634" class="note" style="font-size:18px">与 BackgroundIndex 分开保存</text>
+<text x="72" y="663" class="note" style="font-size:18px">按符号查询提供当前覆盖层</text>
+<path d="M404 604h82" class="wire" marker-end="url(#ink)"/><text x="430" y="586" class="note" style="font-size:16px">查询</text>
+<rect x="492" y="500" width="360" height="208" rx="12" fill="#fff" stroke="#b9cad8" stroke-width="1.6"/>
+<text x="514" y="539" class="b" style="fill:#006f60;font-size:24px">MergedIndex · 合并查询</text>
+<text x="514" y="576" class="note" style="font-size:18px">FileIndex + BackgroundIndex</text>
+<text x="514" y="605" class="note" style="font-size:18px">按当前 AST 定位声明 / 定义</text>
+<text x="514" y="634" class="note" style="font-size:18px">合并打开文档与后台工程结果</text>
+<text x="514" y="663" class="note" style="font-size:18px">返回 LSP 位置给扩展映射</text>
+<path d="M1000 604h-142" class="wire" marker-end="url(#ink)"/><text x="886" y="586" class="note">后台结果</text>
+<rect x="1006" y="500" width="304" height="208" rx="12" fill="#eaf7f1" stroke="#b4dacb" stroke-width="1.6"/>
+<text x="1028" y="539" class="b" style="fill:#006f60;font-size:24px">BackgroundIndex</text>
+<text x="1028" y="576" class="note" style="font-size:18px">工程 .idx 索引分片</text>
+<text x="1028" y="605" class="note" style="font-size:18px">首次后台建库，后续增量更新</text>
+<text x="1028" y="634" class="note" style="font-size:18px">受影响的 TU</text>
+<text x="1028" y="663" class="note" style="font-size:18px">磁盘路径：.kwon/index/*.idx</text>
+<path d="M1314 604h72" class="wire" marker-start="url(#inkstart)" marker-end="url(#ink)"/><text x="1322" y="584" class="note" style="font-size:15px">读清单</text>
+<rect x="1390" y="500" width="160" height="208" rx="12" fill="#fff" stroke="#b9cad8" stroke-width="1.6"/>
+<text x="1411" y="539" class="b" style="fill:#1f55b5;font-size:22px">VOC 工程</text>
+<text x="1411" y="576" class="note" style="font-size:16px">CMake 目标</text>
+<text x="1411" y="605" class="note" style="font-size:14px">compile_commands</text>
+<text x="1411" y="634" class="note" style="font-size:16px">.ixx / .cpp</text>
+<text x="1411" y="663" class="note" style="font-size:16px">MSVC / SDK</text>
+<text x="1411" y="692" class="note" style="font-size:16px">IFC 模块接口</text>
+<rect x="50" y="760" width="460" height="250" rx="12" fill="#fff8ee" stroke="#e6cda9" stroke-width="1.6"/>
+<text x="72" y="799" class="b" style="fill:#8a4b0f;font-size:24px">.kwon/modules · 模块 PCM</text>
+<text x="72" y="836" class="note" style="font-size:18px">键：接口源 × 完整编译命令哈希</text>
+<text x="72" y="865" class="note" style="font-size:18px">稳定文件 M.pcm 按命令哈希复用</text>
+<text x="72" y="894" class="note" style="font-size:18px">读取副本 M-&lt;timestamp&gt;.pcm（copy-on-read）</text>
+<text x="72" y="923" class="note" style="font-size:18px">Windows clangd 被杀后残留：启动立即清理</text>
+<text x="72" y="952" class="note" style="font-size:18px">稳定 PCM 不删除；单个聚合 PCM 可达数十 MB</text>
+<rect x="540" y="760" width="460" height="250" rx="12" fill="#f1faf6" stroke="#b4dacb" stroke-width="1.6"/>
+<text x="562" y="799" class="b" style="fill:#006f60;font-size:24px">派生缓存治理</text>
+<text x="562" y="836" class="note" style="font-size:17px">outline / tokens：每类 64 MiB · 14 天 LRU</text>
+<text x="562" y="865" class="note" style="font-size:17px">结果缓存异步 I/O + 临时文件原子改名</text>
+<text x="562" y="894" class="note" style="font-size:17px">.kwon/pch：&gt;7 天残留目录清理</text>
+<text x="562" y="923" class="note" style="font-size:17px">.kwon/toolchain/clang/23-p1467：junction 共享</text>
+<text x="562" y="952" class="note" style="font-size:17px">重开保留文档：didClose 后新 didOpen</text>
+<rect x="1030" y="760" width="520" height="250" rx="12" fill="#eaf1fd" stroke="#b2c9ec" stroke-width="1.6"/>
+<text x="1052" y="799" class="b" style="fill:#1f55b5;font-size:24px">导航正确性回归（AST 对照）</text>
+<text x="1052" y="836" class="note" style="font-size:17px">AST 权威：不把 clangd 候选改写成同名猜测实现</text>
+<text x="1052" y="865" class="note" style="font-size:17px">definition / implementation 仅保留 AST 原始结果</text>
+<text x="1052" y="894" class="note" style="font-size:17px">全量 VOC：721 TU · 20,344 个 Outline 符号</text>
+<text x="1052" y="923" class="note" style="font-size:17px">exactMatches = 20,344 · astTargetDiffs = 0</text>
+<text x="1052" y="952" class="note" style="font-size:17px">navigationAudit.js 2,822/2,822 · nativeNavigation.js PASS</text>
+<rect x="50" y="1056" width="1500" height="130" rx="14" fill="#142e43"/>
+<text x="78" y="1096" style="fill:#fff;font-size:22px;font-weight:650">实际跳转路径</text>
+<text x="78" y="1132" style="fill:#e5f1ff;font-size:19px">VS Code F12 → 扩展 provider → clangd（索引就绪 / 读当前 AST）→ AST 原始目标 → 仅模块图路由 / 显式 using 折叠 / 源码镜像映射 → 最终位置</text>
+<text x="78" y="1166" style="fill:#ffd9a8;font-size:19px">禁止：同名函数文本回退、跨目标猜测实现、凭文件后缀删除合法候选；缺少身份或依赖证明时保留 AST 原生声明或无实现。</text>
 </svg>

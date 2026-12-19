@@ -1,145 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1390" viewBox="0 0 1500 1390" role="img" aria-labelledby="title desc">
-  <title id="title">Kwon 项目架构总图</title>
-  <desc id="desc">原版 VS Code 扩展继续使用 Python 服务。P2 已独立接入 Clang 前端。后续由 clangd 负责导航和工程索引，Clang 解析语义并接入 MSVC 模块兼容层。离线回归与工程缓存隔离，最终只交付 VSIX。</desc>
-  <style>
-    svg{--ink:#142e43;--muted:#3b5468;--blue:#2454a3;--green:#006f60;--gold:#945019;--line:#b9cad8;--paper:#f6f9fc;--white:#fff}
-    text{font:21px "Segoe UI","Microsoft YaHei",sans-serif;fill:var(--ink)}
-    .heading{font-size:42px;font-weight:700}.h{font-size:26px;font-weight:700}.b{font-weight:650}
-    .note{font-size:19px;fill:var(--muted)}.code{font-family:Consolas,"Microsoft YaHei",monospace}
-    .blue{fill:var(--blue)}.green{fill:var(--green)}.gold{fill:var(--gold)}
-    .box{fill:white;stroke:var(--line);stroke-width:1.5}.thin{stroke:var(--line);stroke-width:1.5;fill:none}
-    .wire,.future,.return{stroke-linejoin:round;stroke-linecap:round;fill:none;stroke-width:2.4}
-    .wire{stroke:var(--muted)}.future{stroke:var(--blue)}.return{stroke:var(--green)}
-    .key{font-size:18px;font-weight:650;letter-spacing:1px}
-  </style>
-  <defs>
-    <marker id="ink" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L10 6 2 11" class="wire"/></marker>
-    <marker id="blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L10 6 2 11" class="future"/></marker>
-    <marker id="green" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L10 6 2 11" class="return"/></marker>
-    <g id="db" class="return">
-      <path d="M0 7v30c0 10 42 10 42 0V7M0 22c0 10 42 10 42 0"/>
-      <ellipse cx="21" cy="7" rx="21" ry="7" fill="#f1fbf7"/>
-    </g>
-    <g id="sheet" class="future">
-      <path d="M0 0h27l13 13v38H0ZM27 0v14h13M8 24h23M8 33h23M8 42h13"/>
-    </g>
-  </defs>
-  <rect width="1500" height="1390" fill="var(--paper)"/>
-  <path d="M50 38v45" stroke="var(--blue)" stroke-width="7"/>
-  <text x="76" y="75" class="heading">Kwon 项目架构总图</text>
-  <text x="1448" y="73" text-anchor="end" class="note">C++23　/　MSVC　/　原版 VS Code 扩展</text>
-  <!-- Common editor and UI. -->
-  <rect x="50" y="114" width="1400" height="147" rx="14" fill="#142e43"/>
-  <g transform="translate(81 143)" stroke="#bbe1fc" stroke-width="2" fill="none" stroke-linejoin="round">
-    <rect width="133" height="88" rx="6"/><path d="M0 19h133M25 19v69M10 9h6m6 0h6m6 0h6"/>
-    <path d="M38 33h61M38 48h30m48 0h6M38 64h44M38 77h61"/>
-    <path d="M75 48h33" stroke="#67e1cd" stroke-width="7"/>
-  </g>
-  <text x="250" y="162" class="h" style="fill:white">VS Code　·　Kwon 扩展</text>
-  <text x="250" y="198" style="fill:#e5f1ff">打开与编辑文档　/　选择工作区、构建配置和目标　/　发送光标、版本与取消事件</text>
-  <text x="250" y="232" style="fill:#bcd7eb">F12 定义　·　查找实现与引用　·　悬停与补全　·　语义着色　·　大纲和预览　·　用户主题</text>
-  <rect x="1211" y="136" width="207" height="40" rx="7" fill="#284968"/>
-  <text x="1315" y="163" text-anchor="middle" class="key" style="fill:#e5f1ff">唯一交付物　VSIX</text>
-  <!-- Separately identify today's default, the baseline and the target. -->
-  <path d="M276 273v50" class="wire" marker-start="url(#ink)" marker-end="url(#ink)"/>
-  <text x="303" y="305" class="note">当前默认</text>
-  <path d="M972 273v50" class="future" stroke-dasharray="5 6" marker-start="url(#blue)" marker-end="url(#blue)"/>
-  <text x="998" y="305" class="blue">P6　按功能接入 LSP</text>
-  <rect x="50" y="335" width="452" height="330" rx="14" class="box"/>
-  <text x="78" y="375" class="key green">当前扩展　0.9.4</text>
-  <text x="78" y="419" class="h">Python 语义服务</text>
-  <text x="78" y="453" class="code note">semantic_server.py</text>
-  <path d="M78 473h396" class="thin"/>
-  <text x="78" y="510">文档同步、模块发现与语义绑定</text>
-  <text x="78" y="546">cxx-frontend、libclang 和 IFC 读取</text>
-  <rect x="74" y="573" width="404" height="71" rx="8" fill="#e8f6f0"/>
-  <use href="#db" x="91" y="585"/>
-  <text x="151" y="601" class="green b">旧版运行时缓存</text>
-  <text x="151" y="628" class="note code">kwon-index.sqlite3</text>
-  <rect x="50" y="691" width="452" height="393" rx="14" class="box"/>
-  <text x="78" y="732" class="key green">P2　已编译 · 独立回放</text>
-  <text x="78" y="775" class="h code">kwon-server.exe</text>
-  <text x="78" y="812">JSON 行协议、版本与取消</text>
-  <path d="M78 836h396" class="thin"/>
-  <text x="78" y="875" class="b">内存文档快照</text>
-  <text x="78" y="908" class="note">未保存文本、UTF-16 光标、工程隔离</text>
-  <path d="M95 926v28" class="wire" marker-end="url(#ink)"/>
-  <text x="78" y="989" class="b">Clang 23.1.7 前端库</text>
-  <text x="78" y="1023" class="note">单个翻译单元及其头文件的导航</text>
-  <text x="78" y="1054" class="note">按请求解析，尚无持久工程索引</text>
-  <!-- Target architecture. -->
-  <rect x="534" y="335" width="916" height="749" rx="14" fill="#e7f0fd" stroke="#b2c9ec" stroke-width="1.5"/>
-  <text x="562" y="375" class="key blue">P3–P6　目标架构　/　LLVM 工程内实现</text>
-  <text x="1422" y="375" text-anchor="end" class="note">Kwon 保留编辑器对接</text>
-  <rect x="561" y="398" width="862" height="145" rx="10" class="box"/>
-  <text x="583" y="437" class="h blue">clangd 语言服务</text>
-  <text x="1401" y="437" text-anchor="end" class="note">P3 迁移导航　·　P5 扩展语义查询</text>
-  <path d="M583 455h816M820 469v55M1152 469v55" class="thin"/>
-  <g text-anchor="middle">
-    <text x="695" y="488" class="b">请求与任务调度</text>
-    <text x="695" y="518" class="code note">TUScheduler</text>
-    <text x="986" y="488" class="b">当前文档与后台索引</text>
-    <text x="986" y="518" class="code note">FileIndex + BackgroundIndex</text>
-    <text x="1286" y="488" class="b">合并查询与跳转</text>
-    <text x="1286" y="518" class="code note">MergedIndex</text>
-  </g>
-  <path d="M766 554v44" class="future" marker-start="url(#blue)" marker-end="url(#blue)"/>
-  <text x="786" y="583" class="note blue">解析与语义结果</text>
-  <path d="M1211 554v44" class="return" marker-start="url(#green)" marker-end="url(#green)"/>
-  <text x="1231" y="583" class="note green">读写索引</text>
-  <rect x="561" y="610" width="462" height="443" rx="10" class="box"/>
-  <text x="584" y="652" class="h blue">Clang 编译器前端</text>
-  <text x="584" y="693">词法与预处理 → 语法分析 → AST</text>
-  <text x="584" y="729">Sema 处理类型、重载、模板与约束</text>
-  <rect x="582" y="754" width="420" height="275" rx="9" fill="#fff4e4" stroke="#ddbf92" stroke-width="1.5"/>
-  <text x="603" y="794" class="gold b">P4　C++ 模块解析兼容层</text>
-  <path d="M603 811h376" stroke="#ddbf92" stroke-width="1.5"/>
-  <text x="603" y="849" class="b">有匹配的模块源码</text>
-  <text x="603" y="881" class="note">按当前配置重建语义，使用 Clang PCM</text>
-  <text x="603" y="928" class="b">只有 MSVC IFC</text>
-  <text x="603" y="960" class="note">读取导出声明、类型、模板和来源</text>
-  <text x="603" y="997" class="note gold">核对版本与可见性，标记缺失信息</text>
-  <rect x="1046" y="610" width="377" height="199" rx="10" class="box"/>
-  <use href="#db" x="1069" y="633"/>
-  <text x="1127" y="664" class="green h">工程磁盘索引</text>
-  <text x="1069" y="710" class="note">首次后台建库，后续增量更新</text>
-  <text x="1069" y="745" class="note">各工程按对应编译数据库读写</text>
-  <text x="1069" y="782" class="green code">.cache/clangd/index/*.idx</text>
-  <path d="M1234 859v-39" class="wire" marker-end="url(#ink)"/>
-  <text x="1253" y="847" class="note">决定索引位置</text>
-  <rect x="1046" y="870" width="377" height="183" rx="10" class="box"/>
-  <use href="#sheet" x="1070" y="889"/>
-  <text x="1127" y="922" class="h">工程与构建输入</text>
-  <text x="1068" y="964" class="note code">CMake / compile_commands.json</text>
-  <text x="1068" y="995" class="note">MSVC、SDK、宏、头文件路径</text>
-  <text x="1068" y="1027" class="note">模块接口、依赖关系和 IFC</text>
-  <path d="M1046 970h-29" class="wire" marker-end="url(#ink)"/>
-  <!-- Validation is intentionally outside the editor runtime. -->
-  <path d="M50 1121h1400" class="thin"/>
-  <text x="51" y="1163" class="h">离线验证与交付</text>
-  <text x="1448" y="1163" text-anchor="end" class="note">回归证据与运行时索引分开保存</text>
-  <rect x="50" y="1188" width="1400" height="153" rx="12" class="box"/>
-  <g transform="translate(79 1226)">
-    <text class="blue b">P0–P1　固定输入</text>
-    <text y="39" class="note">旧版基线、源码与依赖锁</text>
-    <text y="77" class="note">保留未通过项和原始证据</text>
-  </g>
-  <path d="M348 1263h49" class="wire" marker-end="url(#ink)"/>
-  <g transform="translate(426 1226)">
-    <text class="green b">P2　双进程回放</text>
-    <text y="39" class="note">同一请求，独立记录结果</text>
-    <text y="77" class="note">原生导航 17/17　协议 28/28</text>
-  </g>
-  <path d="M706 1263h50" class="wire" marker-end="url(#ink)"/>
-  <g transform="translate(785 1226)">
-    <text class="blue b">P3–P6　分阶段验证</text>
-    <text y="39" class="note">模块、模板、跨文件与缓存</text>
-    <text y="77" class="note">隔离的原版 VS Code 宿主</text>
-  </g>
-  <path d="M1061 1263h50" class="wire" marker-end="url(#ink)"/>
-  <g transform="translate(1140 1226)">
-    <text class="blue b">P7　回归与发布</text>
-    <text y="39" class="note">分套件验收与版本记录</text>
-    <text y="77" class="note">通过后按功能切换并交付</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1400" viewBox="0 0 1600 1400" role="img" aria-labelledby="title desc">
+<title id="title">Kwon 项目架构总图</title><desc id="desc">VS Code 中的 Kwon 扩展直接管理随 VSIX 分发的原生 clangd；扩展负责界面、文档同步、工程图与 provider，clangd 和修改版 Clang 前端负责 AST、模块 PCM、PCH、索引与语义查询；派生缓存位于工程根目录 .kwon；运行时不需要 Python。</desc>
+<style>
+svg{--ink:#142e43;--muted:#3b5468;--blue:#1f55b5;--green:#006f60;--gold:#8a4b0f;--line:#b9cad8;--paper:#f5f8fc;--white:#fff}
+text{font:21px "Segoe UI","Microsoft YaHei",sans-serif;fill:var(--ink)}
+.heading{font-size:44px;font-weight:700}.h{font-size:27px;font-weight:700}.b{font-weight:650}
+.note{font-size:19px;fill:var(--muted)}.code{font-family:Consolas,"Microsoft YaHei",monospace}
+.blue{fill:var(--blue)}.green{fill:var(--green)}.gold{fill:var(--gold)}
+.box{fill:#fff;stroke:var(--line);stroke-width:1.6}
+.thin{stroke:var(--line);stroke-width:1.5;fill:none}
+.wire{stroke:#425b6f;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bluewire{stroke:var(--blue);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.key{font-size:18px;font-weight:700;letter-spacing:.6px}
+</style>
+<defs>
+<marker id="blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L10 6 2 11" class="bluewire"/></marker>
+<marker id="bluestart" viewBox="0 0 12 12" refX="2" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M10 1L2 6 10 11" class="bluewire"/></marker>
+</defs>
+<rect width="1600" height="1400" fill="#f5f8fc"/>
+<path d="M50 38v46" stroke="#1f55b5" stroke-width="7"/><text x="76" y="76" class="heading">Kwon 项目架构总图</text><text x="1550" y="74" text-anchor="end" class="note">当前实现 · C++23 / MSVC / 原生 clangd / 原版 VS Code 扩展</text>
+<rect x="50" y="112" width="1500" height="152" rx="16" fill="#142e43"/>
+<text x="82" y="154" class="h" style="fill:#fff">VS Code　·　Kwon 扩展（唯一交付物：VSIX）</text>
+<text x="82" y="192" style="fill:#e5f1ff;font-size:20px">编辑/保存/关闭文档　·　工作区、构建配置与目标选择　·　光标、版本与取消令牌　·　F12 定义 / 声明 / 实现　·　引用与 Usages</text>
+<text x="82" y="226" style="fill:#bcd7eb;font-size:20px">悬停与补全　·　语义着色　·　大纲与导航标签　·　外部只读预览　·　用户主题　·　后台/影子文档生命周期管理</text>
+<rect x="1320" y="134" width="198" height="38" rx="7" fill="#284968"/><text x="1419" y="160" text-anchor="middle" class="key" style="fill:#e5f1ff">随包原生运行时</text>
+<path d="M230 264v44" class="bluewire" marker-start="url(#bluestart)" marker-end="url(#blue)"/><text x="248" y="292" class="note">VS Code Extension API / 语言能力</text>
+<path d="M760 264v44" class="bluewire" marker-start="url(#bluestart)" marker-end="url(#blue)"/><text x="778" y="292" class="note">LSP（stdio · JSON-RPC）</text>
+<rect x="50" y="312" width="350" height="768" rx="14" class="box"/><text x="74" y="348" class="key blue">扩展客户端　extension/</text>
+<rect x="68" y="366" width="314" height="116" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="88" y="399" class="b" style="fill:#1f55b5;font-size:23px">extension.js</text>
+<text x="88" y="428" class="note" style="font-size:18px">激活、命令与语言功能</text>
+<text x="88" y="456" class="note" style="font-size:18px">后台/影子文档、标签、预览</text>
+<rect x="68" y="494" width="314" height="142" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="88" y="527" class="b" style="fill:#1f55b5;font-size:23px">nativeNavigation.js</text>
+<text x="88" y="556" class="note" style="font-size:18px">真实 provider 层</text>
+<text x="88" y="584" class="note" style="font-size:18px">模块图路由 · AST 权威跳转</text>
+<text x="88" y="612" class="note" style="font-size:18px">源码镜像映射 · using 折叠</text>
+<rect x="68" y="648" width="314" height="142" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="88" y="681" class="b" style="fill:#1f55b5;font-size:23px">clangd.js</text>
+<text x="88" y="710" class="note" style="font-size:18px">托管子进程与 LSP 传输</text>
+<text x="88" y="738" class="note" style="font-size:18px">文档同步/保留、取消令牌</text>
+<text x="88" y="766" class="note" style="font-size:18px">结果缓存与查询缓存</text>
+<rect x="68" y="802" width="314" height="166" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="88" y="835" class="b" style="fill:#1f55b5;font-size:23px">project / cmake / targets</text>
+<text x="88" y="864" class="note" style="font-size:18px">CMake File API、编译清单</text>
+<text x="88" y="892" class="note" style="font-size:18px">目标、依赖、模块图与 import 边</text>
+<text x="88" y="920" class="note" style="font-size:18px">工程指纹、源码根与外部来源</text>
+<rect x="68" y="980" width="314" height="82" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="88" y="1013" class="b" style="fill:#006f60;font-size:21px">cacheFootprintSelf</text>
+<text x="88" y="1042" class="note" style="font-size:17px">启动清理过期/孤儿派生缓存</text>
+<rect x="440" y="312" width="630" height="768" rx="14" fill="#e7f0fd" stroke="#b2c9ec" stroke-width="1.8"/>
+<text x="468" y="346" class="key blue">随包原生核心　native/bin/clangd.exe</text><text x="468" y="374" class="note" style="font-size:18px">vendored 修改版 LLVM / Clang 23.1.7　·　仓库 llvm/</text>
+<rect x="464" y="392" width="582" height="136" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="484" y="425" class="b" style="fill:#006f60;font-size:23px">LSP 服务层</text>
+<text x="484" y="454" class="note" style="font-size:18px">initialize · definition · declaration · implementation</text>
+<text x="484" y="482" class="note" style="font-size:18px">references · hover · completion · semanticTokens</text>
+<text x="484" y="510" class="note" style="font-size:18px">documentSymbol · publishDiagnostics</text>
+<rect x="464" y="538" width="582" height="104" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="484" y="571" class="b" style="fill:#006f60;font-size:23px">TUScheduler · Preamble / AST Workers</text>
+<text x="484" y="600" class="note" style="font-size:18px">当前文档快照、版本控制、任务调度与取消</text>
+<text x="484" y="628" class="note" style="font-size:18px">PCH 磁盘存储、Sema / 重载 / 模板 / 约束处理</text>
+<rect x="464" y="652" width="582" height="168" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="484" y="685" class="b" style="fill:#006f60;font-size:23px">Clang 编译器前端（修改版）</text>
+<text x="484" y="714" class="note" style="font-size:18px">C++23 命名模块、显式/隐式模块构建、MSVC 兼容</text>
+<text x="484" y="742" class="note" style="font-size:18px">P1467 扩展浮点：_Float16 / __bf16 / _Float32 / _Float64 / _Float128</text>
+<text x="484" y="770" class="note" style="font-size:18px">字面量、宏、stdfloat、转换/重载与 Codegen</text>
+<text x="484" y="798" class="note" style="font-size:18px">PCH 序列化、模块 PCM 读取与诊断</text>
+<rect x="464" y="830" width="582" height="100" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="484" y="863" class="b" style="fill:#8a4b0f;font-size:23px">ModulesBuilder</text>
+<text x="484" y="892" class="note" style="font-size:18px">持久模块缓存：接口源 × 命令哈希 → 稳定 PCM</text>
+<text x="484" y="920" class="note" style="font-size:18px">copy-on-read 版本化读取；Windows 文件占用保护</text>
+<rect x="464" y="940" width="582" height="128" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="484" y="973" class="b" style="fill:#006f60;font-size:23px">FileIndex + BackgroundIndex → MergedIndex</text>
+<text x="484" y="1002" class="note" style="font-size:18px">当前文档内存索引 + 工程后台索引合并查询</text>
+<text x="484" y="1030" class="note" style="font-size:18px">definition / declaration / implementation / references</text>
+<text x="484" y="1058" class="note" style="font-size:18px">hover / semanticTokens / outline</text>
+<rect x="1100" y="312" width="450" height="768" rx="14" class="box"/><text x="1124" y="348" class="key green">工程与派生缓存　.kwon/</text>
+<rect x="1118" y="366" width="414" height="116" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="1138" y="399" class="b" style="fill:#006f60;font-size:21px">VOC 工程工作区</text>
+<text x="1138" y="428" class="note" style="font-size:18px">CMake 目标 · compile_commands</text>
+<text x="1138" y="456" class="note" style="font-size:18px">源文件 .ixx / .cpp · MSVC / SDK / IFC</text>
+<rect x="1118" y="494" width="414" height="112" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="1138" y="527" class="b" style="fill:#006f60;font-size:22px">.kwon/index/</text>
+<text x="1138" y="556" class="note" style="font-size:18px">每个 TU 一个 .idx 符号/引用分片</text>
+<text x="1138" y="584" class="note" style="font-size:18px">暖启动复用 · 后台增量更新受影响 TU</text>
+<rect x="1118" y="618" width="414" height="154" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="1138" y="651" class="b" style="fill:#006f60;font-size:22px">.kwon/modules/</text>
+<text x="1138" y="680" class="note" style="font-size:18px">稳定 PCM：接口源 × 命令哈希</text>
+<text x="1138" y="708" class="note" style="font-size:18px">孤儿 copy-on-read 版本化 PCM 启动清理</text>
+<text x="1138" y="736" class="note" style="font-size:18px">不删除稳定 M.pcm</text>
+<text x="1138" y="764" class="note" style="font-size:18px">单个聚合 PCM 可达数十 MB</text>
+<rect x="1118" y="784" width="414" height="112" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="1138" y="817" class="b" style="fill:#006f60;font-size:20px">.kwon/client-outline · tokens</text>
+<text x="1138" y="846" class="note" style="font-size:18px">每类 LRU 上限 64 MiB · 14 天过期</text>
+<text x="1138" y="874" class="note" style="font-size:18px">异步读写 · 临时文件 + 原子改名</text>
+<rect x="1118" y="908" width="414" height="156" rx="9" fill="#f8fbff" stroke="#c6d6e5" stroke-width="1.4"/>
+<text x="1138" y="941" class="b" style="fill:#006f60;font-size:20px">.kwon/pch · toolchain/23-p1467</text>
+<text x="1138" y="970" class="note" style="font-size:17px">PCH 临时目录：超 7 天遗留清理</text>
+<text x="1138" y="998" class="note" style="font-size:17px">资源头目录使用 junction 共享随包 headers</text>
+<text x="1138" y="1026" class="note" style="font-size:17px">不逐工程复制或全量哈希</text>
+<text x="1138" y="1054" class="note" style="font-size:17px">稳定资源目录名带 23-p1467 ABI 标签</text>
+<path d="M50 1110h1500" class="thin"/><text x="51" y="1152" class="h">验证与回归（离线，不进入运行时依赖）</text><text x="1550" y="1152" text-anchor="end" class="note">运行时无 Python；只交付原版 VS Code 扩展 VSIX</text>
+<rect x="50" y="1174" width="345" height="184" rx="10" class="box"/><text x="70" y="1208" class="b blue" style="font-size:23px">全量 AST 对照</text>
+<text x="70" y="1242" class="note" style="font-size:18px">721 TU · 20,344 个符号</text>
+<text x="70" y="1270" class="note" style="font-size:18px">definition 最终目标集合与 clangd AST</text>
+<text x="70" y="1298" class="note" style="font-size:18px">完全一致，差异 0</text>
+<text x="70" y="1326" class="note" style="font-size:18px">等后台索引空闲后查询</text>
+<rect x="435" y="1174" width="345" height="184" rx="10" class="box"/><text x="455" y="1208" class="b blue" style="font-size:23px">统一导航审计</text>
+<text x="455" y="1242" class="note" style="font-size:18px">2,384 条 import + 430 个调用</text>
+<text x="455" y="1270" class="note" style="font-size:18px">+ 8 个专项 = 2,822 项</text>
+<text x="455" y="1298" class="note" style="font-size:18px">按精确允许目标集合校验</text>
+<text x="455" y="1326" class="note" style="font-size:18px">失败非零退出</text>
+<rect x="820" y="1174" width="345" height="184" rx="10" class="box"/><text x="840" y="1208" class="b blue" style="font-size:23px">真实 provider 导航</text>
+<text x="840" y="1242" class="note" style="font-size:18px">nativeNavigation.js 端到端</text>
+<text x="840" y="1270" class="note" style="font-size:18px">definition / implementation</text>
+<text x="840" y="1298" class="note" style="font-size:18px">declaration / references</text>
+<text x="840" y="1326" class="note" style="font-size:18px">usages / 真实文档版本</text>
+<rect x="1205" y="1174" width="345" height="184" rx="10" class="box"/><text x="1225" y="1208" class="b blue" style="font-size:23px">缓存 / 构建 / 发布</text>
+<text x="1225" y="1242" class="note" style="font-size:18px">cacheFootprintSelf.js 自检</text>
+<text x="1225" y="1270" class="note" style="font-size:18px">VSIX：clangd.exe + zstd.dll</text>
+<text x="1225" y="1298" class="note" style="font-size:18px">资源头 + 许可证</text>
+<text x="1225" y="1326" class="note" style="font-size:18px">当前版本 0.10.92</text>
 </svg>
