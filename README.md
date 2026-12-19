@@ -144,6 +144,7 @@ Kwon 自身代码未声明开源许可证：`extension/package.json` 中为 `"li
 
 ## 相关文档
 
+- [代码查看与分析设计需求（草案）](docs/code-reading-requirements.md)
 - [开发与架构](docs/development.md)
 - [工程教训与排查](docs/engineering-lessons.md)
 - [历史归档](docs/archive/index.md)
