@@ -30,7 +30,7 @@ struct ProjectInfo {
   // The directory in which the compilation database was discovered.
   // Empty if directory-based compilation database discovery was not used.
   std::string SourceRoot;
-  // The user-facing project root (workspace folder) that owns .kwon cache.
+  // Parent of the .kwon cache. Defaults to the workspace folder.
   // Empty when the server was not launched for an explicit project.
   std::string ProjectRoot;
   std::string IndexVariant;

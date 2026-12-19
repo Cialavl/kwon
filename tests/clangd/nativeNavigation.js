@@ -4,9 +4,24 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const Module=require('node:module');
-const {adapter,exe}=require('./dev');
-const root=process.argv[2] || path.resolve(__dirname,'../../../mkvoc/code');
-if(!fs.existsSync(path.join(root,'app','main.cpp'))) { console.log('SKIP live project missing',root); process.exit(0); }
+const {adapter,exe,base,selectCommands}=require('./dev');
+const {indexErrors}=require('./auditChecks');
+const root=path.resolve(process.argv[2] || path.resolve(__dirname,'../../../mkvoc/code'));
+assert.ok(fs.existsSync(path.join(root,'app','main.cpp')),'live project missing '+root);
+if (process.argv.includes('--focused')) {
+    process.env.KWON_DEV_ROOT=path.join(base,'focused-navigation');
+    fs.mkdirSync(process.env.KWON_DEV_ROOT,{recursive:true});
+    const projects=require(path.join(adapter,'project'));
+    const loadProject=projects.loadProject;
+    projects.loadProject=async (...args)=>{
+        const p=await loadProject(...args);
+        const files=['app/main.cpp','app/cli/entry.cpp','app/gui/testing/startup_hooks.cpp',
+            'app/gui/application.cpp'].map(f=>path.join(root,f));
+        const commands=selectCommands(p,files);
+        console.log('Focused navigation',commands.length,'of',p.commands.length,'commands');
+        return {...p,commands};
+    };
+}
 const empty=()=>({dispose(){}});
 const events=obj=>new Proxy(obj,{get:(t,k)=>t[k] || (String(k).startsWith('onDid')?empty:undefined)});
 const folder={name:'code',uri:{fsPath:root,scheme:'file',toString:()=>require('node:url').pathToFileURL(root).href}};
@@ -29,11 +44,12 @@ const show=hits=>(hits||[]).map(h=>path.relative(root,h.path).replace(/\\/g,'/')
 (async()=>{try{
  // Navigation queries are meaningful only after clangd's background index is
  // restored/settled; otherwise AST-only early results may differ.
- const readyUntil=Date.now()+180000;
+ const readyUntil=Date.now()+420000;
  while(!(output.text.includes('Project index: restored')&&output.text.includes('Background index idle'))){
    if(Date.now()>readyUntil) throw Error('clangd index not ready');
    await new Promise(r=>setTimeout(r,250));
  }
+ assert.deepEqual(indexErrors(output.text),[]);
  const main=docOf('app/main.cpp'),ixx=docOf('app/cli/entry.ixx');
  const def=await query('definition',main,at(main,48,'voc_cli_main'),token); console.log('definition call ->',show(def));
  assert.deepEqual(show(def),['app/cli/entry.cpp:100']);
@@ -52,7 +68,7 @@ const show=hits=>(hits||[]).map(h=>path.relative(root,h.path).replace(/\\/g,'/')
  assert.deepEqual(show(forReal),['app/gui/testing/startup_hooks.cpp:14']);
  const forDesktop=await query('implementation',main,at(main,52,'run_desktop'),token); console.log('implementation desktop ->',show(forDesktop));
  assert.deepEqual(show(forDesktop),['app/gui/application.cpp:24']);
- console.log('PASS native navigation: definition, implementation, declaration, call-site references/usages, Ctrl+Click path');
+ console.log('PASS native navigation: definition, implementation, declaration and call-site references/usages');
 }catch(e){console.error(e);process.exitCode=1;}finally{
  if(process.env.KWON_NAV_LOG) fs.writeFileSync(process.env.KWON_NAV_LOG,output.text);
  for(const d of context.subscriptions)d.dispose?.();

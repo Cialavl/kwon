@@ -13,14 +13,14 @@ VS Code 原版扩展（extension/）
 
 - 只通过原生 clangd LSP 提供语义能力和导航；
 - 不包含 Python 运行时，不启动 `semantic_server.py` 或旧 MSVC Python 辅助进程；
-- 工程信息来自 CMake/compile_commands/模块图，缓存只写入工程自己的 `.kwon/`；
-- 导航回退规则位于 `nativeNavigation.js`：优先 clangd 真实定义，模块图负责 import 目标与同模块实现回退，类/内联定义不被文本匹配覆盖。
+- 从 CMake 编译数据库和模块图读取工程信息。正式缓存写入工程的 `.kwon/`，测试缓存写入 `build/dev/`。
+- `nativeNavigation.js` 使用模块图定位导入，普通导航保留 clangd 候选，只在确认源码镜像一致时转换路径。
 
 ### llvm/
 
 - 这是随仓库维护的修改版 LLVM 源码，不是仅补丁占位目录；
 - 主要修改集中在 `llvm/clang/`、`llvm/clang-tools-extra/clangd/`；
-- 上游版本和本地差异记录在 `docs/third_party/lock.json` 与 `docs/third_party/patches/clangd-p3.patch`；
+- 上游版本、补丁顺序和摘要见 `docs/third_party/lock.json`。导航与缓存改动记录在 `docs/third_party/patches/clangd-navigation.patch`。
 - 构建产物输出到 `build/`，源码树不保存编译器二进制或对象文件。
 
 ### tools/ 与 tests/
@@ -40,18 +40,31 @@ VS Code 原版扩展（extension/）
 - 历史设计、审计与旧 Python 后端文档见 [docs/archive/](archive/index.md)，路径描述以当时版本为准；
 - 构建/缓存目录 `build/`、`codebuild/`、`.kwon/` 已在 `.gitignore` 排除。
 
-## 统一跳转正确性审计
+## 导航验证
 
-`tests/clangd/navigationAudit.js` 直接驱动真实扩展 provider（不是只查裸 clangd）：
+脚本使用 dev 二进制和模拟的编辑器接口，无需启动 VS Code。以下命令按用途单独执行。
 
-- 全部工程 import 指令 → 模块图目标接口的 `module` 声明位置；
-- 全部 `gsv_caption` 使用点（430 处）按限定名/导入家族映射到精确允许集合：具体 `.cpp` 定义或该符号的原生声明落点，禁止落到其他同名命名空间函数；
-- 历史冲突回归：`Workbench` 类与模板实参、`annotation_ui::layout` 内联定义、`import voc.audio.wav` 各段；
-- 失败时脚本非零退出并写 `build/dev/native/p3/navigation-audit/result.json`，每次导航/模块图修改后必须保持 2822/2822。
+| 脚本 | 范围 |
+| --- | --- |
+| `node tests/clangd/auditChecks.test.js` | 缺失样本、无返回值、目标范围变化、错误镜像和索引错误 |
+| `node tests/clangd/navigationLifecycle.js` | 缓存归属、重开、并发引用查询和编辑器接管 |
+| `node tests/clangd/retainedNavigation.js` | 真实 clangd 读取头文件修改、未保存内容和撤销后的 F12 落点 |
+| `node tests/clangd/moduleImplementation.js` | 声明、同一行的重载、模块导入和实现位置 |
+| `node tests/clangd/openmpIndex.js` | MSVC 投影下的正向导入、反向和非投影冲突 |
+| `node tests/clangd/openmpIndex.js <工程根目录>` | 当前工程的三个 OpenMP 翻译单元及其模块依赖，冷建库与热恢复 |
+| `node tests/clangd/nativeNavigation.js <工程根目录> --focused` | 主程序和指定实现及其模块依赖，检查实际调用点的定义、声明、实现和引用 |
 
-AST 权威：生产 `definition` / `implementation` 路径不再调用文本实现回退，不再用同名函数、后缀或跨目标扫描改写 clangd AST 结果；只保留模块图权威路由、源码镜像 `sourceLocations`、显式 `using` 再导出折叠，以及 `implementation` 的当前自身命中过滤。这样缺少 SymbolID/依赖证明时保留 AST 原生声明或空实现，而不是猜测 `.cpp`。保留文档按“关闭 + 全新 didOpen”处理；空/仅声明实现结果不再进入重开缓存；引用补查的临时文档查询后关闭。
+`navigationAudit.js` 直接检查模块图中可唯一定位的导入，再经扩展适配层检查 `gsv_caption` 调用、Workbench、内联 layout 和多段模块名。调用命中声明和定义分别计数。查看 `build/dev/native/p3/navigation-audit/result.json` 的 `ok`、`errors` 和 `failures`。
 
-全量严格 AST 对照：`node tests/clangd/fullNavigationVsAst.js 4` 在等待 clangd `Project index: restored` 与 `Background index idle` 后，用真实扩展 provider 遍历全部 721 个本地编译单元（429 `.cpp`、291 `.ixx`、1 生成 `.cc`）的每个 Outline 符号并比较 `definition` 的最终目标集合与 clangd AST 原始目标集合（SDK 镜像按文件内容哈希归一）。最终结果：**721 个 TU、20,344 个符号、20,344 个完全一致（exactMatches）、0 个目标集合差异、0 个失败**，耗时 937,326 ms；生产路径既无 `interface→cpp` 文本替换也无凭空新增目标。此前未等待索引就绪的同一严格测试曾暴露 352 处文本回退改写，已通过改为 AST 权威消除。结果写入 `build/dev/native/p3/full-navigation-vs-ast/result.json`。
+`fullNavigationVsAst.js` 比较大纲符号上的原始 clangd 定义候选与扩展最终返回值。相同内容的文件只有已登记为镜像且正文一致时才可互换，范围起止坐标都须一致。空大纲、缺失事件、空目标、索引错误和任何未解释的候选变化都会使脚本失败。可用 `node tests/clangd/fullNavigationVsAst.js 1 <相对文件名>` 单文件检查，报告与完整运行分别保存。该比较用于发现扩展改写或丢失候选，判断 clangd 语义仍需独立的调用点与预期落点。
+
+重开文件会重新查询位置类导航。文件变更通知会撤掉已关闭文件的旧草稿，并让依赖它的文档在下一次查询时重建。并发引用补查共享临时文档，编辑器接手后由编辑器决定其生命周期。
+
+## dev 缓存隔离
+
+`tests/clangd/dev.js` 为脚本设置 `KWON_DEV_ROOT`。外部工程按规范化工程路径分配 `build/dev/projects/<工程标识>/.kwon/`，指定开发目录的冷暖测试在该目录下分组，dev 内自建夹具使用自己的 `.kwon/`。客户端将同一个缓存父目录交给 `--project-cache-root`，统一管理索引、PCM、锁、资源头、PCH、大纲、语义着色和缓存清理。LSP 工作区、源码与 CMake 命令仍指向原工程。旧二进制不认识新参数时应先更新 dev 二进制。
+
+MSVC 主机索引时，启用 OpenMP 的翻译单元可以导入未启用 OpenMP 的显式命名模块。保留提供方实际的宏与 pragma 语义。该规则仅适用 Kwon 投影的 MSVC 命令，不放宽 PCH、反向导入、设备编译及不同 OpenMP 版本间的校验。
 
 ## `.kwon/` 缓存组成与大小控制
 

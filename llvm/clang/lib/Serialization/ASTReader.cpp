@@ -72,6 +72,7 @@
 #include "clang/Lex/HeaderSearchOptions.h"
 #include "clang/Lex/MacroInfo.h"
 #include "clang/Lex/ModuleMap.h"
+#include "clang/Lex/MSVCModuleProjection.h"
 #include "clang/Lex/PreprocessingRecord.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Lex/PreprocessorOptions.h"
@@ -557,6 +558,24 @@ bool PCHValidator::ReadLanguageOptions(const LangOptions &LangOpts,
                                        StringRef ModuleFilename, bool Complain,
                                        bool AllowCompatibleDifferences) {
   const LangOptions &ExistingLangOpts = PP.getLangOpts();
+  // A projected cl.exe host TU can import an ordinary named module built
+  // without /openmp. Rebuilding that module with the importer's flags would
+  // change its _OPENMP branches and pragma handling. Such a producer has no
+  // OpenMP constructs or threadprivate lowering to deserialize. Never apply
+  // this in reverse, across OpenMP versions, to PCHs or to offload builds.
+  if (AllowCompatibleDifferences &&
+      LangOpts.getCompilingModule() == LangOptions::CMK_ModuleInterface &&
+      !LangOpts.OpenMP && !LangOpts.OpenMPSimd && ExistingLangOpts.OpenMP &&
+      !ExistingLangOpts.OpenMPSimd && !ExistingLangOpts.OpenMPIsTargetDevice &&
+      ExistingLangOpts.OMPTargetTriples.empty() &&
+      isMSVCModuleProjection(PP)) {
+    LangOptions Comparable = LangOpts;
+    Comparable.OpenMP = ExistingLangOpts.OpenMP;
+    Comparable.OpenMPUseTLS = ExistingLangOpts.OpenMPUseTLS;
+    return checkLanguageOptions(Comparable, ExistingLangOpts, ModuleFilename,
+                                Complain ? &Reader.Diags : nullptr,
+                                AllowCompatibleDifferences);
+  }
   return checkLanguageOptions(LangOpts, ExistingLangOpts, ModuleFilename,
                               Complain ? &Reader.Diags : nullptr,
                               AllowCompatibleDifferences);

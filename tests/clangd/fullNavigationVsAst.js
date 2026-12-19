@@ -1,10 +1,10 @@
 'use strict';
-// Full VOC definition navigation audit compared against raw clangd AST results.
+// Check preservation of raw clangd definition candidates at outline positions.
 // The real extension provider is exercised; an audit sink captures clangd's
-// raw AST candidates before plugin transforms and the final mapped result.
+// raw candidates. Compare with the actual value returned after stale checks.
 const fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
 const {adapter,exe,base}=require('./dev');
-const root=process.env.KWON_VOC_ROOT || path.join(require('node:os').homedir(),'Desktop','mkvoc','code');
+const root=path.resolve(process.env.KWON_VOC_ROOT || path.join(require('node:os').homedir(),'Desktop','mkvoc','code'));
 const rootsFile=path.resolve(__dirname,'../../tools/probes/source_roots.json');
 const jobs=Number(process.argv[2]||4);const only=process.argv[3]||'';
 const empty=()=>({dispose(){}});const events=obj=>new Proxy(obj,{get:(t,k)=>t[k]||(String(k).startsWith('onDid')?empty:undefined)});
@@ -15,66 +15,89 @@ const nav=require(path.join(adapter,'nativeNavigation'));const {loadProject}=req
 const out={text:'',append(s){this.text+=s;},appendLine(s){this.text+=s+'\n';}};
 const context={subscriptions:[],asAbsolutePath:p=>exe};const token={isCancellationRequested:false,onCancellationRequested(){return {dispose(){}};}};
 const norm=p=>path.resolve(p).replace(/\\/g,'/').toLowerCase();
-const implExt=/\.(?:c|cc|cpp|cxx)$/i;
-const crypto=require('node:crypto');const contentCache=new Map();
-function contentId(p){const abs=path.resolve(p);let c=contentCache.get(abs);if(c)return c;try{const buf=fs.readFileSync(abs);c=crypto.createHash('sha256').update(buf).digest('hex');}catch{c='missing:'+norm(p);}contentCache.set(abs,c);return c;}
-// Compare symbol targets by content hash + range: SDK files and source-alias mirrors
-// are intentionally mapped by sourceLocations but hold identical source.
-const keyHit=h=>contentId(h.path)+'|'+(h.range?.start?.line??-1)+'|'+(h.range?.start?.character??-1);
-const fmt=h=>path.relative(root,h.path).replace(/\\/g,'/')+':'+(h.range.start.line+1)+':'+h.range.start.character;
-const isUsingHit=h=>{try{const line=(fs.readFileSync(h.path,'utf8').split(/\r?\n/)[h.range.start.line]||'');return /^\s*using\s+(?:(?:typename|namespace)\s+)?[A-Za-z_]\w*(?:::\s*[A-Za-z_]\w*)*\s*;/.test(line);}catch{return false;}};
-const waiters=new Map();
-nav.setAuditSink(e=>{if(e.op!=='definition')return;const k=norm(e.file)+'|'+e.position.line+'|'+e.position.character;const arr=waiters.get(k);if(!arr)return;waiters.delete(k);for(const resolve of arr)resolve(e);});
-(async()=>{
-  const project=await loadProject(root,{buildDirectory:path.join(root,'out/build/default'),sourceRoots:[]});
-  let files=[...new Set(project.commands.map(c=>c.file))].filter(f=>/\.(?:cpp|cc|ixx|cppm)$/i.test(f)&&norm(f).startsWith(norm(root)+'/')).sort();
-  if(only)files=files.filter(f=>norm(f).endsWith('/'+only.toLowerCase()));
-  if(!files.length)throw Error('no files selected');
-  const docs=new Map();
-  const docOf=file=>{if(docs.has(file))return docs.get(file);const text=fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'');const lines=text.split(/\r?\n/);const doc={fileName:file,version:1,isClosed:false,isDirty:false,uri:{fsPath:file,scheme:'file',toString:()=>file},getText:()=>text,lineAt:n=>({text:lines[n]})};const d={doc,lines};docs.set(file,d);return d;};
-  const query=nav.register(context,out,rootsFile);
-  const started=Date.now();
-  const readyBy=started+180000;
-  while(!(out.text.includes('Project index: restored')&&out.text.includes('Background index idle'))){if(Date.now()>readyBy)throw Error('clangd index not ready for AST comparison');await new Promise(r=>setTimeout(r,250));}
-  console.log('clangd index ready ms',Date.now()-started);const failures=[];let total=0,compared=0,rawEmpty=0,transforms=0,removedWithoutImpl=0,missingRawImpl=0,rawEmptyFinalNonEmpty=0,invalidFinal=0,errors=0,doneFiles=0,exactMatches=0,usingFoldOnly=0,astTargetDiffs=0;const diffSamples=[];
-  const persistPartial=()=>{const report={partial:true,strict:true,files:files.length,doneFiles,totalSymbols:total,compared,exactMatches,usingFoldOnly,astTargetDiffs,rawEmpty,interfaceToImplTransforms:transforms,removedWithoutImpl,missingRawImpl,rawEmptyFinalNonEmpty,invalidFinal,failed:failures.length,elapsedMs:Date.now()-started,failures:failures.slice(0,200),diffSamples:diffSamples.slice(0,100)};const dir=path.join(base,'full-navigation-vs-ast');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'result.json'),JSON.stringify(report,null,2));};
-  async function auditDefinition(file,pos){
-    const k=norm(file)+'|'+pos.line+'|'+pos.character;
-    const evPromise=new Promise(resolve=>{const arr=waiters.get(k)||[];arr.push(resolve);waiters.set(k,arr);});
-    await query('definition',docOf(file).doc,pos,token);
-    const ev=await Promise.race([evPromise,new Promise(r=>setTimeout(()=>r(null),100))]);waiters.delete(k);return ev;
-  }
-  async function auditFile(file){
-    let rows;try{rows=await query('outline',docOf(file).doc,null,token);}catch(e){failures.push({kind:'outline-error',file:path.relative(root,file),error:String(e).slice(0,160)});errors++;return;}
-    const flat=[];const walk=a=>{for(const s of a||[]){flat.push(s);if(s.children)walk(s.children);}};walk(rows);
-    for(const sym of flat){const range=sym.selectionRange||sym.range;if(!range?.start)continue;const pos={line:range.start.line,character:range.start.character};total++;
-      let ev;try{ev=await auditDefinition(file,pos);}catch(e){failures.push({kind:'query-error',file:path.relative(root,file),line:pos.line+1,name:sym.name,error:String(e).slice(0,120)});errors++;continue;}
-      if(!ev)continue;compared++;
-      const raw=ev.raw||[], final=ev.result||[];
-      if(ev.module)continue;
-      if(raw.length===0){rawEmpty++;if(final.length){rawEmptyFinalNonEmpty++;failures.push({kind:'raw-empty-final-nonempty',file:path.relative(root,file),line:pos.line+1,name:sym.name,raw:[],final:final.map(fmt)});}continue;}
-      const rawKeys=new Set(raw.map(keyHit)), finalKeys=new Set(final.map(keyHit));
-      const rawImpl=raw.filter(h=>implExt.test(h.path)), rawIf=raw.filter(h=>!implExt.test(h.path));
-      const finalImpl=final.filter(h=>implExt.test(h.path));
-      for(const h of rawImpl)if(!finalKeys.has(keyHit(h))){missingRawImpl++;failures.push({kind:'missing-raw-implementation',file:path.relative(root,file),line:pos.line+1,name:sym.name,raw:raw.map(fmt),final:final.map(fmt)});}
-      const removedIf=rawIf.filter(h=>!finalKeys.has(keyHit(h)));
-      if(removedIf.length){if(finalImpl.length)transforms++;else{removedWithoutImpl++;failures.push({kind:'removed-interface-without-impl',file:path.relative(root,file),line:pos.line+1,name:sym.name,raw:raw.map(fmt),final:final.map(fmt)});}}
-      // Strict AST target-set comparison (after content-hash alias canonicalization).
-      const added=final.filter(h=>!rawKeys.has(keyHit(h)));
-      const removed=raw.filter(h=>!finalKeys.has(keyHit(h)));
-      if(!added.length&&!removed.length){exactMatches++;}
-      else if(!added.length&&removed.length&&removed.every(isUsingHit)){usingFoldOnly++;}
-      else{astTargetDiffs++;if(diffSamples.length<100)diffSamples.push({file:path.relative(root,file).replace(/\\/g,'/'),line:pos.line+1,column:pos.character+1,symbol:sym.name,raw:raw.map(fmt),final:final.map(fmt),added:added.map(fmt),removed:removed.map(fmt)});}
-      for(const h of finalImpl){if(rawKeys.has(keyHit(h)))continue;let ok=false;try{const t=fs.readFileSync(h.path,'utf8').split(/\r?\n/)[h.range.start.line]||'';const name=sym.name.replace(/\s*\(.*$/,'').split('::').pop();ok=new RegExp('(?:^|[^A-Za-z0-9_])'+name.replace(/[.*+?^$()|[\]\\]/g,'\\$&')+'(?:$|[^A-Za-z0-9_])').test(t);}catch{}if(!ok){invalidFinal++;failures.push({kind:'extra-cpp-target-name-mismatch',file:path.relative(root,file),line:pos.line+1,name:sym.name,hit:fmt(h),raw:raw.map(fmt),final:final.map(fmt)});}}
+const {positions,difference,checkCoverage,indexErrors,waitForIndex}=require('./auditChecks');
+const dir=path.join(base,'full-navigation-vs-ast');
+const suffix=only?'-single':'';
+const report={partial:true,strict:true,jobs,files:0,doneFiles:0,totalSymbols:0,compared:0,
+    exactMatches:0,astTargetDiffs:0,rawEmpty:0,failed:0,failures:[]};
+const started=Date.now();
+function fail(kind,details={}) {
+    report.failed++;
+    if (report.failures.length<200) report.failures.push({kind,...details});
+}
+function persist() {
+    fs.mkdirSync(dir,{recursive:true});
+    report.elapsedMs=Date.now()-started;
+    fs.writeFileSync(path.join(dir,'result'+suffix+'.json'),JSON.stringify(report,null,2));
+}
+const id=(file,pos)=>norm(file)+'|'+pos.line+'|'+pos.character;
+const eventsByPosition=new Map();
+nav.setAuditSink(e=>{
+    if (e.op==='definition') eventsByPosition.set(id(e.file,e.position),e);
+});
+async function auditFile(query,file) {
+    const text=fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'');
+    const lines=text.split(/\r?\n/);
+    const doc={fileName:file,languageId:'cpp',version:1,isClosed:false,isDirty:false,
+        uri:{fsPath:file,scheme:'file',toString:()=>file},getText:()=>text,lineAt:n=>({text:lines[n]})};
+    const source=path.relative(root,file);
+    let rows;
+    try { rows=positions(await query('outline',doc,null,token)); }
+    catch (e) { fail('outline-error',{file:source,error:String(e)}); return; }
+    for (const {name,pos} of rows) {
+        report.totalSymbols++;
+        const k=id(file,pos);
+        const site={file:source,line:pos.line+1,column:pos.character+1,name};
+        try {
+            const returned=await query('definition',doc,pos,token);
+            const event=eventsByPosition.get(k);
+            if (event?.module) {
+                // This suite requires a raw definition for every comparison.
+                // Module graph routes are tested separately by navigationAudit.
+                fail('no-ast-comparison-for-module',site);
+                continue;
+            }
+            if (event && !event.raw?.length) report.rawEmpty++;
+            if (event && Array.isArray(returned)) report.compared++;
+            const error=difference(event,returned);
+            if (error) {
+                report.astTargetDiffs++;
+                fail(error,{...site,raw:event?.raw,returned});
+            } else report.exactMatches++;
+        } catch (e) { fail('query-error',{...site,error:String(e)}); }
+        finally { eventsByPosition.delete(k); }
     }
-  }
-  try{
+}
+async function main() {
+    if (!Number.isSafeInteger(jobs) || jobs<1) throw Error('invalid worker count');
+    const project=await loadProject(root,{buildDirectory:path.join(root,'out/build/default'),sourceRoots:[]});
+    let files=[...new Set(project.commands.map(c=>c.file))]
+        .filter(f=>/\.(?:cpp|cc|ixx|cppm)$/i.test(f)&&norm(f).startsWith(norm(root)+'/')).sort();
+    if (only) files=files.filter(f=>norm(f).endsWith('/'+only.replace(/\\/g,'/').toLowerCase()));
+    if (!files.length) throw Error('no files selected');
+    report.files=files.length;
+    report.fingerprint=project.fingerprint;
+    persist();
+    const query=nav.register(context,out,rootsFile);
+    await waitForIndex(out);
     let next=0;
-    await Promise.all(Array.from({length:Math.min(jobs,files.length)},async()=>{for(;;){const i=next++;if(i>=files.length)return;await auditFile(files[i]);doneFiles++;if(doneFiles%60===0){console.log('progress',doneFiles+'/'+files.length,'symbols',compared,'failures',failures.length,'ms',Date.now()-started);persistPartial();}}}));
-  }finally{for(const d of context.subscriptions)d.dispose?.();await new Promise(r=>setTimeout(r,800));Module._load=load;}
-  const report={partial:false,strict:true,jobs,files:files.length,doneFiles,totalSymbols:total,compared,exactMatches,usingFoldOnly,astTargetDiffs,rawEmpty,rawEmptyFinalNonEmpty,interfaceToImplTransforms:transforms,removedWithoutImpl,missingRawImpl,invalidFinal,failed:failures.length,elapsedMs:Date.now()-started,failures:failures.slice(0,200),diffSamples:diffSamples.slice(0,100)};
-  const dir=path.join(base,'full-navigation-vs-ast');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,only?'result-single.json':'result.json'),JSON.stringify(report,null,2));fs.writeFileSync(path.join(dir,'provider.log'),out.text);
-  console.log('FULL_AST_STRICT_SUMMARY',JSON.stringify({files:report.files,totalSymbols:report.totalSymbols,compared:report.compared,exactMatches:report.exactMatches,usingFoldOnly:report.usingFoldOnly,astTargetDiffs:report.astTargetDiffs,rawEmpty:report.rawEmpty,transforms:report.interfaceToImplTransforms,removedWithoutImpl:report.removedWithoutImpl,missingRawImpl:report.missingRawImpl,rawEmptyFinalNonEmpty:report.rawEmptyFinalNonEmpty,invalidFinal:report.invalidFinal,failed:report.failed,elapsedMs:report.elapsedMs}));
-  if(failures.length)console.log('FAIL_KINDS',JSON.stringify([...new Set(failures.map(f=>f.kind))]));
-  process.exitCode=failures.length?1:0;
-})().catch(e=>{console.error(e.stack);process.exitCode=1;});
+    async function worker() {
+        while (next<files.length) {
+            await auditFile(query,files[next++]);
+            if (++report.doneFiles%60===0) persist();
+        }
+    }
+    await Promise.all(Array.from({length:Math.min(jobs,files.length)},worker));
+    report.partial=false;
+    if (!checkCoverage(report) && !report.failed) fail('incomplete-coverage');
+}
+main().catch(e=>fail('audit-error',{error:String(e.stack||e)})).finally(async()=>{
+    nav.setAuditSink(null);
+    for (const d of context.subscriptions) d.dispose?.();
+    Module._load=load;
+    for (const error of indexErrors(out.text)) fail('index-error',{error});
+    persist();
+    fs.writeFileSync(path.join(dir,'provider'+suffix+'.log'),out.text);
+    console.log('FULL_AST_STRICT_SUMMARY',JSON.stringify({...report,failures:report.failures.slice(0,3)}));
+    process.exitCode=report.partial || report.failed || !checkCoverage(report) ? 1 : 0;
+});

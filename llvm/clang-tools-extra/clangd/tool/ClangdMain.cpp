@@ -126,6 +126,13 @@ opt<Path> CompileCommandsDir{
          "parent paths of each source file"),
 };
 
+opt<Path> ProjectCacheRoot{
+    "project-cache-root",
+    cat(CompileCommands),
+    desc("Parent of .kwon for an explicit project, independent of workspace paths"),
+    Hidden,
+};
+
 opt<Path> ResourceDir{
     "resource-dir",
     cat(CompileCommands),
@@ -947,6 +954,7 @@ clangd accepts flags on the commandline, and in the CLANGD_FLAGS environment var
   }
   if (!ResourceDir.empty())
     Opts.ResourceDir = ResourceDir;
+  Opts.ProjectCacheRoot = ProjectCacheRoot;
   Opts.StrongWorkspaceMode = StrongWorkspaceMode;
   Opts.BuildDynamicSymbolIndex = true;
 #if CLANGD_ENABLE_REMOTE

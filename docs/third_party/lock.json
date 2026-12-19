@@ -49,6 +49,10 @@
       {
         "path": "patches/clangd-p3.patch",
         "sha256": "20558724aa869da473d919a3fcb857b9e277864ede8562180c9edb22378d6f07"
+      },
+      {
+        "path": "patches/clangd-navigation.patch",
+        "sha256": "d86cccfddf05d738c8bcfa872f133d53ebac70f722e23cb1e27c20aa5567c03f"
       }
     ]
   }

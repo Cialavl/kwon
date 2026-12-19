@@ -40,6 +40,8 @@ class ClangdLSPServer : private ClangdServer::Callbacks,
                         private LSPBinder::RawOutgoing {
 public:
   struct Options : ClangdServer::Options {
+    /// Override cache placement without changing the workspace or the CDB.
+    Path ProjectCacheRoot;
     /// Supplies configuration (overrides ClangdServer::ContextProvider).
     config::Provider *ConfigProvider = nullptr;
     /// Look for compilation databases, rather than using compile commands

@@ -1,0 +1,103 @@
+diff --git a/clang-tools-extra/clangd/ClangdLSPServer.cpp b/clang-tools-extra/clangd/ClangdLSPServer.cpp
+--- a/clang-tools-extra/clangd/ClangdLSPServer.cpp
++++ b/clang-tools-extra/clangd/ClangdLSPServer.cpp
+@@ -643,4 +643,9 @@ void ClangdLSPServer::onInitialize(const InitializeParams &Params,
+   std::vector<Path> ProjectFiles;
+   const auto &Init = Params.initializationOptions;
++  if (!Opts.ProjectCacheRoot.empty() &&
++      (!Init.projectCommands ||
++       !llvm::sys::path::is_absolute(Opts.ProjectCacheRoot)))
++    return Reply(error(
++        "Cache override requires an explicit project and an absolute path"));
+   if (Init.projectCommands) {
+     Opts.BackgroundWorkers = 1;
+@@ -655,5 +660,6 @@ void ClangdLSPServer::onInitialize(const InitializeParams &Params,
+       return Reply(error("Explicit project requires an absolute database root"));
+     ProjectInfo Project{*Init.compilationDatabasePath};
+-    Project.ProjectRoot = *Opts.WorkspaceRoot;
++    Project.ProjectRoot =
++        Opts.ProjectCacheRoot.empty() ? *Opts.WorkspaceRoot : Opts.ProjectCacheRoot;
+     Project.NativeModules = Opts.EnableExperimentalModulesSupport;
+     if (Init.projectTargets) {
+diff --git a/clang-tools-extra/clangd/ClangdLSPServer.h b/clang-tools-extra/clangd/ClangdLSPServer.h
+--- a/clang-tools-extra/clangd/ClangdLSPServer.h
++++ b/clang-tools-extra/clangd/ClangdLSPServer.h
+@@ -41,4 +41,6 @@ class ClangdLSPServer : private ClangdServer::Callbacks,
+ public:
+   struct Options : ClangdServer::Options {
++    /// Override cache placement without changing the workspace or the CDB.
++    Path ProjectCacheRoot;
+     /// Supplies configuration (overrides ClangdServer::ContextProvider).
+     config::Provider *ConfigProvider = nullptr;
+diff --git a/clang-tools-extra/clangd/GlobalCompilationDatabase.h b/clang-tools-extra/clangd/GlobalCompilationDatabase.h
+--- a/clang-tools-extra/clangd/GlobalCompilationDatabase.h
++++ b/clang-tools-extra/clangd/GlobalCompilationDatabase.h
+@@ -31,5 +31,5 @@ struct ProjectInfo {
+   // Empty if directory-based compilation database discovery was not used.
+   std::string SourceRoot;
+-  // The user-facing project root (workspace folder) that owns .kwon cache.
++  // Parent of the .kwon cache. Defaults to the workspace folder.
+   // Empty when the server was not launched for an explicit project.
+   std::string ProjectRoot;
+diff --git a/clang-tools-extra/clangd/tool/ClangdMain.cpp b/clang-tools-extra/clangd/tool/ClangdMain.cpp
+--- a/clang-tools-extra/clangd/tool/ClangdMain.cpp
++++ b/clang-tools-extra/clangd/tool/ClangdMain.cpp
+@@ -127,4 +127,11 @@ opt<Path> CompileCommandsDir{
+ };
+
++opt<Path> ProjectCacheRoot{
++    "project-cache-root",
++    cat(CompileCommands),
++    desc("Parent of .kwon for an explicit project, independent of workspace paths"),
++    Hidden,
++};
++
+ opt<Path> ResourceDir{
+     "resource-dir",
+@@ -948,4 +955,5 @@ clangd accepts flags on the commandline, and in the CLANGD_FLAGS environment var
+   if (!ResourceDir.empty())
+     Opts.ResourceDir = ResourceDir;
++  Opts.ProjectCacheRoot = ProjectCacheRoot;
+   Opts.StrongWorkspaceMode = StrongWorkspaceMode;
+   Opts.BuildDynamicSymbolIndex = true;
+diff --git a/clang/lib/Headers/CMakeLists.txt b/clang/lib/Headers/CMakeLists.txt
+--- a/clang/lib/Headers/CMakeLists.txt
++++ b/clang/lib/Headers/CMakeLists.txt
+@@ -324,5 +324,4 @@ set(windows_only_files
+   intrin0.h
+   intrin.h
+-  type_traits
+   vadefs.h
+   yvals_core.h
+diff --git a/clang/lib/Serialization/ASTReader.cpp b/clang/lib/Serialization/ASTReader.cpp
+--- a/clang/lib/Serialization/ASTReader.cpp
++++ b/clang/lib/Serialization/ASTReader.cpp
+@@ -73,4 +73,5 @@
+ #include "clang/Lex/MacroInfo.h"
+ #include "clang/Lex/ModuleMap.h"
++#include "clang/Lex/MSVCModuleProjection.h"
+ #include "clang/Lex/PreprocessingRecord.h"
+ #include "clang/Lex/Preprocessor.h"
+@@ -558,4 +559,22 @@ bool PCHValidator::ReadLanguageOptions(const LangOptions &LangOpts,
+                                        bool AllowCompatibleDifferences) {
+   const LangOptions &ExistingLangOpts = PP.getLangOpts();
++  // A projected cl.exe host TU can import an ordinary named module built
++  // without /openmp. Rebuilding that module with the importer's flags would
++  // change its _OPENMP branches and pragma handling. Such a producer has no
++  // OpenMP constructs or threadprivate lowering to deserialize. Never apply
++  // this in reverse, across OpenMP versions, to PCHs or to offload builds.
++  if (AllowCompatibleDifferences &&
++      LangOpts.getCompilingModule() == LangOptions::CMK_ModuleInterface &&
++      !LangOpts.OpenMP && !LangOpts.OpenMPSimd && ExistingLangOpts.OpenMP &&
++      !ExistingLangOpts.OpenMPSimd && !ExistingLangOpts.OpenMPIsTargetDevice &&
++      ExistingLangOpts.OMPTargetTriples.empty() &&
++      isMSVCModuleProjection(PP)) {
++    LangOptions Comparable = LangOpts;
++    Comparable.OpenMP = ExistingLangOpts.OpenMP;
++    Comparable.OpenMPUseTLS = ExistingLangOpts.OpenMPUseTLS;
++    return checkLanguageOptions(Comparable, ExistingLangOpts, ModuleFilename,
++                                Complain ? &Reader.Diags : nullptr,
++                                AllowCompatibleDifferences);
++  }
+   return checkLanguageOptions(LangOpts, ExistingLangOpts, ModuleFilename,
+                               Complain ? &Reader.Diags : nullptr,

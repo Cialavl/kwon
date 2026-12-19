@@ -509,13 +509,12 @@ function register(context,output,rootsFile) {
         const revision=folder.revision;
         const client=folder.client;
         const position=pos && {line:pos.line,character:pos.character};
-        let result, auditRaw = null;
+        let result, auditRaw = null, moduleHit=false;
         try {
             if (!client?.initialized || client.stopped) throw new Error('clangd 未就绪');
             if (external && pos) folder.log('外部文件 '+doc.fileName+' → '+op+' '+(pos.line+1)+'\n');
             client.update(doc.fileName,version,doc.getText(),doc.isDirty);
             const module=(pos && (op==='definition' || op==='declaration' || op==='implementation')) ? folder.moduleDefinition(doc,pos) : undefined;
-            let moduleHit=false;
             if (module) {
                 // The module import graph is authoritative for a module name.
                 // Its result goes straight to coordinate mapping/version checks and
@@ -528,18 +527,8 @@ function register(context,output,rootsFile) {
                 result=await client.query(op,doc.fileName,version,position,token,coldDelay);
                 auditRaw=result;
             }
-            if (!moduleHit && (op==='definition' || op==='implementation')) {
-                // AST authority: clangd's raw definition/implementation result is
-                // final (after module-graph routing and source-alias mapping).
-                // Do not replace declarations with textual name searches; without
-                // SymbolID/dependency proof those rewrites caused wrong jumps.
-                let hits=(result||[]);
-                // Only drop an explicit forwarding using-declaration when the same
-                // AST result also contains the concrete implementation.
-                hits=preferImplementationHits(hits);
-                if (op==='implementation') hits=hits.filter(h=>!isSelfHit(h,doc,position));
-                result=hits;
-            }
+            if (!moduleHit && (op==='definition' || op==='implementation'))
+                result=navigationHits(op,result||[],doc,position);
             if ((op==='references' || op==='usages') && Array.isArray(result) && result.length<=1) {
                 // clangd queried at a call/usage may return only that occurrence;
                 // resolve the declaration and query references from there so
@@ -549,14 +538,8 @@ function register(context,output,rootsFile) {
                     if (stale()) return;
                     const def=defs.find(h=>h?.path && sourceFile.test(h.path));
                     if (def) {
-                        const k=key(def.path);
-                        let defVersion=1, item=client.documents.get(k), temporary=false;
-                        if (item) defVersion=item.version;
-                        else { client.update(def.path,defVersion,normal(fs.readFileSync(def.path,'utf8')),false); temporary=true; }
                         const start=def.range?.start || {line:0,character:0};
-                        let more=[];
-                        try { more=await client.query(op,def.path,defVersion,start,token)||[]; }
-                        finally { if (temporary) client.close(def.path); }
+                        const more=await client.queryAtDefinition(op,def.path,start,token)||[];
                         if (stale()) return;
                         const merged=new Map();
                         for (const hit of [...(result||[]),...more])
@@ -567,14 +550,20 @@ function register(context,output,rootsFile) {
                 } catch {}
             }
             if (locations.has(op) && result?.length) result=await folder.sourceLocations(result);
-            if (auditSink) { try { auditSink({op,file:doc.fileName,position,module:moduleHit,raw:auditRaw,result}); } catch {} }
         } catch (e) {
             if (!stale()) folder.log(String(e)+'\n');
             return;
         }
         if (stale() || revision!==folder.revision) return;
+        if (auditSink)
+            auditSink({op,file:doc.fileName,position,module:moduleHit,raw:auditRaw,aliases:folder.sources});
         return result;
     };
+}
+function navigationHits(op,hits,doc,position) {
+    // A .cpp candidate does not prove that an interface candidate forwards
+    // the same overload. Only a body query may exclude the cursor itself.
+    return op==='implementation' ? hits.filter(h=>!isSelfHit(h,doc,position)) : hits;
 }
 function isSelfHit(hit,doc,position) {
     if (!hit?.range?.start || !position) return false;
@@ -583,21 +572,4 @@ function isSelfHit(hit,doc,position) {
     if (s.line!==position.line) return false;
     return position.character>=s.character && position.character<=Math.max(e.character,s.character);
 }
-function isUsingDeclarationHit(hit) {
-    if (!hit?.path || !hit.range?.start) return false;
-    if (!/\.(?:ixx|cppm|ccm|cxxm)$/i.test(hit.path)) return false;
-    try {
-        const text=normal(fs.readFileSync(hit.path,'utf8'));
-        const line=(text.split('\n')[hit.range.start.line]||'');
-        return /^\s*using\s+(?:[A-Za-z_]\w*::)*[A-Za-z_]\w*\s*;/.test(line);
-    } catch { return false; }
-}
-function preferImplementationHits(hits) {
-    const all=hits||[];
-    if (!all.some(h=>implementationFile.test(h.path))) return all;
-    // Only fold explicit `using X::name;` re-export declarations. Keep every
-    // inline/interface overload or template candidate that is not a using-decl.
-    const kept=all.filter(h=>!isUsingDeclarationHit(h));
-    return kept.length ? kept : all;
-}
-module.exports={register,setAuditSink,definitionsIn,symbolAt,findModuleDefinitions,typeInterfaceHit,interfaceHitHasBody,moduleDefinition,preferImplementationHits,isSelfHit,scopesAt,scopeForHits};
+module.exports={register,setAuditSink,definitionsIn,symbolAt,findModuleDefinitions,typeInterfaceHit,interfaceHitHasBody,moduleDefinition,navigationHits,isSelfHit,scopesAt,scopeForHits};

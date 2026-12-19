@@ -181,6 +181,21 @@ function ensureCopiedResourceDir(source,target,stamp) {
     return target;
 }
 
+// Dev uses the real workspace, paths and compilation database. Only storage
+// moves. A directory chosen by a cold/warm test also scopes its cache.
+const isDev=exe=>/^clangd-dev(?:\.exe)?$/i.test(path.basename(exe));
+function projectCacheRoot(executable,project) {
+    if (!isDev(executable)) return project.root;
+    const dev=process.env.KWON_DEV_ROOT;
+    if (!dev || !path.isAbsolute(dev)) throw new Error('clangd-dev requires KWON_DEV_ROOT');
+    const prefix=key(fs.realpathSync(dev))+path.sep;
+    const inside=dir=>fs.existsSync(dir) && key(fs.realpathSync(dir)).startsWith(prefix);
+    if (inside(project.root)) return project.root; // Self-contained fixture.
+    const scope=inside(project.directory) ? project.directory : dev;
+    const id=crypto.createHash('sha256').update(key(path.resolve(project.root))).digest('hex').slice(0,24);
+    return path.join(scope,'projects',id);
+}
+
 class Clangd {
     constructor(executable, project, log = ()=>{}) {
         this.log = log;
@@ -190,27 +205,36 @@ class Clangd {
         this.cache = new Map();
         this.lookupCache = new Map();
         this.diagnostics = new Map();
-        this.diskCache = project && project.root ? path.join(project.root,'.kwon','client-outline') : null;
+        const cacheRoot=projectCacheRoot(executable,project);
+        this.cacheRoot=cacheRoot;
+        this.diskCache = path.join(cacheRoot,'.kwon','client-outline');
         this.projectFingerprint = project && project.fingerprint || '';
         this.sequence = this.revision = 0;
         this.buffer = Buffer.alloc(0);
         // PCHs are private to this child, kept under the owning project's
         // .kwon directory and removed when the child exits.
-        const parent=path.join(project.root,'.kwon','pch');
+        const parent=path.join(cacheRoot,'.kwon','pch');
         fs.mkdirSync(parent,{recursive:true});
         // Cache housekeeping is off the clangd startup/foreground path. It only
         // removes expired client results and orphan temporary artifacts; it never
         // deletes stable published BMIs or live result files.
         setImmediate(()=>{
             try {
-                const pruned=maintainCaches(project.root);
+                const pruned=maintainCaches(cacheRoot);
                 if (pruned.removed) log(`缓存清理: ${pruned.removed} 个过期/孤立文件, ${(pruned.bytes/1048576).toFixed(1)} MiB\n`);
             } catch {}
         });
         const temp=this.temp=fs.mkdtempSync(path.join(parent,'kwon-pch-'));
         const env={...process.env,TEMP:temp,TMP:temp,TMPDIR:temp};
-        const resourceDir=stableResourceDir(executable, project.root);
+        const resourceDir=stableResourceDir(executable, cacheRoot);
+        const isolated=isDev(executable);
+        if (isolated) {
+            env.CLANG_MODULE_CACHE_PATH=path.join(cacheRoot,'.kwon','implicit-modules');
+            delete env.CINDEXTEST_PREAMBLE_FILE;
+            log('dev cache '+cacheRoot+'\n');
+        }
         this.process = spawn(executable, ['--background-index','--background-index-priority=background',
+            ...(isolated ? ['--project-cache-root='+cacheRoot] : []),
             '--clang-tidy=false',
             ...(project.modules ? ['--experimental-modules-support'] : []),
             '--enable-config=false','--use-dirty-headers','--pch-storage=disk',
@@ -371,15 +395,22 @@ class Clangd {
     update(file,version,text,dirty=true) {
         const k = key(file), norm = text.replace(/^\uFEFF/,'');
         let old = this.documents.get(k);
-        // A clean closed editor stays open in clangd so its parsed AST can be
-        // reused when the same snapshot is opened again. Any content/version
-        // change must behave as a brand-new didOpen: clangd removed the draft
-        // on close, so didChange without a preceding didOpen would be ignored.
+        // An editor taking over a temporary draft owns its lifetime, even
+        // if its initial version and contents happen to be identical.
+        if (old?.temporaryUsers) {
+            delete old.temporaryUsers;
+            if (old.version===version && old.text!==norm) {
+                this.closeKey(k);
+                ++this.revision;
+            }
+            old=this.documents.get(k);
+        }
+        // Keep the revision that clangd actually parsed. Reopening identical
+        // text says nothing about changes to headers while the tab was closed.
         if (old && old.retained) {
             if (old.version === version && old.text === norm) {
                 old.retained = false;
                 old.dirty = dirty;
-                old.revision = this.revision;
                 old.reopened = true;
                 this.retained.delete(k);
                 return;
@@ -428,6 +459,24 @@ class Clangd {
 
     close(file) { this.closeKey(key(file)); }
 
+    async queryAtDefinition(op,file,position,token) {
+        const k=key(file);
+        let item=this.documents.get(k);
+        if (!item) {
+            this.update(file,1,fs.readFileSync(file,'utf8'),false);
+            item=this.documents.get(k);
+            item.temporaryUsers=0;
+        }
+        if (item.temporaryUsers===undefined)
+            return this.query(op,file,item.version,position,token);
+        ++item.temporaryUsers;
+        try { return await this.query(op,file,item.version,position,token); }
+        finally {
+            if (this.documents.get(k)===item && item.temporaryUsers && --item.temporaryUsers===0)
+                this.closeKey(k);
+        }
+    }
+
     // Called when the editor closes a document. Clean snapshots remain open in
     // clangd (bounded LRU) so reopening the same tab hits the retained AST.
     release(file,dirty=false) {
@@ -436,7 +485,6 @@ class Clangd {
         if (!item) return;
         if (dirty || item.dirty) { this.closeKey(k); return; }
         item.retained = true;
-        item.revision = this.revision;
         this.retained.delete(k);
         this.retained.set(k,true);
         while (this.retained.size > 6) {
@@ -447,6 +495,12 @@ class Clangd {
 
     changed(events) {
         ++this.revision;
+        // With --use-dirty-headers every open draft overlays the filesystem.
+        // Drop only snapshots that have no editor, before notifying the index.
+        for (const {file} of events) {
+            const k=key(file), item=this.documents.get(k);
+            if (item?.retained || item?.temporaryUsers) this.closeKey(k);
+        }
         this.notify('workspace/didChangeWatchedFiles',{
             changes:events.map(({file,type})=>({uri:uri(file),type}))});
     }
@@ -480,7 +534,10 @@ class Clangd {
         if (!Object.hasOwn(methods,op)) throw new Error('unknown clangd operation '+op);
         const item = this.documents.get(key(file));
         if (!item || item.version !== version) throw new Error('stale document');
-        if (item.revision !== this.revision) this.change(item,true);
+        if (item.revision !== this.revision) {
+            this.change(item,true);
+            item.skipDisk=true;
+        }
         const revision = this.revision;
         // Outline and semantic tokens are pure functions of a clean snapshot.
         // Keep the last successful results so closing/reopening a clean tab can
@@ -488,7 +545,9 @@ class Clangd {
         this.cache ??= new Map();
         const cacheKey = op+'\0'+key(file)+'\0'+item.version;
         this.lookupCache ??= new Map();
-        const lookupCacheable=op==='hover'||op==='definition'||op==='declaration'||op==='implementation'||op==='type'||op==='references'||op==='usages';
+        // Navigation depends on the asynchronously changing project index.
+        // Even a non-empty definition may just be a declaration fallback.
+        const lookupCacheable=op==='hover';
         const lookupKey=op+'\0'+key(file)+'\0'+item.version+'\0'+(position?String(position.line)+':'+String(position.character):'');
         if (lookupCacheable && item.reopened && !item.dirty && !token?.isCancellationRequested) {
             const hit=this.lookupCache.get(lookupKey);
@@ -502,7 +561,7 @@ class Clangd {
             }
             // Outline/token results of an unchanged file survive extension
             // or VS Code restarts; the first request renders before clangd parses.
-            if (!token?.isCancellationRequested) {
+            if (!item.skipDisk && !token?.isCancellationRequested) {
                 const disk=this.resultDiskPath(op,file,version,item.text);
                 if (disk) {
                     try {
@@ -534,12 +593,8 @@ class Clangd {
         else if (op==='tokens' && result && this.legend)
             value = semanticData(result.data,this.legend);
         if (lookupCacheable && !item.dirty && revision===this.revision && !token?.isCancellationRequested) {
-            // Never pin empty results (index/AST not ready) or declaration-only
-            // implementation results in the clean-reopen cache: background index
-            // completion does not bump revision, so a negative entry would survive.
             const nonEmpty=Array.isArray(value) ? value.length>0 : value!==undefined && value!==null;
-            const concreteImpl=op!=='implementation' || (Array.isArray(value) && value.some(h=>/\.(?:c|cc|cpp|cxx)$/i.test(h?.path||'')));
-            if (nonEmpty && concreteImpl) {
+            if (nonEmpty) {
                 this.lookupCache.delete(lookupKey);
                 this.lookupCache.set(lookupKey,{revision,value});
                 while(this.lookupCache.size>128) this.lookupCache.delete(this.lookupCache.keys().next().value);
@@ -580,4 +635,4 @@ class Clangd {
         this.process.kill();
     }
 }
-module.exports = {Clangd,key,drive,locations,tokenTypes,tokenModifiers,stableResourceDir,maintainCaches,pruneCacheFiles};
+module.exports = {Clangd,key,drive,locations,tokenTypes,tokenModifiers,stableResourceDir,maintainCaches,pruneCacheFiles,projectCacheRoot};

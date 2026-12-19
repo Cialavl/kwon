@@ -323,7 +323,6 @@ set(msvc_wrapper_files
 set(windows_only_files
   intrin0.h
   intrin.h
-  type_traits
   vadefs.h
   yvals_core.h
 )

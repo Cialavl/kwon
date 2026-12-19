@@ -1,13 +1,12 @@
 'use strict';
-// Unified navigation audit through the REAL extension provider.
-// Phases:
-//  1. every module import edge in the current project graph -> interface module declaration
-//  2. every gsv_caption call site -> concrete cpp definition (never using/interface first)
+// Check graph routing directly, then query the extension's navigation adapter.
+//  1. unambiguous module imports -> interface module declaration
+//  2. gsv_caption call sites -> one verified declaration or definition
 //  3. known collision regressions: Workbench class, annotation_ui::layout inline, voc.audio.wav import
-const assert=require('node:assert/strict');
+const {indexErrors,waitForIndex}=require('./auditChecks');
 const fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
 const {adapter,exe,base}=require('./dev');
-const root=process.env.KWON_VOC_ROOT || path.join(require('node:os').homedir(),'Desktop','mkvoc','code');
+const root=path.resolve(process.env.KWON_VOC_ROOT || path.join(require('node:os').homedir(),'Desktop','mkvoc','code'));
 const rootsFile=path.resolve(__dirname,'../../tools/probes/source_roots.json');
 const empty=()=>({dispose(){}});
 const events=obj=>new Proxy(obj,{get:(t,k)=>t[k]||(String(k).startsWith('onDid')?empty:undefined)});
@@ -42,14 +41,13 @@ async function main(){
   console.log('imports checked',importChecked,'failed',failed);
   // Provider for call-site phases
   const query=nav.register(context,output,rootsFile);
-  const readyBy=Date.now()+180000;
-  while(!(output.text.includes('Project index: restored')&&output.text.includes('Background index idle'))){if(Date.now()>readyBy)throw Error('clangd index not ready');await new Promise(r=>setTimeout(r,250));}
+  await waitForIndex(output);
   console.log('clangd index ready ms',Date.now()-start, 'imports checked',importChecked);
   const docs=new Map();
   const docOf=file=>{if(docs.has(file))return docs.get(file);const text=fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'');const lines=text.split(/\r?\n/);const doc={fileName:file,version:1,isClosed:false,isDirty:false,uri:{fsPath:file,scheme:'file',toString:()=>file},getText:()=>text,lineAt:n=>({text:lines[n]})};docs.set(file,{doc,lines,text});return docs.get(file);};
   const jump=async(op,file,line,word,offset=0)=>{const {doc,lines}=docOf(file);const col=lines[line].indexOf(word);if(col<0)throw Error('missing '+word+' at '+file+':'+(line+1));return await query(op,doc,{line,character:col+offset},token);};
-  // Phase 2: gsv_caption call sites must land on a concrete cpp definition,
-  // never an interface declaration/using-declaration. Declaration/definition lines are skipped.
+  // Phase 2: count native declarations separately from concrete definitions.
+  let declarations=0,definitions=0;
   const files=fs.readdirSync(root,{recursive:true,withFileTypes:true}).filter(d=>d.isFile()&&/\.(?:cpp|ixx|cppm)$/i.test(d.name)&&!/(?:^|[\\/])(?:out|\.kwon|build)(?:[\\/]|$)/i.test(path.join(d.parentPath||'',d.name))).map(d=>path.join(d.parentPath||'',d.name));
   const callSites=[];
   for(const f of files){const lines=fs.readFileSync(f,'utf8').split(/\r?\n/);for(let i=0;i<lines.length;i++){const line=lines[i];if(/^\s*#include/.test(line))continue;if(/^\s*(?:const\s+char\s*\*|std::string)\s*(?:[A-Za-z_]\w*::)*gsv_caption\s*\(/.test(line))continue;const re=/\bgsv_caption\s*\(/g;let m;while((m=re.exec(line))){if(/\/\//.test(line.slice(0,m.index)))continue;callSites.push({file:f,line:i,col:m.index+2});}}}
@@ -78,6 +76,7 @@ async function main(){
     const allowed=family==='i18n'?[i18nDef,i18nDecl]:family==='training'?[trainDef,trainDecl]:[synthDef,synthDecl];
     const same=(h,e)=>norm(h.path)===norm(path.join(root,e.file))&&h.range.start.line===e.line&&h.range.start.character===e.char;
     const ok=Array.isArray(hits)&&hits.length===1&&allowed.some(e=>same(hits[0],e));
+    if(ok){ if(same(hits[0],allowed[0])) definitions++; else declarations++; }
     if(!ok){failed++;failures.push({phase:'gsv_caption-call',family,file:rel,line:site.line+1,got:(hits||[]).map(fmt),allowed:allowed.map(e=>e.file+':'+(e.line+1)+':'+e.char)});}
   }
   console.log('gsv_caption usage sites checked',callsChecked,'failed',failed);
@@ -94,12 +93,19 @@ async function main(){
   for(const [label,rel,line,character,expRel,expPos] of checks){const file=path.join(root,rel);let hits=[];try{hits=await query('definition',docOf(file).doc,{line,character},token);}catch(e){}total++;const ok=hits.length===1&&norm(hits[0].path)===norm(path.join(root,expRel))&&hits[0].range.start.line===expPos.line&&hits[0].range.start.character===expPos.character;if(!ok){failed++;failures.push({phase:label,file:rel,line:line+1,character,got:(hits||[]).map(fmt),expect:expRel+':'+(expPos.line+1)+':'+expPos.character});}else console.log('case',label,'->',fmt(hits[0]));}
   // import voc.audio.wav every segment via provider
   for(const colOffset of [0,2,4,6,8]){const file=path.join(root,'backend/audio/codec/wav_io.cpp');let hits=[];try{hits=await query('definition',docOf(file).doc,{line:2,character:8+colOffset},token);}catch(e){}total++;const ok=hits.length===1&&/wav\.ixx$/i.test(hits[0].path)&&hits[0].range.start.line===0;if(!ok){failed++;failures.push({phase:'import voc.audio.wav',colOffset,got:(hits||[]).map(fmt)});}}
-  for(const d of context.subscriptions)d.dispose?.();await new Promise(r=>setTimeout(r,800));Module._load=load;
-  const report={total,passed:total-failed,failed,importChecked,callsChecked,failures};
+  const errors=indexErrors(output.text);
+  if(!importChecked || !callsChecked || total!==importChecked+callsChecked+8)
+    errors.push('missing required navigation samples');
+  const report={ok:!failed && !errors.length,total,passed:total-failed,failed,importChecked,callsChecked,definitions,declarations,
+    fingerprint:project.fingerprint,errors,failures};
   fs.mkdirSync(path.join(base,'navigation-audit'),{recursive:true});fs.writeFileSync(path.join(base,'navigation-audit','result.json'),JSON.stringify(report,null,2));
   console.log('SUMMARY',JSON.stringify({total,passed:total-failed,failed,importChecked,callsChecked}));
   if(failures.length)console.log('FAILURES',JSON.stringify(failures.slice(0,20),null,2));
   fs.writeFileSync(path.join(base,'navigation-audit','provider.log'),output.text);
-  process.exitCode=failed?1:0;
+  if(errors.length)console.error('AUDIT ERRORS',errors);
+  process.exitCode=failed || errors.length ? 1 : 0;
 }
-main().catch(e=>{console.error(e.stack);process.exitCode=1;});
+main().catch(e=>{console.error(e.stack);process.exitCode=1;}).finally(()=>{
+  for(const d of context.subscriptions)d.dispose?.();
+  Module._load=load;
+});

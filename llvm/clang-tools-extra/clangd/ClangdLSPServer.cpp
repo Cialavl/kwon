@@ -642,6 +642,11 @@ void ClangdLSPServer::onInitialize(const InitializeParams &Params,
 
   std::vector<Path> ProjectFiles;
   const auto &Init = Params.initializationOptions;
+  if (!Opts.ProjectCacheRoot.empty() &&
+      (!Init.projectCommands ||
+       !llvm::sys::path::is_absolute(Opts.ProjectCacheRoot)))
+    return Reply(error(
+        "Cache override requires an explicit project and an absolute path"));
   if (Init.projectCommands) {
     Opts.BackgroundWorkers = 1;
     ProjectPreambles = std::make_unique<ProjectPreambleQueue>();
@@ -654,7 +659,8 @@ void ClangdLSPServer::onInitialize(const InitializeParams &Params,
         !llvm::sys::path::is_absolute(*Init.compilationDatabasePath))
       return Reply(error("Explicit project requires an absolute database root"));
     ProjectInfo Project{*Init.compilationDatabasePath};
-    Project.ProjectRoot = *Opts.WorkspaceRoot;
+    Project.ProjectRoot =
+        Opts.ProjectCacheRoot.empty() ? *Opts.WorkspaceRoot : Opts.ProjectCacheRoot;
     Project.NativeModules = Opts.EnableExperimentalModulesSupport;
     if (Init.projectTargets) {
       Project.Targets = ProjectTargets::parse(*Init.projectTargets);

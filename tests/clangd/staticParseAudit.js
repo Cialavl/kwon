@@ -1,6 +1,8 @@
 'use strict';
 // Read-only smoke audit: replay compile_commands.json through dev clang -fsyntax-only.
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
+const {adapter,exe,base}=require('./dev');
+const {projectCacheRoot,key}=require(path.join(adapter,'clangd'));
 const project=process.argv[2] || process.env.KWON_VOC_ROOT || path.join(require('node:os').homedir(),'Desktop','mkvoc','code');
 const clang=process.env.KWON_CLANG || path.resolve(__dirname,'../../build/dev/native/clangd/bin/clang.exe');
 const limitArg=process.argv.find(a=>a.startsWith('--limit=')); const limit=limitArg?Number(limitArg.split('=')[1]):0;
@@ -8,11 +10,15 @@ const dbPath=path.join(project,'out/build/default/compile_commands.json');
 const db=JSON.parse(fs.readFileSync(dbPath,'utf8')); const entries=(limit?db.slice(0,limit):db);
 function splitCmd(s){ const out=[]; let cur='',q=false; for(let i=0;i<s.length;i++){ const c=s[i]; if(c==='"'){q=!q;continue;} if(!q&&/\s/.test(c)){if(cur){out.push(cur);cur='';}continue;} cur+=c;} if(cur)out.push(cur); return out; }
 function rewrite(e){ const tokens=splitCmd(e.command); tokens.shift(); const out=[]; let file=null; for(const t of tokens){ if(/^\/Fo|^\/Fd|^\/Fe|^\/FS$/i.test(t))continue; if(t.startsWith('@'))continue; if(/^\/c$/i.test(t))continue; if(/^\/TP$/i.test(t)){out.push('/TP');continue;} if(!t.startsWith('/')&&!t.startsWith('-')&&/\.(cpp|cc|cxx|ixx|cppm)$/i.test(t)){file=t;continue;} out.push(t); } if(!file) file=e.file; const args=['--driver-mode=cl','-fsyntax-only',...out]; if(moduleMap.size)args.push('@'+rspPath); args.push(file); return {args,file}; }
-// Reuse persistent project PCM mappings recorded by clangd (no writes to project).
-const rspPath=path.resolve(__dirname,'../../build/dev/native/p3/static-parse-modules.rsp'); const moduleMap=new Map();
-try{ const logsRoot=path.join(process.env.APPDATA||'', 'Code','logs'); let newest=null; const walk=d=>{ for(const e of fs.readdirSync(d,{withFileTypes:true})){ const p=path.join(d,e.name); if(e.isDirectory())walk(p); else if(e.name==='1-Kwon C++.log'){ const s=fs.statSync(p); if(!newest||s.mtimeMs>newest.m)newest={p,m:s.mtimeMs}; } } }; walk(logsRoot);
- const logs=[]; if(newest)logs.push(newest.p); const warm=path.resolve(__dirname,'../../build/dev/native/p3/warm-foundation.log'); if(fs.existsSync(warm))logs.push(warm); for(const lf of logs){ for(const line of fs.readFileSync(lf,'utf8').split(/\r?\n/)){ let m=line.match(/Built module ([^ ]+) to ([^\r\n]+\.pcm)(?:\s|$)/); if(!m)m=line.match(/Reusing (?:persistent )?module ([^ ]+) from ([^\r\n]+\.pcm)(?:\s|$)/); if(m&&fs.existsSync(m[2]))moduleMap.set(m[1],m[2]); } }
-}catch{}
+// Only accept mappings from this project's dev cache, including for old logs.
+const cacheRoot=projectCacheRoot(exe,{root:path.resolve(project),directory:path.dirname(dbPath)});
+const modules=key(path.join(cacheRoot,'.kwon','modules'))+path.sep;
+const rspPath=path.join(base,'static-parse-modules.rsp'), moduleMap=new Map();
+const warm=path.join(base,'warm-foundation.log');
+if(fs.existsSync(warm)) for(const line of fs.readFileSync(warm,'utf8').split(/\r?\n/)){
+    const m=line.match(/(?:Built|Reusing(?: persistent)?) module (\S+) (?:to|from) (.+?\.pcm)(?:\s|$)/);
+    if(m && key(path.resolve(m[2])).startsWith(modules) && fs.existsSync(m[2])) moduleMap.set(m[1],m[2]);
+}
 if(moduleMap.size){ fs.writeFileSync(rspPath,[...moduleMap].map(([k,v])=>`-fmodule-file=${k}=${v}`).join('\n')+'\n'); }
 console.error('module_map_entries='+moduleMap.size);
 const results=[]; let ok=0,moduleGap=0,actualFail=0,other=0; const t0=Date.now();
