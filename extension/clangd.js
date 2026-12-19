@@ -52,18 +52,112 @@ function semanticData(data,legend) {
     return mapped;
 }
 
+const CACHE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+const CACHE_MAX_BYTES = 64 * 1024 * 1024;
+const PCH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const MODULE_ORPHAN_AGE_MS = 24 * 60 * 60 * 1000;
+
+function pruneCacheFiles(dir, {maxAgeMs, maxBytes}) {
+    let files;
+    try { files = fs.readdirSync(dir, {withFileTypes:true}).filter(e=>e.isFile()).map(e=>{
+        const file=path.join(dir,e.name);
+        try { const s=fs.statSync(file); return {file,size:s.size,mtime:s.mtimeMs}; } catch { return null; }
+    }).filter(Boolean); } catch { return {removed:0,bytes:0}; }
+    const now=Date.now(); let removed=0, bytes=0;
+    const keep=[];
+    for (const item of files) {
+        if (now-item.mtime>maxAgeMs) { try { fs.unlinkSync(item.file); removed++; bytes+=item.size; } catch {} }
+        else keep.push(item);
+    }
+    keep.sort((a,b)=>b.mtime-a.mtime); let total=0, kept=0;
+    for (const item of keep) {
+        if (kept>0 && total+item.size>maxBytes) { try { fs.unlinkSync(item.file); removed++; bytes+=item.size; } catch {} continue; }
+        total+=item.size; kept++;
+    }
+    return {removed,bytes};
+}
+function pruneOldPchDirs(dir) {
+    let removed=0; const now=Date.now();
+    try {
+        for (const e of fs.readdirSync(dir,{withFileTypes:true})) {
+            if (!e.isDirectory() || !e.name.startsWith('kwon-pch-')) continue;
+            const p=path.join(dir,e.name);
+            try { if (now-fs.statSync(p).mtimeMs>PCH_MAX_AGE_MS) { fs.rmSync(p,{recursive:true,force:true,maxRetries:1}); removed++; } } catch {}
+        }
+    } catch {}
+    return removed;
+}
+// Remove only short-lived clangd artifacts (failed-build temporaries and
+// copy-on-read BMI versions), never stable published M*.pcm cache entries.
+function pruneOrphanModuleArtifacts(dir) {
+    let removed=0, bytes=0; const now=Date.now(); const stack=[dir];
+    while (stack.length) {
+        const parent=stack.pop(); let entries;
+        try { entries=fs.readdirSync(parent,{withFileTypes:true}); } catch { continue; }
+        for (const e of entries) {
+            const p=path.join(parent,e.name);
+            if (e.isDirectory()) { stack.push(p); continue; }
+            const temp=/\.tmp-/.test(e.name), versioned=/-\d{8}-\d{6}-\d{6}\.pcm$/.test(e.name);
+            if (!temp && !versioned) continue;
+            try {
+                const s=fs.statSync(p);
+                // On Windows an open/mapped BMI cannot be deleted, so a failed
+                // unlink protects other live clangd sessions. Completed or killed
+                // sessions leave copy-on-read versions behind; remove them now
+                // instead of waiting for the 3-day compiler GC. On other platforms
+                // keep an age guard because unlinking open files is allowed.
+                if (!(process.platform==='win32' && versioned) && now-s.mtimeMs<=MODULE_ORPHAN_AGE_MS) continue;
+                if (temp && now-s.mtimeMs<=5*60*1000) continue;
+                fs.unlinkSync(p); removed++; bytes+=s.size;
+            } catch {}
+        }
+    }
+    return {removed,bytes};
+}
+function maintainForegroundCaches(root) {
+    const base=path.join(root,'.kwon');
+    const outline=pruneCacheFiles(path.join(base,'client-outline'),{maxAgeMs:CACHE_MAX_AGE_MS,maxBytes:CACHE_MAX_BYTES});
+    const tokens=pruneCacheFiles(path.join(base,'client-tokens'),{maxAgeMs:CACHE_MAX_AGE_MS,maxBytes:CACHE_MAX_BYTES});
+    const pch=pruneOldPchDirs(path.join(base,'pch'));
+    return {removed:outline.removed+tokens.removed+pch, bytes:outline.bytes+tokens.bytes};
+}
+function maintainCaches(root) {
+    const foreground=maintainForegroundCaches(root);
+    const modules=pruneOrphanModuleArtifacts(path.join(root,'.kwon','modules'));
+    return {removed:foreground.removed+modules.removed, bytes:foreground.bytes+modules.bytes};
+}
+
 // Compile-command hashes include the resource directory path. Keep that path
 // stable inside the project's cache so extension upgrades can reuse module
-// BMIs built by an earlier installed version. Copy the bundled headers only
-// when their content changes.
+// BMIs. New caches use a directory junction to the bundled resource headers:
+// this avoids copying ~7.5 MB of headers per project and avoids hashing every
+// header on each clangd start. Legacy copied directories keep the stamped
+// copy path below.
 function stableResourceDir(executable, root) {
     const source = path.resolve(path.dirname(executable), '..', 'lib', 'clang', '23');
     if (!fs.existsSync(path.join(source, 'include'))) return undefined;
-    // Bump this tag whenever the bundled compiler's module/PCH ABI changes
-    // (0.10.79+ P1467 builtin types changed BuiltinType/PREDEF IDs). Different
-    // path => different compile-command hash => old incompatible PCMs ignored.
     const target = path.join(root, '.kwon', 'toolchain', 'clang', '23-p1467');
-    const stamp = path.join(target, '.kwon-resource-sha256');
+    try {
+        const existing=fs.lstatSync(target);
+        if (existing.isSymbolicLink()) {
+            let current; try { current=fs.readlinkSync(target); } catch {}
+            if (current && path.resolve(current).toLowerCase()===source.toLowerCase()) return target;
+            try { fs.unlinkSync(target); } catch { return target; }
+        } else if (existing.isDirectory()) {
+            // Legacy per-project copy: preserve it only when its stamp is valid.
+            const stamp = path.join(target, '.kwon-resource-sha256');
+            if (!fs.existsSync(stamp)) return target;
+            return ensureCopiedResourceDir(source,target,stamp);
+        }
+    } catch (e) { if (e.code!=='ENOENT') { /* fall through to link/copy */ } }
+    try {
+        fs.mkdirSync(path.dirname(target), {recursive:true});
+        fs.symlinkSync(source, target, 'junction');
+        return target;
+    } catch {}
+    return ensureCopiedResourceDir(source,target,path.join(target,'.kwon-resource-sha256'));
+}
+function ensureCopiedResourceDir(source,target,stamp) {
     const hash = crypto.createHash('sha256');
     const visit = dir => {
         for (const entry of fs.readdirSync(dir, {withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0)) {
@@ -104,6 +198,15 @@ class Clangd {
         // .kwon directory and removed when the child exits.
         const parent=path.join(project.root,'.kwon','pch');
         fs.mkdirSync(parent,{recursive:true});
+        // Cache housekeeping is off the clangd startup/foreground path. It only
+        // removes expired client results and orphan temporary artifacts; it never
+        // deletes stable published BMIs or live result files.
+        setImmediate(()=>{
+            try {
+                const pruned=maintainCaches(project.root);
+                if (pruned.removed) log(`缓存清理: ${pruned.removed} 个过期/孤立文件, ${(pruned.bytes/1048576).toFixed(1)} MiB\n`);
+            } catch {}
+        });
         const temp=this.temp=fs.mkdtempSync(path.join(parent,'kwon-pch-'));
         const env={...process.env,TEMP:temp,TMP:temp,TMPDIR:temp};
         const resourceDir=stableResourceDir(executable, project.root);
@@ -267,10 +370,11 @@ class Clangd {
     // undo. Rebuild a consumer's preamble lazily when a different draft changed.
     update(file,version,text,dirty=true) {
         const k = key(file), norm = text.replace(/^\uFEFF/,'');
-        const old = this.documents.get(k);
+        let old = this.documents.get(k);
         // A clean closed editor stays open in clangd so its parsed AST can be
         // reused when the same snapshot is opened again. Any content/version
-        // change falls back to a real close + didOpen.
+        // change must behave as a brand-new didOpen: clangd removed the draft
+        // on close, so didChange without a preceding didOpen would be ignored.
         if (old && old.retained) {
             if (old.version === version && old.text === norm) {
                 old.retained = false;
@@ -281,6 +385,13 @@ class Clangd {
                 return;
             }
             this.closeKey(k);
+            old = undefined;
+            ++this.revision;
+            const item = {uri:uri(file),version,text:norm,dirty,revision:this.revision};
+            this.documents.set(k,item);
+            this.notify('textDocument/didOpen',{textDocument:{
+                uri:item.uri,languageId:'cpp',text:item.text,version}});
+            return;
         }
         if (old && old.version === version) {
             old.dirty = dirty;
@@ -395,7 +506,7 @@ class Clangd {
                 const disk=this.resultDiskPath(op,file,version,item.text);
                 if (disk) {
                     try {
-                        const raw=JSON.parse(fs.readFileSync(disk,'utf8'));
+                        const raw=JSON.parse(await fs.promises.readFile(disk,'utf8'));
                         if (Array.isArray(raw)) {
                             const value=op==='tokens' ? Uint32Array.from(raw) : raw;
                             this.cache.set(cacheKey,{revision,value});
@@ -423,9 +534,16 @@ class Clangd {
         else if (op==='tokens' && result && this.legend)
             value = semanticData(result.data,this.legend);
         if (lookupCacheable && !item.dirty && revision===this.revision && !token?.isCancellationRequested) {
-            this.lookupCache.delete(lookupKey);
-            this.lookupCache.set(lookupKey,{revision,value});
-            while(this.lookupCache.size>128) this.lookupCache.delete(this.lookupCache.keys().next().value);
+            // Never pin empty results (index/AST not ready) or declaration-only
+            // implementation results in the clean-reopen cache: background index
+            // completion does not bump revision, so a negative entry would survive.
+            const nonEmpty=Array.isArray(value) ? value.length>0 : value!==undefined && value!==null;
+            const concreteImpl=op!=='implementation' || (Array.isArray(value) && value.some(h=>/\.(?:c|cc|cpp|cxx)$/i.test(h?.path||'')));
+            if (nonEmpty && concreteImpl) {
+                this.lookupCache.delete(lookupKey);
+                this.lookupCache.set(lookupKey,{revision,value});
+                while(this.lookupCache.size>128) this.lookupCache.delete(this.lookupCache.keys().next().value);
+            }
         }
         if ((op==='outline' || op==='tokens') && !item.dirty && revision===this.revision) {
             this.cache.delete(cacheKey);
@@ -436,10 +554,14 @@ class Clangd {
                     const disk=this.resultDiskPath(op,file,version,item.text);
                     if (disk) {
                         fs.mkdirSync(path.dirname(disk),{recursive:true});
-                        const tmp=disk+'.tmp-'+process.pid;
+                        const tmp=disk+'.tmp-'+process.pid+'-'+crypto.randomBytes(4).toString('hex');
                         const serialized=op==='tokens' ? Array.from(value) : value;
-                        fs.writeFileSync(tmp,JSON.stringify(serialized));
-                        fs.renameSync(tmp,disk);
+                        const data=JSON.stringify(serialized);
+                        // Do not block foreground navigation on serializing/writing
+                        // large Outline/token results; atomic rename still applies.
+                        fs.promises.writeFile(tmp,data).then(()=>fs.promises.rename(tmp,disk)).catch(()=>{
+                            try { fs.unlinkSync(tmp); } catch {}
+                        });
                     }
                 }
             } catch {}
@@ -458,4 +580,4 @@ class Clangd {
         this.process.kill();
     }
 }
-module.exports = {Clangd,key,drive,locations,tokenTypes,tokenModifiers};
+module.exports = {Clangd,key,drive,locations,tokenTypes,tokenModifiers,stableResourceDir,maintainCaches,pruneCacheFiles};

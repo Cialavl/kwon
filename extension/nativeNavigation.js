@@ -25,18 +25,67 @@ function symbolAt(doc,pos) {
     }
     return undefined;
 }
+// Approximate enclosing namespace/class scopes at a line for filtering textual
+// definition fallback. Unlike name-only matching this keeps same-named functions
+// from other namespaces/modules (gsv::i18n vs voc) from hijacking a jump.
+function scopesAt(text, lineLimit) {
+    const stack=[]; const clean=s=>s.replace(/\/\/.*$/,'').replace(/"(?:\\.|[^"\\])*"/g,'""');
+    const lines=text.split('\n');
+    for(let li=0; li<=lineLimit && li<lines.length; ++li) {
+        const line=clean(lines[li]);
+        for(let ci=0; ci<line.length; ++ci) {
+            const c=line[ci];
+            if(c==='{') {
+                const before=line.slice(0,ci);
+                let m=/(?:\bexport\s+)?namespace\s+([A-Za-z_]\w*(?:::\s*[A-Za-z_]\w*)*)\s*$/.exec(before);
+                if(m) { stack.push({type:'namespace',name:m[1].replace(/\s+/g,'')}); continue; }
+                m=/\b(?:class|struct|union)\s+([A-Za-z_]\w*)[^;{}]*$/.exec(before);
+                stack.push({type:m?'class':'other',name:m?m[1]:''});
+            } else if(c==='}') stack.pop();
+        }
+    }
+    const namespaces=stack.filter(s=>s.type==='namespace').map(s=>s.name);
+    const classes=stack.filter(s=>s.type==='class').map(s=>s.name);
+    return {namespaces,classes};
+}
+function scopeForHits(hits) {
+    for(const hit of hits||[]) {
+        if(!hit?.path || !hit.range?.start) continue;
+        try {
+            const text=normal(fs.readFileSync(hit.path,'utf8'));
+            const line=hit.range.start.line;
+            if(/^\s*(?:export\s+)?(?:class|struct|union|enum|concept|using|typedef|namespace)\b/.test(text.split('\n')[line]||'')) return null;
+            return scopesAt(text,line);
+        } catch {}
+    }
+    return null;
+}
+function scopeMatches(text,line,prefix,name,required) {
+    const scopes=scopesAt(text,line);
+    if(scopes.namespaces.join('::')!==required.namespaces.join('::')) return false;
+    const wantedClass=required.classes[required.classes.length-1];
+    const qualified=new RegExp('(?:^|::)\\s*'+escapeRegExp(wantedClass||'')+'\\s*::\\s*$');
+    if(wantedClass) {
+        if(scopes.classes[scopes.classes.length-1]===wantedClass) return true;
+        return new RegExp('(?:^|::)\\s*'+escapeRegExp(wantedClass)+'\\s*::\\s*$').test(prefix);
+    }
+    // Free function: reject a member definition `Class::name(`.
+    return !/(?:^|::)\s*[A-Za-z_]\w*\s*::\s*$/.test(prefix.trimEnd());
+}
 // Text fallback for a module interface declaration whose implementation is
 // compiled in another TU (clangd cannot see the .cpp definition from a
 // module consumer and returns an empty implementation result). Only
 // definitions in source files of targets that own the interface are used.
-function definitionsIn(text,name,file) {
+function definitionsIn(text,name,file,requiredScope=null) {
     const results=[];
     const pattern=new RegExp('\\b'+escapeRegExp(name)+'\\s*\\(','g');
     for (let m; (m=pattern.exec(text));) {
         const start=m.index, lineStart=text.lastIndexOf('\n',start-1)+1;
         const prefix=text.slice(lineStart,start);
         if (/~\s*$/.test(prefix)) continue; // destructor is not the class/value definition
-        if (prefix.includes('//')||prefix.includes('/*')||prefix.includes('*')||prefix.includes('"')) continue;
+        // Only block-comment continuation lines start with `*`; a pointer
+        // return type such as `const char* gsv_caption(...)` is a real definition.
+        if (prefix.includes('//')||prefix.includes('/*')||/^\s*\*/.test(prefix)||prefix.includes('"')) continue;
         if (/\b(?:return|if|else|while|for|switch|case|throw|new|delete|co_await|co_return|sizeof|decltype|alignof|noexcept)\b/.test(prefix)) continue;
         if (/[.>]$/.test(prefix.trimEnd()) || prefix.includes('=')) continue;
         let i=m.index+m[0].length-1, depth=0;
@@ -56,6 +105,7 @@ function definitionsIn(text,name,file) {
         }
         if (!ok||bad) continue;
         let line=0; for (let k=0;k<start;++k) if (text.charCodeAt(k)===10) ++line;
+        if(requiredScope && !scopeMatches(text,line,prefix,name,requiredScope)) continue;
         const character=start-lineStart;
         results.push({path:file,range:{start:{line,character},end:{line,character:character+name.length}}});
     }
@@ -89,8 +139,18 @@ function interfaceHitHasBody(hits) {
         let text;
         try { text=normal(fs.readFileSync(hit.path,'utf8')); } catch { continue; }
         const lines=text.split('\n'); const offset=(lines.slice(0,hit.range.start.line).reduce((n,l)=>n+l.length+1,0))+(hit.range.start.character||0);
-        const tail=text.slice(offset,offset+800); const brace=tail.indexOf('{'), semi=tail.indexOf(';');
-        if (brace>=0 && (semi<0 || brace<semi)) return true;
+        const tail=text.slice(offset,offset+800);
+        // Ignore default-argument braces `{}` inside parentheses; a body brace
+        // only counts at paren depth zero before the declaration semicolon.
+        let paren=0, body=false;
+        for (let k=0;k<tail.length;++k) {
+            const c=tail[k];
+            if (c==='(') ++paren;
+            else if (c===')') { if (paren>0) --paren; }
+            else if (paren===0 && c==='{') { body=true; break; }
+            else if (paren===0 && c===';') break;
+        }
+        if (body) return true;
     }
     return false;
 }
@@ -105,25 +165,27 @@ function findModuleDefinitions(project,doc,pos,interfaces,cache,log=()=>{},hits=
         interfaceFiles.set(key(doc.fileName),doc.fileName);
     if (!interfaceFiles.size) return [];
     const definitions=[], seen=new Set();
+    const requiredScope=scopeForHits(hits);
+    const scanFile=file=>{
+        if (!implementationFile.test(file) || seen.has(key(file))) return;
+        seen.add(key(file));
+        let text;
+        try {
+            const mtime=fs.statSync(file).mtimeMs;
+            const cached=cache.get(key(file));
+            if (cached?.mtime===mtime) text=cached.text;
+            else { text=normal(fs.readFileSync(file,'utf8')); cache.set(key(file),{mtime,text}); }
+        } catch {return;}
+        definitions.push(...definitionsIn(text,name,file,requiredScope));
+    };
     for (const target of project.targets.targets) {
         const files=target.files || [];
         if (!files.some(file=>interfaceFiles.has(key(file)))) continue;
-        for (const file of files) {
-            if (!implementationFile.test(file) || seen.has(key(file))) continue;
-            seen.add(key(file));
-            let text;
-            try {
-                const mtime=fs.statSync(file).mtimeMs;
-                const cached=cache.get(key(file));
-                if (cached?.mtime===mtime) text=cached.text;
-                else {
-                    text=normal(fs.readFileSync(file,'utf8'));
-                    cache.set(key(file),{mtime,text});
-                }
-            } catch {continue;}
-            definitions.push(...definitionsIn(text,name,file));
-        }
+        for (const file of files) scanFile(file);
     }
+    // Deliberately do not search unrelated targets by name: without SymbolID /
+    // dependency proof that can silently replace a declaration with another
+    // program's same-named function. Preserve the native declaration in doubt.
     if (definitions.length)
         log('模块实现 '+name+' → '+definitions.map(h=>path.basename(h.path)+':'+(h.range.start.line+1)).join(', ')+'\n');
     return definitions;
@@ -157,7 +219,7 @@ function moduleDefinition(project,doc,pos) {
     try {
         const lines=fs.readFileSync(target,'utf8').replace(/^\uFEFF/,'').split(/\r?\n/);
         for (let i=0;i<lines.length;i++) {
-            const m=new RegExp('\\bmodule\\s+'+token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\w.:])').exec(lines[i]);
+            const m=new RegExp('^\\s*(?:export\\s+)?module\\s+'+token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\w.:])').exec(lines[i]);
             if (m) {
                 const start=m.index+m[0].length-token.length;
                 range={start:{line:i,character:start},end:{line:i,character:start+token.length}};
@@ -165,8 +227,13 @@ function moduleDefinition(project,doc,pos) {
             }
         }
     } catch {}
+    // A file known without an anchored module declaration is not a symbol hit.
+    if (range.start.line===0 && range.start.character===0) return;
     return {path:target,range};
 }
+
+let auditSink = null;
+function setAuditSink(fn) { auditSink = fn; }
 
 function register(context,output,rootsFile) {
     const executable = context.asAbsolutePath('native/bin/clangd.exe');
@@ -442,39 +509,36 @@ function register(context,output,rootsFile) {
         const revision=folder.revision;
         const client=folder.client;
         const position=pos && {line:pos.line,character:pos.character};
-        let result;
+        let result, auditRaw = null;
         try {
             if (!client?.initialized || client.stopped) throw new Error('clangd 未就绪');
             if (external && pos) folder.log('外部文件 '+doc.fileName+' → '+op+' '+(pos.line+1)+'\n');
             client.update(doc.fileName,version,doc.getText(),doc.isDirty);
             const module=(pos && (op==='definition' || op==='declaration' || op==='implementation')) ? folder.moduleDefinition(doc,pos) : undefined;
+            let moduleHit=false;
             if (module) {
-                // clangd's heuristic definition for module-name segments is wrong/unrelated;
-                // the module import graph is authoritative even when clangd returns non-empty.
+                // The module import graph is authoritative for a module name.
+                // Its result goes straight to coordinate mapping/version checks and
+                // must never enter the function implementation text fallback.
                 folder.log('模块 '+doc.lineAt(pos.line).text.trim()+' → '+module.path+'\n');
                 result=[module];
+                moduleHit=true;
             } else {
                 const coldDelay=(op==='outline' || op==='tokens') ? 500 : 0;
                 result=await client.query(op,doc.fileName,version,position,token,coldDelay);
+                auditRaw=result;
             }
-            if (op==='definition' || op==='implementation') {
-                const hits=result||[];
-                const interfaceExt=/\.(?:ixx|cppm|ccm|cxxm)$/i;
-                const onlyInterfaces=hits.length>0 && hits.every(h=>interfaceExt.test(h.path));
-                if ((op==='definition' && onlyInterfaces) ||
-                    (op==='implementation' && (hits.length===0 || onlyInterfaces))) {
-                    let base=hits;
-                    if (!base.length) {
-                        if (interfaceExt.test(doc.fileName)) base=[{path:doc.fileName}];
-                        else if (client?.initialized && !client.stopped) {
-                            try { base=await client.query('definition',doc.fileName,version,position,token)||[]; }
-                            catch { base=[]; }
-                        }
-                        if (stale()) return;
-                    }
-                    const impl=folder.findImplementation(doc,pos,base,hits);
-                    if (impl.length) result=impl;
-                }
+            if (!moduleHit && (op==='definition' || op==='implementation')) {
+                // AST authority: clangd's raw definition/implementation result is
+                // final (after module-graph routing and source-alias mapping).
+                // Do not replace declarations with textual name searches; without
+                // SymbolID/dependency proof those rewrites caused wrong jumps.
+                let hits=(result||[]);
+                // Only drop an explicit forwarding using-declaration when the same
+                // AST result also contains the concrete implementation.
+                hits=preferImplementationHits(hits);
+                if (op==='implementation') hits=hits.filter(h=>!isSelfHit(h,doc,position));
+                result=hits;
             }
             if ((op==='references' || op==='usages') && Array.isArray(result) && result.length<=1) {
                 // clangd queried at a call/usage may return only that occurrence;
@@ -486,11 +550,13 @@ function register(context,output,rootsFile) {
                     const def=defs.find(h=>h?.path && sourceFile.test(h.path));
                     if (def) {
                         const k=key(def.path);
-                        let defVersion=1, item=client.documents.get(k);
+                        let defVersion=1, item=client.documents.get(k), temporary=false;
                         if (item) defVersion=item.version;
-                        else client.update(def.path,defVersion,normal(fs.readFileSync(def.path,'utf8')),false);
+                        else { client.update(def.path,defVersion,normal(fs.readFileSync(def.path,'utf8')),false); temporary=true; }
                         const start=def.range?.start || {line:0,character:0};
-                        const more=await client.query(op,def.path,defVersion,start,token)||[];
+                        let more=[];
+                        try { more=await client.query(op,def.path,defVersion,start,token)||[]; }
+                        finally { if (temporary) client.close(def.path); }
                         if (stale()) return;
                         const merged=new Map();
                         for (const hit of [...(result||[]),...more])
@@ -501,6 +567,7 @@ function register(context,output,rootsFile) {
                 } catch {}
             }
             if (locations.has(op) && result?.length) result=await folder.sourceLocations(result);
+            if (auditSink) { try { auditSink({op,file:doc.fileName,position,module:moduleHit,raw:auditRaw,result}); } catch {} }
         } catch (e) {
             if (!stale()) folder.log(String(e)+'\n');
             return;
@@ -509,4 +576,28 @@ function register(context,output,rootsFile) {
         return result;
     };
 }
-module.exports={register,definitionsIn,symbolAt,findModuleDefinitions,typeInterfaceHit,interfaceHitHasBody,moduleDefinition};
+function isSelfHit(hit,doc,position) {
+    if (!hit?.range?.start || !position) return false;
+    if (key(hit.path)!==key(doc.fileName)) return false;
+    const s=hit.range.start, e=hit.range.end || s;
+    if (s.line!==position.line) return false;
+    return position.character>=s.character && position.character<=Math.max(e.character,s.character);
+}
+function isUsingDeclarationHit(hit) {
+    if (!hit?.path || !hit.range?.start) return false;
+    if (!/\.(?:ixx|cppm|ccm|cxxm)$/i.test(hit.path)) return false;
+    try {
+        const text=normal(fs.readFileSync(hit.path,'utf8'));
+        const line=(text.split('\n')[hit.range.start.line]||'');
+        return /^\s*using\s+(?:[A-Za-z_]\w*::)*[A-Za-z_]\w*\s*;/.test(line);
+    } catch { return false; }
+}
+function preferImplementationHits(hits) {
+    const all=hits||[];
+    if (!all.some(h=>implementationFile.test(h.path))) return all;
+    // Only fold explicit `using X::name;` re-export declarations. Keep every
+    // inline/interface overload or template candidate that is not a using-decl.
+    const kept=all.filter(h=>!isUsingDeclarationHit(h));
+    return kept.length ? kept : all;
+}
+module.exports={register,setAuditSink,definitionsIn,symbolAt,findModuleDefinitions,typeInterfaceHit,interfaceHitHasBody,moduleDefinition,preferImplementationHits,isSelfHit,scopesAt,scopeForHits};

@@ -27,6 +27,13 @@ const docOf=(rel)=>{const file=path.join(root,rel),text=fs.readFileSync(file,'ut
 const at=(doc,line,word)=>{const t=doc.lineAt(line-1).text;return {line:line-1,character:t.indexOf(word)};};
 const show=hits=>(hits||[]).map(h=>path.relative(root,h.path).replace(/\\/g,'/')+':'+(h.range.start.line+1));
 (async()=>{try{
+ // Navigation queries are meaningful only after clangd's background index is
+ // restored/settled; otherwise AST-only early results may differ.
+ const readyUntil=Date.now()+180000;
+ while(!(output.text.includes('Project index: restored')&&output.text.includes('Background index idle'))){
+   if(Date.now()>readyUntil) throw Error('clangd index not ready');
+   await new Promise(r=>setTimeout(r,250));
+ }
  const main=docOf('app/main.cpp'),ixx=docOf('app/cli/entry.ixx');
  const def=await query('definition',main,at(main,48,'voc_cli_main'),token); console.log('definition call ->',show(def));
  assert.deepEqual(show(def),['app/cli/entry.cpp:100']);

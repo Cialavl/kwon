@@ -6,7 +6,7 @@ const Module=require('node:module');
 const {adapter,base}=require('./dev');
 const load=Module._load;
 Module._load=function(request,...args){if(request==='vscode')return {workspace:{},window:{},languages:{},commands:{}};return load.call(this,request,...args);};
-const {definitionsIn,symbolAt,findModuleDefinitions,typeInterfaceHit,interfaceHitHasBody}=require(path.join(adapter,'nativeNavigation'));
+const {definitionsIn,symbolAt,findModuleDefinitions,typeInterfaceHit,interfaceHitHasBody,preferImplementationHits,moduleDefinition,isSelfHit}=require(path.join(adapter,'nativeNavigation'));
 
 const root=fs.mkdtempSync(path.join(base,'module-implementation-'));
 const file=(name,text)=>{const f=path.join(root,name);fs.writeFileSync(f,text);return f;};
@@ -64,3 +64,25 @@ assert.equal(interfaceHitHasBody(inlineHit),true);
 assert.equal(interfaceHitHasBody(fnHits),false);
 assert.deepEqual(findModuleDefinitions(project,doc(api),at(api,3,'inline_fn'),[{path:api}],new Map(),()=>{},inlineHit),[]);
 console.log('PASS module inline definition preservation: interface body not replaced by same-named cpp member');
+// Only explicit using-declarations are folded; inline/declaration candidates survive.
+const usingIx=file('using_api.ixx','export module demo.using;\nusing demo::exported_fn;\n');
+const usingHit={path:usingIx,range:{start:{line:1,character:6},end:{line:1,character:17}}};
+const declHit={path:api,range:{start:{line:2,character:11},end:{line:2,character:22}}};
+const cppHit={path:impl,range:{start:{line:4,character:4},end:{line:4,character:15}}};
+assert.deepEqual(preferImplementationHits([usingHit,cppHit]),[cppHit]);
+assert.deepEqual(preferImplementationHits([declHit,cppHit]),[declHit,cppHit]);
+assert.deepEqual(preferImplementationHits([usingHit]),[usingHit]);
+console.log('PASS definition preference: only using-declarations folded, inline/declaration candidates preserved');
+// Default-argument braces inside parentheses are not a function body.
+const defaultArg=file('default_arg.ixx','export void configure(Options opt = {});\n');
+assert.equal(interfaceHitHasBody([{path:defaultArg,range:{start:{line:0,character:12}}}]),false);
+console.log('PASS interface body detection: default-argument {} rejected');
+// Commented module pseudo-declaration is not a symbol target.
+const commentMod=file('comment_mod.ixx','// module demo.api;\nexport module actual;\n');
+const commentProject={targets:{imports:[[main,'demo.api',commentMod]]}};
+assert.equal(moduleDefinition(commentProject,{fileName:main,lineAt:()=>({text:'import demo.api;'})},{line:0,character:9}),undefined);
+console.log('PASS module directive: anchored module only, comments rejected');
+const selfHit={path:main,range:{start:{line:10,character:4},end:{line:10,character:10}}};
+assert.equal(isSelfHit(selfHit,{fileName:main},{line:10,character:6}),true);
+assert.equal(isSelfHit(selfHit,{fileName:main},{line:11,character:6}),false);
+console.log('PASS implementation self-hit detection');
