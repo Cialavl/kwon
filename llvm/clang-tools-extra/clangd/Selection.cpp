@@ -18,6 +18,7 @@
 #include "clang/AST/ExprCXX.h"
 #include "clang/AST/PrettyPrinter.h"
 #include "clang/AST/RecursiveASTVisitor.h"
+#include "clang/AST/StmtOpenMP.h"
 #include "clang/AST/TypeLoc.h"
 #include "clang/Basic/OperatorKinds.h"
 #include "clang/Basic/SourceLocation.h"
@@ -826,6 +827,12 @@ private:
         return false;
     }
     if (!SelChecker.mayHit(S)) {
+      // An OpenMP directive's range ends at the pragma. Let the visitor
+      // check its associated statement (possibly a loop or captured region)
+      // against its own range, without making the pragma claim body tokens.
+      if (const auto *D = N.get<OMPExecutableDirective>();
+          D && D->hasAssociatedStmt())
+        return false;
       dlog("{2}skip: {0} {1}", printNodeToString(N, PrintPolicy),
            S.printToString(SM), indent());
       return true;

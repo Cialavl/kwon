@@ -51,6 +51,7 @@ VS Code 原版扩展（extension/）
 | `node tests/clangd/retainedNavigation.js` | 真实 clangd 读取头文件修改、未保存内容和撤销后的 F12 落点 |
 | `node tests/clangd/moduleImplementation.js` | 声明、同一行的重载、模块导入和实现位置 |
 | `node tests/clangd/openmpIndex.js` | MSVC 投影下的正向导入、反向和非投影冲突 |
+| `node tests/clangd/openmpNavigation.js` | 启用 OpenMP 时的 F12，核对指令子句、嵌套循环、并行循环和同名变量的目标 |
 | `node tests/clangd/openmpIndex.js <工程根目录>` | 当前工程的三个 OpenMP 翻译单元及其模块依赖，冷建库与热恢复 |
 | `node tests/clangd/nativeNavigation.js <工程根目录> --focused` | 主程序和指定实现及其模块依赖，检查实际调用点的定义、声明、实现和引用 |
 
