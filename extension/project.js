@@ -4,7 +4,7 @@ const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {key,drive} = require('./clangd');
 const unit = /\.(c|cc|cpp|cxx|cppm|ixx|ccm|cxxm|mpp)$/i;
-const {buildDirectories,context,entries,includeImports,mergeDependencies,moduleFile,responses,within}=require('./cmake');
+const {buildDirectories,cache,context,entries,includeImports,mergeDependencies,moduleFile,read,responses,within}=require('./cmake');
 const {loadModel,linkedTargets,targetGraph}=require('./targets');
 const exclude = new Set(['build','out','.cache','.kwon','.git','.vs','.vscode','node_modules','.pixi','cmakefiles']);
 async function discover(root,settings,signal) {
@@ -87,6 +87,63 @@ async function fingerprint(project,signal) {
     return hash.digest('hex');
 }
 
+// A second CMake configuration can enable optional targets. Keep the active
+// database authoritative, including all its variants for a shared source.
+async function supplement(project,contexts,model,settings,excluded,signal) {
+    const {directory,root}=project;
+    const primary=await cache(directory,signal);
+    const files=new Set(contexts.map(c=>key(c.command.file)));
+    const fields=['CMAKE_GENERATOR','CMAKE_GENERATOR_PLATFORM','CMAKE_GENERATOR_TOOLSET',
+        'CMAKE_BUILD_TYPE','CMAKE_CXX_COMPILER','CMAKE_C_COMPILER','CMAKE_CXX_COMPILER_TARGET',
+        'CMAKE_TOOLCHAIN_FILE','CMAKE_SYSTEM_PROCESSOR','CMAKE_MSVC_RUNTIME_LIBRARY'];
+    for (const entry of settings.additionalBuildDirectories) {
+        const dir=drive(path.resolve(root,entry.replaceAll('$'+'{workspaceFolder}',root)));
+        if (key(dir)===key(directory)) continue;
+        const extra=await cache(dir,signal);
+        if (!primary.CMAKE_HOME_DIRECTORY || !extra.CMAKE_HOME_DIRECTORY ||
+            key(primary.CMAKE_HOME_DIRECTORY)!==key(extra.CMAKE_HOME_DIRECTORY) ||
+            fields.some(field=>primary[field]!==extra[field])) {
+            project.warnings.push('跳过不兼容的补充构建目录 '+dir);
+            continue;
+        }
+        project.watchBuilds.add(dir);
+        const text=await read(path.join(dir,'compile_commands.json'),signal);
+        if (!text) {
+            project.warnings.push('补充构建目录没有编译命令 '+dir);
+            continue;
+        }
+        const added=[];
+        for (const row of JSON.parse(text)) {
+            const ctx=context(row,dir);
+            const {file}=ctx.command;
+            if (!unit.test(file) || files.has(key(file)) || !within(root,file) ||
+                within(dir,file) || within(directory,file) || excluded.some(d=>within(d,file)) ||
+                (ctx.configuration && ctx.configuration.toLowerCase()!==
+                    (settings.configuration || model?.configuration || primary.CMAKE_BUILD_TYPE || '').toLowerCase()))
+                continue;
+            added.push(ctx);
+        }
+        if (!added.length) continue;
+        const more=await loadModel(dir,settings.configuration,signal);
+        if (more && key(more.root)===key(primary.CMAKE_HOME_DIRECTORY)) {
+            if (!model) model=more;
+            else {
+                // CMake target IDs include the source directory, not the build
+                // directory. Existing dependency nodes keep their active edges.
+                for (const [id,node] of more.byID)
+                    if (!model.byID.has(id)) model.byID.set(id,node);
+                for (const [name,node] of more.byName)
+                    if (!model.byName.has(name)) model.byName.set(name,node);
+            }
+        }
+        for (const ctx of added) {
+            files.add(key(ctx.command.file));
+            contexts.push(ctx);
+        }
+    }
+    return model;
+}
+
 async function loadProject(root,settings={},children=[],signal) {
     root = drive(root);
     const selected=await discover(root,settings,signal);
@@ -111,6 +168,9 @@ async function loadProject(root,settings={},children=[],signal) {
         .filter(ctx=>!excluded.some(dir=>within(dir,ctx.command.file)) &&
             (!settings.configuration || !ctx.configuration ||
              settings.configuration.toLowerCase()===ctx.configuration.toLowerCase()));
+    const watchBuilds=new Set();
+    if (rows && settings.additionalBuildDirectories?.length)
+        model=await supplement({root,directory,warnings,watchBuilds},contexts,model,settings,excluded,signal);
     const commands=await select(contexts,settings,model,signal);
     if (!commands.length && rows?.length) throw new Error('所选目标或配置没有匹配的编译单元');
     if (!rows) await scan(root,new Set(excluded.map(key)),commands,headers,signal);
@@ -121,7 +181,7 @@ async function loadProject(root,settings={},children=[],signal) {
         variant:partition.length ? JSON.stringify(partition) : '',
         fallback:!rows,headers,watchDirectory:directory,
         configuration:settings.configuration,dependencies:[],warnings,
-        interfaces:new Set(),watchSources:new Set(),watchBuilds:new Set(),watchExports:new Set()};
+        interfaces:new Set(),watchSources:new Set(),watchBuilds,watchExports:new Set()};
     if (rows) {
         const producers=modules ? await mergeDependencies(project,settings.sourceRoots || [],excluded,signal) : new Map();
         project.targets=await targetGraph(project,contexts,model,producers,signal);

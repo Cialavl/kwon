@@ -35,6 +35,13 @@
             "scope": "resource",
             "description": "CMake 构建目录。留空时从预设和工程目录发现。"
           },
+          "kwon.cpp.additionalBuildDirectories": {
+            "type": "array",
+            "items": { "type": "string" },
+            "default": [],
+            "scope": "resource",
+            "description": "按顺序从同工程、同工具链和配置的 CMake 构建目录补充缺少的源文件命令。保留主构建的全部命令。"
+          },
           "kwon.cpp.configuration": {
             "type": "string",
             "default": "",

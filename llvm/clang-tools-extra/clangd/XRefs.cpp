@@ -1027,6 +1027,13 @@ locateASTReferent(SourceLocation CurLoc, const syntax::Token *TouchedIdentifier,
       "locate_ast_referent", trace::Metric::Counter, "case");
   llvm::SmallVector<StringRef, 2> MismatchedAliasNames;
   auto AddResultDecl = [&](const NamedDecl *D) {
+    // An unknown type may be recovered as the enclosing invalid variable.
+    // The variable's own name remains a valid navigation site.
+    if (TouchedIdentifier && isa<VarDecl>(D) && D->isInvalidDecl() &&
+        D->getIdentifier() && D->getName() != TouchedIdentifier->text(SM) &&
+        SM.isWrittenInSameFile(TouchedIdentifier->location(), D->getLocation()) &&
+        SM.isBeforeInTranslationUnit(TouchedIdentifier->location(), D->getLocation()))
+      return;
     // Clang can resolve a dependent qualified member call to the qualifier
     // alias itself. Keep the real member added by the augmentation below, but
     // do not emit that alias as a definition of the member name.
@@ -2044,6 +2051,33 @@ const syntax::Token *findNearbyIdentifier(const SpelledWord &Word,
   return BestTok;
 }
 
+bool isDependentHeaderMember(ParsedAST &AST, Position Pos) {
+  auto Loc = sourceLocationInMainFile(AST.getSourceManager(), Pos);
+  if (!Loc) {
+    llvm::consumeError(Loc.takeError());
+    return false;
+  }
+  auto *Tok = syntax::spelledIdentifierTouching(*Loc, AST.getTokens());
+  if (!Tok)
+    return false;
+  auto Tokens = AST.getTokens().spelledTokens(AST.getSourceManager().getMainFileID());
+  if (Tok == Tokens.begin() ||
+      (Tok[-1].kind() != tok::period && Tok[-1].kind() != tok::arrow &&
+       Tok[-1].kind() != tok::coloncolon))
+    return false;
+  unsigned Begin = AST.getSourceManager().getFileOffset(Tok->location());
+  auto Tree = SelectionTree::createRight(AST.getASTContext(), AST.getTokens(),
+                                        Begin, Begin + Tok->length());
+  auto *Node = Tree.commonAncestor();
+  if (!Node)
+    return false;
+  if (auto *M = Node->ASTNode.get<CXXDependentScopeMemberExpr>())
+    return M->getMemberLoc() == Tok->location();
+  if (auto *R = Node->ASTNode.get<DependentScopeDeclRefExpr>())
+    return R->getLocation() == Tok->location();
+  return false;
+}
+
 std::vector<LocatedSymbol> HeaderBindings::lookup(Position Pos) const {
   auto It = References.upper_bound(Pos);
   if (It == References.begin())
@@ -2311,6 +2345,20 @@ HeaderBindings collectHeaderBindings(PathRef Header, const ParseInputs &Inputs,
     bool handleDeclOccurrence(const Decl *D, index::SymbolRoleSet Roles,
                               ArrayRef<index::SymbolRelation>,
                               SourceLocation Loc, ASTNodeInfo Node) override {
+      // Indexing can omit type locations in an alias or parameter. Visit the
+      // original declaration (not its canonical redeclaration in another TU).
+      if (!SystemRefs && inHeader(Loc) && Node.OrigD &&
+          (Roles & (unsigned(index::SymbolRole::Declaration) |
+                    unsigned(index::SymbolRole::Definition))) &&
+          isa<FunctionDecl, TypedefNameDecl, VarDecl>(Node.OrigD)) {
+        findExplicitReferences(Node.OrigD, [&](ReferenceLoc Ref) {
+          if (Ref.IsDecl || !inHeader(Ref.NameLoc))
+            return;
+          for (const auto *Target : Ref.Targets)
+            handleDeclOccurrence(Target, unsigned(index::SymbolRole::Reference),
+                                 {}, Ref.NameLoc, {});
+        }, nullptr);
+      }
       if (SystemRefs && inHeader(Loc) &&
           (Roles & unsigned(index::SymbolRole::Definition))) {
         auto *FD = dyn_cast_or_null<FunctionDecl>(Node.OrigD);
@@ -2343,14 +2391,21 @@ HeaderBindings collectHeaderBindings(PathRef Header, const ParseInputs &Inputs,
             }
         }
       }
-      if (!Entry || !(Roles & unsigned(index::SymbolRole::Reference)) ||
+      // A using-alias declaration in a fragment can disappear entirely
+      // from the standalone AST. Preserve its actual declaration location.
+      bool Alias = !SystemRefs && Node.OrigD && isa<TypeAliasDecl>(Node.OrigD) &&
+                   (Roles & (unsigned(index::SymbolRole::Declaration) |
+                             unsigned(index::SymbolRole::Definition)));
+      if (!Entry || (!(Roles & unsigned(index::SymbolRole::Reference)) && !Alias) ||
           Loc.isInvalid())
         return true;
       auto &SM = Ctx->getSourceManager();
       Loc = SM.getSpellingLoc(Loc);
       if (!inHeader(Loc))
         return true;
-      const auto *ND = dyn_cast<NamedDecl>(D);
+      const auto *ND = dyn_cast<NamedDecl>(Alias ? Node.OrigD : D);
+      if (!SystemRefs && isa_and_nonnull<UsingShadowDecl>(ND))
+        ND = ND->getUnderlyingDecl();
       if (!ND || !ND->getIdentifier() || ND->isInvalidDecl() ||
           (ND->isImplicit() && !isa<TypedefNameDecl>(ND)))
         return true;
@@ -2379,6 +2434,7 @@ HeaderBindings collectHeaderBindings(PathRef Header, const ParseInputs &Inputs,
                                   Loc, Loc.getLocWithOffset(Tok.getLength())));
       auto &Ref = Result.References[Source.start];
       Ref.Spelling = Source;
+      Ref.IsNamespace = isa<NamespaceDecl>(Preferred);
       LocatedSymbol S{ND->getNameAsString(), *Target, std::nullopt,
                       getSymbolID(ND)};
       if (!isa<NamespaceDecl>(Preferred))
@@ -2403,6 +2459,14 @@ HeaderBindings collectHeaderBindings(PathRef Header, const ParseInputs &Inputs,
   auto CI = buildCompilerInvocation(Inputs, Diags);
   if (!CI)
     return {};
+  // Replay a fragment in the same import context as its actual includer.
+  // Keep the prerequisite modules alive until the action has finished.
+  std::unique_ptr<PrerequisiteModules> Modules;
+  if (Inputs.ModulesManager) {
+    Modules = Inputs.ModulesManager->buildPrerequisiteModulesFor(
+        Cmd.Filename, *Inputs.TFS);
+    Modules->adjustHeaderSearchOptions(CI->getHeaderSearchOpts());
+  }
   auto Clang = prepareCompilerInstance(std::move(CI), nullptr, std::move(*Buf),
                                        std::move(FS), Diags);
   if (!Clang)
@@ -2418,6 +2482,22 @@ HeaderBindings collectHeaderBindings(PathRef Header, const ParseInputs &Inputs,
   Opts.DeferIndexingToEndOfTranslationUnit = true;
   auto Collector = std::make_shared<Consumer>(Header, IncludeSystemRefs);
   auto Action = index::createIndexingAction(Collector, Opts);
+  if (!IncludeSystemRefs && Header != Cmd.Filename) {
+    class WithInstances final : public WrapperFrontendAction {
+      std::vector<InstantiatedMember> &Members;
+    public:
+      WithInstances(std::unique_ptr<FrontendAction> Action,
+                    std::vector<InstantiatedMember> &Members)
+          : WrapperFrontendAction(std::move(Action)), Members(Members) {}
+      std::unique_ptr<ASTConsumer> CreateASTConsumer(CompilerInstance &CI,
+                                                   StringRef File) override {
+        return trackInstantiatedMembers(
+            WrapperFrontendAction::CreateASTConsumer(CI, File), Members);
+      }
+    };
+    Action = std::make_unique<WithInstances>(std::move(Action),
+                                             Collector->Result.Instances);
+  }
   if (!Action->BeginSourceFile(*Clang, Clang->getFrontendOpts().Inputs.front()))
     return {};
   auto Err = Action->Execute();
@@ -7731,6 +7811,20 @@ explicitTypeOrEnumerator(ParsedAST &AST, const syntax::Token *Tok) {
   return navigationCandidates(AST, Found);
 }
 
+// An interface declares its own module. There is no NamedDecl to look up
+// here, and a namespace matching one of the components is unrelated.
+static bool isModuleDeclarationName(ParsedAST &AST, const syntax::Token *Tok) {
+  const auto *M = AST.getASTContext().getCurrentNamedModule();
+  if (!M || !M->isInterfaceOrPartition() || M->DefinitionLoc.isInvalid())
+    return false;
+  const auto &SM = AST.getSourceManager();
+  auto Tokens = AST.getTokens().spelledTokens(SM.getMainFileID());
+  while (Tok - Tokens.begin() >= 2 &&
+         (Tok[-1].kind() == tok::period || Tok[-1].kind() == tok::colon))
+    Tok -= 2;
+  return Tok != Tokens.begin() && Tok[-1].location() == M->DefinitionLoc;
+}
+
 // C++ named imports record only the first identifier, even for dotted
 // names. Use the module Clang loaded, not a textual match on a namespace.
 static std::optional<LocatedSymbol>
@@ -7739,11 +7833,12 @@ namedModuleTarget(ParsedAST &AST, const syntax::Token *Tok) {
   auto Tokens = AST.getTokens().spelledTokens(SM.getMainFileID());
   while (Tok - Tokens.begin() >= 2 && Tok[-1].kind() == tok::period)
     Tok -= 2;
-  if (Tok == Tokens.begin() || Tok[-1].text(SM) != "import")
+  // Sema also emits an implicit ImportDecl for a primary implementation.
+  if (Tok == Tokens.begin() ||
+      (Tok[-1].text(SM) != "import" && Tok[-1].text(SM) != "module"))
     return std::nullopt;
-  for (const auto *D : AST.getLocalTopLevelDecls()) {
-    const auto *Import = dyn_cast<ImportDecl>(D);
-    if (!Import || Import->getIdentifierLocs().empty() ||
+  for (const auto *Import : AST.getASTContext().local_imports()) {
+    if (Import->getIdentifierLocs().empty() ||
         Import->getIdentifierLocs().front() != Tok->location())
       continue;
     const auto *M = Import->getImportedModule();
@@ -7810,6 +7905,8 @@ std::vector<LocatedSymbol> locateSymbolAt(ParsedAST &AST, Position Pos,
     if (Tok.kind() == tok::kw___uuidof)
       return {};
     if (Tok.kind() == tok::identifier) {
+      if (AST.getLangOpts().CPlusPlusModules && isModuleDeclarationName(AST, &Tok))
+        return {};
       if (auto Macro = locateMacroReferent(Tok, AST, MainFilePath))
         // Don't look at the AST or index if we have a macro result.
         // (We'd just return declarations referenced from the macro's

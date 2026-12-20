@@ -1368,10 +1368,14 @@ void ClangdLSPServer::onGoToDefinition(const TextDocumentPositionParams &Params,
           return Reply(Symbols.takeError());
         std::vector<Location> Defs, Toggles;
         for (auto &S : *Symbols) {
-          if (Location *Toggle = getToggle(Params, S))
-            Toggles.push_back(*Toggle);
-          else
-            Defs.push_back(S.Definition.value_or(S.PreferredDeclaration));
+          // A class template and its record can resolve to the same token.
+          // Deduplicate final ranges, preserving the order of distinct hits.
+          const Location *Loc = getToggle(Params, S);
+          auto &Out = Loc ? Toggles : Defs;
+          if (!Loc)
+            Loc = S.Definition ? &*S.Definition : &S.PreferredDeclaration;
+          if (!llvm::is_contained(Out, *Loc))
+            Out.push_back(*Loc);
         }
         Reply(Toggles.empty() ? std::move(Defs) : std::move(Toggles));
       });

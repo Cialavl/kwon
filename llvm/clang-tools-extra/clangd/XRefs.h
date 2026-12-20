@@ -16,6 +16,7 @@
 #include "Protocol.h"
 #include "SourceCode.h"
 #include "index/Index.h"
+#include "index/MemberBindings.h"
 #include "index/SymbolID.h"
 #include "support/Path.h"
 #include "clang/AST/ASTTypeTraits.h"
@@ -58,9 +59,11 @@ llvm::raw_ostream &operator<<(llvm::raw_ostream &, const LocatedSymbol &);
 // Bindings for a non-standalone header in its including translation unit.
 // Store locations, never pointers into the temporary AST.
 struct HeaderBindings {
+  std::vector<InstantiatedMember> Instances;
   struct Occurrence {
     Range Spelling;
     std::vector<LocatedSymbol> Targets;
+    bool IsNamespace = false;
   };
   std::map<Position, Occurrence> References;
   // Clang's implicit MS builtins can lack a physical declaration.
@@ -85,6 +88,7 @@ struct HeaderBindings {
   std::vector<LocatedSymbol> lookup(Position Pos) const;
 };
 struct ParseInputs;
+bool isDependentHeaderMember(ParsedAST &AST, Position Pos);
 HeaderBindings collectHeaderBindings(PathRef Header, const ParseInputs &Inputs,
                                      bool IncludeSystemRefs = false);
 /// Exact references from an SDK fragment's containing header, if available.

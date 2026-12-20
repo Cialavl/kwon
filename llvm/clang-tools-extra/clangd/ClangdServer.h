@@ -551,7 +551,8 @@ private:
   // The foreground worker may need a fragment's enclosing namespaces,
   // declarations and local macros. Bound this recovery to one TU at a time.
   std::mutex FragmentMu;
-  Path FragmentFile, FragmentMain;
+  Path FragmentFile;
+  std::vector<Path> FragmentMains;
   uint64_t FragmentRevision = 0;
   HeaderBindings Fragment;
 

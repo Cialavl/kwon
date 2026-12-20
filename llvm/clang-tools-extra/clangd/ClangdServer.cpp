@@ -994,7 +994,8 @@ commandLineMacro(ParsedAST &AST, Position Pos,
 // A dependent expression has no concrete member in the template pattern.
 // Bind only the exact spelling Sema resolved in an actual instantiation.
 static std::vector<LocatedSymbol>
-instantiatedTargets(ParsedAST &AST, Position Pos, BackgroundIndex *Background) {
+instantiatedTargets(ParsedAST &AST, Position Pos, BackgroundIndex *Background,
+                    llvm::ArrayRef<InstantiatedMember> Replayed = {}) {
   const auto &SM = AST.getSourceManager();
   auto Loc = sourceLocationInMainFile(SM, Pos);
   if (!Loc) {
@@ -1031,6 +1032,8 @@ instantiatedTargets(ParsedAST &AST, Position Pos, BackgroundIndex *Background) {
       Result.push_back({M.Name, Target, std::nullopt, M.Method});
   };
   for (const auto &M : AST.InstantiatedMembers)
+    Add(M);
+  for (const auto &M : Replayed)
     Add(M);
   // The defining TU may instantiate the template too. Its local bindings
   // are not exhaustive when other TUs import the same source snapshot.
@@ -1162,6 +1165,63 @@ locateIndexed(PathRef File, Position Pos, const ProjectTargets &Graph,
                        nullptr, &Background);
 }
 
+// A fragment without a self-contained AST can depend on declarations and
+// imports preceding the include. Only keep bindings shared by its owners.
+static HeaderBindings
+fragmentBindings(PathRef File, llvm::ArrayRef<Path> Mains,
+                 const GlobalCompilationDatabase &CDB, const ThreadsafeFS &TFS,
+                 ModulesBuilder *Modules) {
+  HeaderBindings Shared;
+  std::vector<InstantiatedMember> Instances;
+  const auto HeaderKey = ProjectTargets::key(File);
+  for (const auto &Main : Mains) {
+    auto Cmd = CDB.getCompileCommand(Main);
+    if (!Cmd || !Cmd->Heuristic.empty())
+      return {};
+    ParseInputs Inputs;
+    Inputs.TFS = &TFS;
+    Inputs.ModulesManager = Modules;
+    Inputs.CompileCommand = std::move(*Cmd);
+    auto Current = collectHeaderBindings(File, Inputs);
+    // Ordinary references must agree across contexts. Template instances
+    // instead contribute distinct, independently valid member declarations.
+    for (auto &M : Current.Instances)
+      if (ProjectTargets::key(M.File) == HeaderKey)
+        Instances.push_back(std::move(M));
+    if (Main == Mains.front()) {
+      Shared = std::move(Current);
+    } else {
+      for (auto It = Shared.References.begin(); It != Shared.References.end();) {
+        auto Match = Current.References.find(It->first);
+        if (Match == Current.References.end()) {
+          It = Shared.References.erase(It);
+          continue;
+        }
+        bool Namespace = It->second.IsNamespace && Match->second.IsNamespace;
+        const auto &Hits = Match->second.Targets;
+        llvm::erase_if(It->second.Targets, [&](const LocatedSymbol &S) {
+          return llvm::none_of(Hits, [&](const LocatedSymbol &Other) {
+            if (S.PreferredDeclaration == Other.PreferredDeclaration &&
+                S.Definition == Other.Definition)
+              return true;
+            // The same class may have a different first forward declaration
+            // in each global module fragment. Require the same definition.
+            // A reopened namespace has no unique definition at all.
+            return S.ID && S.ID == Other.ID &&
+                   (Namespace || (S.Definition && S.Definition == Other.Definition));
+          });
+        });
+        if (It->second.Targets.empty())
+          It = Shared.References.erase(It);
+        else
+          ++It;
+      }
+    }
+  }
+  Shared.Instances = std::move(Instances);
+  return Shared;
+}
+
 void ClangdServer::locateSymbolAt(PathRef File, Position Pos,
                                   Callback<std::vector<LocatedSymbol>> CB,
                                   NavigationKind Kind) {
@@ -1189,7 +1249,8 @@ void ClangdServer::locateSymbolAt(PathRef File, Position Pos,
     // An edit, ambiguous occurrence or missing shard needs the normal AST.
     ensureDraftScheduled(File);
   }
-  bool Header = NavigationTargets && BackgroundIdx && isHeaderFile(File);
+  bool Header = NavigationTargets && BackgroundIdx &&
+                (isHeaderFile(File) || File.ends_with_insensitive(".inc"));
   auto Action = [Pos, Header, RequireBody, CB = std::move(CB),
                  this](llvm::Expected<InputsAndAST> InpAST) mutable {
     if (!InpAST)
@@ -1208,6 +1269,53 @@ void ClangdServer::locateSymbolAt(PathRef File, Position Pos,
       auto File = InpAST->AST.tuPath();
       auto Scope = Project->Targets->owners(File);
       PathRef Root = WorkspaceRoot ? PathRef(*WorkspaceRoot) : PathRef();
+      bool ActiveHeader = Header &&
+          !llvm::any_of(InpAST->AST.getMacros().SkippedRanges, [&](const auto &R) {
+            return R.start.line < Pos.line && Pos.line < R.end.line;
+          });
+      bool LocalHeader = ActiveHeader && !Root.empty() && pathStartsWith(Root, File);
+      bool Dependent = LocalHeader && isDependentHeaderMember(InpAST->AST, Pos);
+      bool FragmentErrors = LocalHeader &&
+          llvm::any_of(InpAST->AST.getDiagnostics(), [](const Diag &D) {
+            return D.Severity >= DiagnosticsEngine::Error;
+          });
+      if ((Dependent || FragmentErrors) &&
+          BackgroundIdx->matches(File, InpAST->Inputs.Contents)) {
+        auto Mains = Project->Targets->includers(File);
+        if (!Mains.empty() && llvm::all_of(DraftMgr.getActiveFiles(), [&](PathRef P) {
+              auto Draft = DraftMgr.getDraft(P);
+              return Draft && BackgroundIdx->matches(P, *Draft->Contents);
+            })) {
+          std::vector<LocatedSymbol> Bound;
+          {
+            std::lock_guard<std::mutex> Lock(FragmentMu);
+            auto Revision = BackgroundIdx->revision();
+            if (FragmentFile != File || FragmentMains != Mains ||
+                FragmentRevision != Revision) {
+              Fragment = fragmentBindings(File, Mains, CDB, TFS, ModulesManager);
+              FragmentFile = File.str();
+              FragmentMains = Mains;
+              FragmentRevision = Revision;
+            }
+            if (Revision == BackgroundIdx->revision() &&
+                BackgroundIdx->matches(File, InpAST->Inputs.Contents)) {
+              // Recovery expressions can look dependent in the incomplete
+              // AST even when the real includers resolve an ordinary field.
+              Bound = Fragment.lookup(Pos);
+              if (Bound.empty() && Dependent)
+                Bound = instantiatedTargets(InpAST->AST, Pos, nullptr,
+                                            Fragment.Instances);
+            }
+          }
+          if (!Bound.empty() && (Dependent || !RequireBody || Bound.front().Definition))
+            return CB(std::move(Bound));
+        }
+      }
+      if (Dependent && Scope.empty()) {
+        auto Bound = instantiatedTargets(InpAST->AST, Pos, BackgroundIdx.get());
+        if (!Bound.empty())
+          return CB(std::move(Bound));
+      }
       auto Results = Scope.empty()
           ? clangd::locateSymbolAt(InpAST->AST, Pos, Index)
           : locateInTargets(InpAST->AST, Pos, *Project->Targets, Scope,
@@ -1215,41 +1323,14 @@ void ClangdServer::locateSymbolAt(PathRef File, Position Pos,
       // A fragment included inside a namespace may not parse on its own.
       // Recover only a spelled binding observed by the real preprocessor.
       // Never override a live binding or an inactive conditional branch.
-      if (Results.empty() && Header &&
-          !llvm::any_of(InpAST->AST.getMacros().SkippedRanges, [&](const auto &R) {
-            return R.start.line < Pos.line && Pos.line < R.end.line;
-          }) && BackgroundIdx->matches(File, InpAST->Inputs.Contents)) {
+      if (Results.empty() && ActiveHeader &&
+          BackgroundIdx->matches(File, InpAST->Inputs.Contents)) {
         auto Main = Project->Targets->includer(File);
         if (!Main.empty() && llvm::all_of(DraftMgr.getActiveFiles(), [&](PathRef P) {
               auto Draft = DraftMgr.getDraft(P);
               return Draft && BackgroundIdx->matches(P, *Draft->Contents);
             })) {
           Results = locateIndexed(File, Pos, *Project->Targets, *BackgroundIdx, Main);
-          if ((Results.empty() || (RequireBody && !Results.front().Definition)) &&
-              !Root.empty() && pathStartsWith(Root, File) &&
-              llvm::any_of(InpAST->AST.getDiagnostics(), [](const Diag &D) {
-                return D.Severity >= DiagnosticsEngine::Error;
-              })) {
-            std::lock_guard<std::mutex> Lock(FragmentMu);
-            auto Revision = BackgroundIdx->revision();
-            if (FragmentFile != File || FragmentMain != Main ||
-                FragmentRevision != Revision) {
-              Fragment = {};
-              FragmentFile = File.str();
-              FragmentMain = Main;
-              FragmentRevision = Revision;
-              if (auto Cmd = CDB.getCompileCommand(Main);
-                  Cmd && Cmd->Heuristic.empty()) {
-                ParseInputs Inputs;
-                Inputs.TFS = &TFS;
-                Inputs.CompileCommand = std::move(*Cmd);
-                Fragment = collectHeaderBindings(File, Inputs);
-              }
-            }
-            if (Revision == BackgroundIdx->revision() &&
-                BackgroundIdx->matches(File, InpAST->Inputs.Contents))
-              Results = Fragment.lookup(Pos);
-          }
         }
       }
       return CB(std::move(Results));

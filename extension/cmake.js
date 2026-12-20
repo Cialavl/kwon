@@ -300,4 +300,4 @@ async function mergeDependencies(project,roots,children,signal) {
     return producers;
 }
 
-module.exports={buildDirectories,context,entries,includeImports,mergeDependencies,moduleFile,read,responses,within};
+module.exports={buildDirectories,cache,context,entries,includeImports,mergeDependencies,moduleFile,read,responses,within};

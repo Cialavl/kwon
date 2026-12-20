@@ -153,9 +153,9 @@ public:
       Parents[key(Header)].insert(Parent);
   }
 
-  // Use the nearest real includer. An unowned header shared by unrelated
-  // targets has no single safe context. Never pick by publication order.
-  Path includer(PathRef File) const {
+  // Keep all nearest translation units. A shared fragment can have a
+  // common binding even when it has no single safe compile command.
+  std::vector<Path> includers(PathRef File) const {
     auto Local = owners(File);
     std::lock_guard<std::mutex> Lock(IncludesMu);
     std::vector<Path> Work{key(File)};
@@ -163,8 +163,7 @@ public:
       return {};
     llvm::StringSet<> Seen;
     Seen.insert(Work.front());
-    Path Best;
-    Scope First;
+    std::vector<Path> Result;
     for (size_t I = 0; I < Work.size();) {
       size_t End = Work.size();
       for (; I < End; ++I) {
@@ -182,19 +181,25 @@ public:
           }
           if (!Local.empty() && !contains(Local, K))
             continue;
-          auto Owner = owners(K);
-          if (!Best.empty() && Owner != First)
-            return {};
-          if (Best.empty() || Cmd->second < Best) {
-            Best = Cmd->second;
-            First = std::move(Owner);
-          }
+          Result.push_back(Cmd->second);
         }
       }
-      if (!Best.empty())
+      if (!Result.empty())
         break;
     }
-    return Best;
+    llvm::sort(Result);
+    return Result;
+  }
+
+  Path includer(PathRef File) const {
+    auto Mains = includers(File);
+    if (Mains.empty())
+      return {};
+    auto First = owners(Mains.front());
+    for (const auto &Main : Mains)
+      if (owners(Main) != First)
+        return {};
+    return Mains.front();
   }
 
   // Index widely shared interfaces first, then start expensive consumers

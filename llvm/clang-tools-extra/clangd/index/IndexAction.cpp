@@ -57,6 +57,14 @@ public:
   explicit MemberCollector(std::vector<InstantiatedMember> &Out) : Out(Out) {}
   ASTMutationListener *GetASTMutationListener() override { return this; }
 
+  // The declaration shard of an included template can be up to date while
+  // this TU instantiates it with different arguments. Keep just those bodies
+  // available for Sema, without forcing any new instantiations.
+  bool shouldSkipFunctionBody(Decl *D) override {
+    const auto *FD = D->getAsFunction();
+    return !FD || !FD->isDependentContext() || !interesting(FD);
+  }
+
   void FunctionDefinitionInstantiated(const FunctionDecl *D) override {
     if (interesting(D) && D->doesThisDeclarationHaveABody())
       TraverseStmt(D->getBody());

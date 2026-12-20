@@ -342,6 +342,7 @@ function register(context,output,rootsFile) {
         async start() {
             const cfg=preferences(this.folder.uri);
             const settings=Object.fromEntries(['target','configuration','buildDirectory'].map(k=>[k,cfg.get(k,'')]));
+            settings.additionalBuildDirectories=cfg.get('additionalBuildDirectories',[]);
             settings.sourceRoots=roots;
             const project=await loadProject(this.root,settings,
                 (workspace.workspaceFolders || []).map(f=>f.uri.fsPath),this.controller.signal);
