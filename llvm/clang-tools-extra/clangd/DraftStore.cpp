@@ -133,8 +133,16 @@ class DraftFileSystem final : public llvm::vfs::InMemoryFileSystem {
 
 public:
   void remember(PathRef File) {
-    Names.try_emplace(llvm::StringRef(llvm::sys::path::native(File)).lower(),
-                      File.str());
+    // HeaderSearch compares directory identities. If only the file is folded,
+    // a differently cased include path can bypass the overlay's directory and
+    // obtain a second UniqueID from the underlying filesystem.
+    llvm::SmallString<256> Native(File);
+    llvm::sys::path::native(Native);
+    llvm::sys::path::remove_dots(Native, true);
+    for (PathRef P = Native; !P.empty(); P = absoluteParent(P))
+      if (!Names.try_emplace(P.lower(), P.str()).second ||
+          !llvm::sys::path::is_absolute(P))
+        break;
   }
   llvm::ErrorOr<llvm::vfs::Status> status(const llvm::Twine &Name) override {
     return InMemoryFileSystem::status(spelling(Name));

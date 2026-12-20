@@ -170,6 +170,15 @@ QualType HeuristicResolverImpl::getPointeeType(QualType T) {
   if (T.isNull())
     return QualType();
 
+  // A dependent alias may denote a pointer or a smart pointer. Resolve it
+  // before looking up operator-> so we retain the specialization arguments
+  // and don't need to resolve the same dependent name twice.
+  if (const auto *Name = T->getAs<DependentNameType>()) {
+    T = resolveDeclsToType(resolveDependentNameType(Name), Ctx);
+    if (T.isNull())
+      return {};
+  }
+
   if (T->isPointerType())
     return T->castAs<PointerType>()->getPointeeType();
 

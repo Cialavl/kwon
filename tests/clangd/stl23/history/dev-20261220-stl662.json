@@ -1,0 +1,138 @@
+{
+  "format": 1,
+  "rows": "dev-20261220-stl662.jsonl",
+  "sha256": "02e3b0bc7e8eba8fd4171e29b4893aa97df2cd64d4a745e669e7e93ad9c1b9ed",
+  "baseline": "dev-20261220-ff3263f.json",
+  "previous": "ca59dd0effca7530902a1993d104bf2859a2a09c3ea49b092887ebe744adc6d3",
+  "source": "74075e6230c04db4fb4467de92330bd6e453aecfa81c8807aada8e17b2c356a7",
+  "snapshot": "27a4821ac11adca3c949f448d11a3b939d8e71c2206cedaddc014bf583a35c07",
+  "client": "b17e0d6cf6f0a5a8b06160d6a75eb2adf9f4ffd5f12df716f0d53bf3dd555e14",
+  "stats": {
+    "old": {
+      "review": 25,
+      "passed": 74,
+      "failed": 9,
+      "pending": 9
+    },
+    "physical": {
+      "same": 588,
+      "extra": 73,
+      "subset": 1
+    },
+    "groups": {
+      "mixed": 8,
+      "wrong": 89,
+      "missing": 560,
+      "model_wrong": 5
+    },
+    "outputs": {
+      "1": 567,
+      "2": 90,
+      "12": 5
+    },
+    "related": {
+      "exact": 68,
+      "unchanged": 59
+    }
+  },
+  "runs": {
+    "base": {
+      "binary": "ca59dd0effca7530902a1993d104bf2859a2a09c3ea49b092887ebe744adc6d3",
+      "positions": 662,
+      "rangesDifferFromFinal": 103
+    },
+    "case": {
+      "binary": "ca59dd0effca7530902a1993d104bf2859a2a09c3ea49b092887ebe744adc6d3",
+      "positions": 662,
+      "rangesDifferFromFinal": 662
+    },
+    "repro": {
+      "binary": "ca59dd0effca7530902a1993d104bf2859a2a09c3ea49b092887ebe744adc6d3",
+      "positions": 662,
+      "rangesDifferFromFinal": 662
+    },
+    "r1": {
+      "binary": "c0ac327ec6416d37d84111fa5222137769ea306b69a8ce63f109502e24237f73",
+      "positions": 662,
+      "rangesDifferFromFinal": 94
+    },
+    "r2": {
+      "binary": "52d543c3ccddcc21f3d9a20e194bc45c8fc651773b2af5869d93d38fb5f2c80c",
+      "positions": 662,
+      "rangesDifferFromFinal": 0
+    },
+    "guard": {
+      "binary": "52d543c3ccddcc21f3d9a20e194bc45c8fc651773b2af5869d93d38fb5f2c80c",
+      "positions": 127,
+      "rangesDifferFromFinal": 5
+    },
+    "check": {
+      "binary": "52d543c3ccddcc21f3d9a20e194bc45c8fc651773b2af5869d93d38fb5f2c80c",
+      "positions": 662,
+      "rangesDifferFromFinal": 0
+    },
+    "guard3": {
+      "binary": "9a4505f7ee3a54f3ef02a093f7689810a95f8ae21e4f2358a73946bc8ec78fdc",
+      "positions": 127,
+      "rangesDifferFromFinal": 0
+    },
+    "r3": {
+      "binary": "9a4505f7ee3a54f3ef02a093f7689810a95f8ae21e4f2358a73946bc8ec78fdc",
+      "positions": 662,
+      "rangesDifferFromFinal": 0
+    },
+    "final": {
+      "binary": "9a4505f7ee3a54f3ef02a093f7689810a95f8ae21e4f2358a73946bc8ec78fdc",
+      "positions": 662,
+      "rangesDifferFromFinal": 0
+    },
+    "related": {
+      "binary": "9a4505f7ee3a54f3ef02a093f7689810a95f8ae21e4f2358a73946bc8ec78fdc",
+      "positions": 127,
+      "rangesDifferFromFinal": 0
+    }
+  },
+  "first": {
+    "binary": "c0ac327ec6416d37d84111fa5222137769ea306b69a8ce63f109502e24237f73",
+    "counts": {
+      "mixed/exact": 6,
+      "wrong/exact": 89,
+      "mixed/review": 2,
+      "missing/exact": 460,
+      "missing/review": 99,
+      "model_wrong/exact": 5,
+      "missing/missing": 1
+    }
+  },
+  "second": {
+    "binary": "52d543c3ccddcc21f3d9a20e194bc45c8fc651773b2af5869d93d38fb5f2c80c",
+    "counts": {
+      "mixed/exact": 8,
+      "wrong/exact": 89,
+      "missing/exact": 486,
+      "missing/review": 73,
+      "model_wrong/exact": 5,
+      "missing/missing": 1
+    }
+  },
+  "current": {
+    "binary": "9a4505f7ee3a54f3ef02a093f7689810a95f8ae21e4f2358a73946bc8ec78fdc",
+    "counts": {
+      "mixed/exact": 8,
+      "wrong/exact": 89,
+      "missing/exact": 560,
+      "model_wrong/exact": 5
+    },
+    "runner": "bc12df746d98c43efc897b26bc36ed59b250181bf6d23159ced4de28046716d4",
+    "fixture": "7e2a01102ce5ade6034895a31eeefbd0be0cc43806f0e20d601672791fdcbb56"
+  },
+  "related": {
+    "binary": "9a4505f7ee3a54f3ef02a093f7689810a95f8ae21e4f2358a73946bc8ec78fdc",
+    "counts": {
+      "inactive/exact": 68,
+      "inactive/unchanged": 59
+    },
+    "runner": "bc12df746d98c43efc897b26bc36ed59b250181bf6d23159ced4de28046716d4",
+    "fixture": "7e2a01102ce5ade6034895a31eeefbd0be0cc43806f0e20d601672791fdcbb56"
+  }
+}

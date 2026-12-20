@@ -1446,6 +1446,12 @@ locateASTReferent(SourceLocation CurLoc, const syntax::Token *TouchedIdentifier,
         }
       if (CT && T->isDependentType()) {
           llvm::SmallVector<const NamedDecl *, 8> ExtraMembers;
+          const auto *Call = Node->Parent
+                                 ? Node->Parent->ASTNode.get<CallExpr>()
+                                 : nullptr;
+          if (Call && Call->getCallee()->IgnoreParenImpCasts() !=
+                          Node->ASTNode.get<Expr>())
+            Call = nullptr;
           auto Represented = [&](const CXXRecordDecl *RD) {
             return llvm::any_of(Candidates, [&](const auto &Item) {
               auto *Owner = dyn_cast<CXXRecordDecl>(Item.first->getDeclContext());
@@ -1471,7 +1477,8 @@ locateASTReferent(SourceLocation CurLoc, const syntax::Token *TouchedIdentifier,
               if (auto *MD = dyn_cast<CXXMethodDecl>(D))
                 if (!MD->isStatic() && MD->isConst() != ReceiverConst)
                   continue;
-              ExtraMembers.push_back(D);
+              if (!Call || possibleCallee(*D, *Call, Node, AST))
+                ExtraMembers.push_back(D);
             }
           };
           llvm::SmallVector<ClassTemplatePartialSpecializationDecl *, 4>
@@ -2115,161 +2122,22 @@ HeaderBindings collectHeaderBindings(PathRef Header, const ParseInputs &Inputs,
     Preprocessor *PP = nullptr;
     SmallVector<std::pair<SourceLocation, IdentifierInfo *>> DeferredMacros;
 
-    using Slot = std::pair<const Decl *, unsigned>;
-    using PolicyMap = llvm::DenseMap<Slot, SmallVector<QualType, 2>>;
-    SmallVector<std::pair<const DependentScopeDeclRefExpr *,
-                          const DeclContext *>> PolicyRefs;
-    SmallVector<std::pair<Slot, Slot>> Forwarded;
-
-    // Match by template identity and argument position. The parameter
-    // number in a partial specialization need not equal that position.
-    std::optional<Slot> policySlot(const DeclContext *Owner, QualType Type) {
-      auto *Spec = dyn_cast<ClassTemplateSpecializationDecl>(Owner);
-      if (!Spec || !Type->isTemplateTypeParmType())
-        return std::nullopt;
-      auto Pattern = Spec->getTemplateArgs().asArray();
-      for (unsigned I = 0; I < Pattern.size(); ++I)
-        if (Pattern[I].getKind() == TemplateArgument::Type &&
-            Ctx->hasSameType(Pattern[I].getAsType(), Type))
-          return Slot{Spec->getSpecializedTemplate()->getCanonicalDecl(), I};
-      return std::nullopt;
-    }
-
-    void collectPolicies(const DependentScopeDeclRefExpr *Ref,
-                         const DeclContext *Owner) {
-      if (!llvm::sys::path::filename(Header).equals_insensitive(
-              "safeint_internal.h"))
-        return;
-      auto Q = Ref->getQualifier();
-      if (Q.getKind() != NestedNameSpecifier::Kind::Type)
-        return;
-      if (Q.getAsType()->isTemplateTypeParmType()) {
-        PolicyRefs.emplace_back(Ref, Owner);
-        return;
-      }
-      auto *Use = Q.getAsType()->getAs<TemplateSpecializationType>();
-      if (!Use)
-        return;
-      auto *TD = Use->getTemplateName().getAsTemplateDecl();
-      if (!TD)
-        return;
-      auto Args = Use->template_arguments();
-      for (unsigned I = 0; I < Args.size(); ++I)
-        if (Args[I].getKind() == TemplateArgument::Type)
-          if (auto From = policySlot(Owner, Args[I].getAsType()))
-            Forwarded.emplace_back(*From, Slot{TD->getCanonicalDecl(), I});
-    }
-
-    void resolvePolicies() {
-      if (PolicyRefs.empty())
-        return;
-      PolicyMap Used;
-      for (auto *Ty : Ctx->getTypes()) {
-        auto *Use = dyn_cast<TemplateSpecializationType>(Ty);
-        if (!Use)
-          continue;
-        auto *TD = Use->getTemplateName().getAsTemplateDecl();
-        if (!TD || !TD->getIdentifier())
-          continue;
-        auto Args = Use->template_arguments();
-        for (unsigned I = 0; I < Args.size(); ++I) {
-          if (Args[I].getKind() != TemplateArgument::Type)
-            continue;
-          auto Type = Args[I].getAsType();
-          if (Type->isDependentType() || !Type->isRecordType())
-            continue;
-          auto &Choices = Used[{TD->getCanonicalDecl(), I}];
-          if (!llvm::is_contained(Choices, Type))
-            Choices.push_back(Type);
-        }
-      }
-      bool Changed;
-      do {
-        Changed = false;
-        for (auto [From, To] : Forwarded)
-          for (auto Type : Used.lookup(From)) {
-            auto &Choices = Used[To];
-            if (!llvm::is_contained(Choices, Type)) {
-              Choices.push_back(Type);
-              Changed = true;
-            }
-          }
-      } while (Changed);
-      for (auto [Ref, Owner] : PolicyRefs)
-        recordPolicies(Ref, Owner, Used);
-    }
-
-    // A policy used by an implementation header can be declared only by
-    // its includer. Resolve the public template's actual default, including
-    // user overrides, before dropping the translation unit.
-    void recordPolicies(const DependentScopeDeclRefExpr *Ref,
-                        const DeclContext *Owner, const PolicyMap &Used) {
-      auto Name = Ref->getDeclName();
-      auto *ID = Name.getAsIdentifierInfo();
-      if (!ID || (ID->getName() != "SafeIntOnOverflow" &&
-                  ID->getName() != "SafeIntOnDivZero"))
-        return;
-      auto Q = Ref->getQualifier();
-      if (Q.getKind() != NestedNameSpecifier::Kind::Type ||
-          !Q.getAsType()->isTemplateTypeParmType())
-        return;
-      const DeclContext *Parent = Ctx->getTranslationUnitDecl();
-      for (StringRef Part : {"msl", "utilities"}) {
-        auto Names = Parent->lookup(&Ctx->Idents.get(Part));
-        if (!Names.isSingleResult())
-          return;
-        Parent = dyn_cast<NamespaceDecl>(*Names.begin());
-        if (!Parent)
-          return;
-      }
-      auto Def = Parent->lookup(&Ctx->Idents.get("SafeInt"));
-      if (!Def.isSingleResult())
-        return;
-      auto *API = dyn_cast<ClassTemplateDecl>(*Def.begin());
-      if (!API || API->getTemplateParameters()->size() != 2)
-        return;
-      auto *P = dyn_cast<TemplateTypeParmDecl>(
-          API->getTemplateParameters()->getParam(1));
-      if (!P || !P->hasDefaultArgument())
-        return;
-      auto T = P->getDefaultArgument().getArgument().getAsType();
-      auto Record = [&](QualType Type) {
-        auto *Policy = Type->getAsCXXRecordDecl();
-        if (!Policy || !(Policy = Policy->getDefinition()))
-          return;
-        for (auto *D : Policy->lookup(Name))
-          if (auto *F = dyn_cast<CXXMethodDecl>(D);
-              F && F->isStatic() && !F->isDeleted() && !F->getNumParams())
-            handleDeclOccurrence(F, unsigned(index::SymbolRole::Reference), {},
-                                 Ref->getLocation(), {});
-      };
-      Record(T);
-      // The non-throwing free functions explicitly supply a policy to
-      // some of the very same helper templates. Follow the specialization
-      // arguments in this TU, not every policy with a matching method.
-      if (auto Key = policySlot(Owner, QualType(Q.getAsType(), 0)))
-        for (auto Type : Used.lookup(*Key))
-          Record(Type);
-    }
-
     // The indexer reports ordinary references, but it cannot emit a USR
     // for an unresolved dependent name. Resolve those on the containing
     // translation unit before discarding it, using Clang's resolver.
-    void recordDependentNames(const Stmt *S, HeuristicResolver &Resolver,
-                              const DeclContext *Owner) {
+    void recordDependentNames(const Stmt *S, HeuristicResolver &Resolver) {
       if (!S)
         return;
       if (auto *Ref = dyn_cast<DependentScopeDeclRefExpr>(S)) {
         auto Loc = Ref->getLocation();
         if (inHeader(Loc) && Ref->getDeclName().isIdentifier()) {
-          collectPolicies(Ref, Owner);
           for (auto *D : Resolver.resolveDeclRefExpr(Ref))
             handleDeclOccurrence(D, unsigned(index::SymbolRole::Reference), {},
                                  Loc, {});
         }
       }
       for (auto *Child : S->children())
-        recordDependentNames(Child, Resolver, Owner);
+        recordDependentNames(Child, Resolver);
     }
 
     bool inHeader(SourceLocation Loc) const {
@@ -2346,7 +2214,6 @@ HeaderBindings collectHeaderBindings(PathRef Header, const ParseInputs &Inputs,
       return true;
     }
     void finish() override {
-      resolvePolicies();
       // Replacement tokens with no binding at the definition can acquire
       // one later. Keep only macros still active at the end of this TU.
       for (auto [Loc, ID] : DeferredMacros)
@@ -2378,7 +2245,7 @@ HeaderBindings collectHeaderBindings(PathRef Header, const ParseInputs &Inputs,
         if (FD && FD->isDependentContext() &&
             FD->doesThisDeclarationHaveABody()) {
           HeuristicResolver Resolver(*Ctx);
-          recordDependentNames(FD->getBody(), Resolver, FD->getDeclContext());
+          recordDependentNames(FD->getBody(), Resolver);
         }
       }
       if (SystemRefs && Entry &&
@@ -2969,6 +2836,39 @@ static StringRef exampleSource(StringRef Header, StringRef Name) {
   };
   if (Header == "eh.h" && Name == "type_info")
     return "#include <typeinfo>\n#include <eh.h>\n";
+  // The same integer helper template dispatches to different specializations
+  // for each width, signedness and error policy. Let Sema select the method
+  // from the public operation, including the non-throwing free functions.
+  if (Header.equals_insensitive("safeint_internal.h") &&
+      Is({"Cast", "Abs", "SafeIntOnOverflow", "SafeIntOnDivZero"}))
+    return R"cpp(
+#include <safeint.h>
+namespace {
+using namespace msl::utilities;
+template<class T, class U> void arithmetic(T x, U y) {
+  T result{};
+  SafeCast(y, result);
+  SafeAdd(x, y, result);
+  SafeSubtract(x, y, result);
+  SafeMultiply(x, y, result);
+  SafeDivide(x, y, result);
+  SafeModulus(x, y, result);
+  SafeInt<T> a(x);
+  a += y; a -= y; a *= y; a /= y; a %= y;
+  (void)(y - a);
+  (void)static_cast<U>(a);
+  if constexpr (T(-1) < T(0)) (void)-a;
+}
+template<class T, class... U> void row() {
+  (arithmetic(T{2}, U{1}), ...);
+}
+template<class... T> void matrix() { (row<T, T...>(), ...); }
+void instantiate() {
+  matrix<signed char, unsigned char, short, unsigned short,
+         int, unsigned, long long, unsigned long long>();
+}
+}
+)cpp";
   if (Header == "xutility" &&
       Is({"begin", "end", "rbegin", "rend", "data", "size", "empty",
           "_Verify_range", "_Seek_to"}))
@@ -3049,7 +2949,14 @@ static void examples(std::list<int>& l, std::forward_list<int>& f,
   std::_Adl_verify_range(q,q);
 }
 )cpp";
-  if (Header == "ranges" && Is({"begin", "end", "size", "_Val", "_Value"}))
+  if (Header == "algorithm" && Name == "begin")
+    return R"cpp(
+#include <algorithm>
+static void examples(int* first, int* last) {
+  std::ranges::sort(first, last);
+}
+)cpp";
+  if (Header == "ranges" && Is({"begin", "end", "size", "base", "_Val", "_Value"}))
     return R"cpp(
 #include <ranges>
 #include <vector>
@@ -3062,6 +2969,11 @@ static void examples(std::list<int>& l, std::vector<int>& v) {
   auto w = r | std::views::join_with(0); auto k = w.begin(); ++k;
   std::views::zip(v,l).begin();
   std::views::zip(v,v).end();
+#ifdef __cpp_lib_ranges_chunk_by
+  auto groups = v | std::views::chunk_by(std::less<>{});
+  auto last = groups.end();
+  --last;
+#endif
 #ifdef __cpp_lib_ranges_repeat
   std::views::repeat(1) | std::views::take(2);
   std::views::repeat(1, 3) | std::views::take(2);
@@ -3079,7 +2991,12 @@ static void examples(std::list<int>& l, std::vector<int>& v) {
 #include <unordered_map>
 #include <execution>
 #include <numeric>
+struct compare : std::less<int> {
+  friend void swap(compare&, compare&) noexcept(false) {}
+};
 static void examples(std::deque<int> a) {
+  std::flat_set<int, compare> first_set, second_set;
+  first_set.swap(second_set);
   std::unordered_map<int,int> first, second(first);
   std::exclusive_scan(std::execution::par, a.begin(), a.end(), a.begin(), 0);
   std::sort(std::execution::par, a.begin(), a.end());
@@ -3182,7 +3099,8 @@ static void examples(std::shared_mutex& m, std::condition_variable_any& cv,
   std::scoped_lock guard(m); cv.wait(lock);
 }
 )cpp";
-  if (Header == "execution" && Is({"_Team", "_Process_chunk", "fetch_add"}))
+  if (Header == "execution" &&
+      Is({"_Team", "_Process_chunk", "fetch_add", "compare_exchange_weak"}))
     return R"cpp(
 #include <execution>
 #include <numeric>
@@ -3192,6 +3110,7 @@ static void examples(int *a, int *b) {
   std::inclusive_scan(std::execution::par, a, b, a);
   std::for_each(std::execution::par, a, b, [](int& x){++x;});
   std::find(std::execution::par, a, b, 0);
+  std::find_end(std::execution::par, a, b, a, b);
   std::count(std::execution::par, a, b, 0);
 }
 )cpp";
@@ -3285,7 +3204,7 @@ static void arrive(std::barrier<>& b) {
 #include <stop_token>
 static void examples(std::stop_token& t) { std::stop_callback c(t, []{}); }
 )cpp";
-  if (Header == "regex" && Is({"allocate", "deallocate", "_Seek_to",
+  if (Header == "regex" && Is({"allocate", "deallocate", "clear", "_Seek_to",
                                "_First", "_Last", "_Allocated", "_Begin",
                                "_End", "_Next", "_Pos"}))
     return R"cpp(
@@ -3683,6 +3602,63 @@ static std::vector<LocatedSymbol> annotationTargets(ParsedAST &AST,
 static std::vector<LocatedSymbol>
 libraryRequirement(ParsedAST &AST, const SpelledWord &W);
 
+// Even when a CRT wrapper is disabled, its secure API parameter names the
+// size-taking function, not the array-reference overload generated by another
+// macro. Require a single identifier at that parameter in the active macro.
+static bool secureAPIArgument(ParsedAST &AST, const SpelledWord &W) {
+  if (!W.SpelledToken || W.ExpandedToken)
+    return false;
+  auto &PP = AST.getPreprocessor();
+  for (auto E : AST.getTokens().expansionsOverlapping({W.SpelledToken, 1})) {
+    auto Tokens = E.Spelled;
+    if (Tokens.size() < 4 || Tokens[1].kind() != tok::l_paren)
+      continue;
+    auto M = locateMacroAt(Tokens.front(), PP);
+    if (!M || !M->Info->isFunctionLike())
+      continue;
+    int Param = M->Info->getParameterNum(PP.getIdentifierInfo("_SecureFuncName"));
+    if (Param < 0)
+      continue;
+    unsigned Depth = 0;
+    for (size_t I = 2; I + 1 < Tokens.size(); ++I) {
+      if (Tokens[I].location() == W.Location)
+        return !Depth && !Param &&
+               (I == 2 || Tokens[I - 1].kind() == tok::comma) &&
+               (Tokens[I + 1].kind() == tok::comma ||
+                Tokens[I + 1].kind() == tok::r_paren);
+      if (Tokens[I].kind() == tok::l_paren)
+        ++Depth;
+      else if (Tokens[I].kind() == tok::r_paren && Depth)
+        --Depth;
+      else if (!Depth && Tokens[I].kind() == tok::comma)
+        --Param;
+    }
+  }
+  return false;
+}
+
+static std::optional<LocatedSymbol> localCRTFunction(ParsedAST &AST,
+                                                     StringRef Name) {
+  auto &Ctx = AST.getASTContext();
+  auto &SM = Ctx.getSourceManager();
+  auto *ID = AST.getPreprocessor().getIdentifierInfo(Name);
+  const FunctionDecl *API = nullptr;
+  for (auto *D : Ctx.getTranslationUnitDecl()->lookup(ID)) {
+    auto *F = dyn_cast<FunctionDecl>(D);
+    if (!F || F->isImplicit() || F->isInvalidDecl() ||
+        F->getDescribedFunctionTemplate() || !F->getLocation().isFileID() ||
+        !SM.isWrittenInMainFile(F->getLocation()))
+      continue;
+    if (API && F->getCanonicalDecl() != API->getCanonicalDecl())
+      return std::nullopt;
+    API = F;
+  }
+  if (API)
+    if (auto L = makeLocation(Ctx, API->getLocation(), AST.tuPath()))
+      return LocatedSymbol{Name.str(), *L, std::nullopt, getSymbolID(API)};
+  return std::nullopt;
+}
+
 std::vector<LocatedSymbol>
 locateSDKReferent(ParsedAST &AST, const ParseInputs &Inputs, Position Pos) {
   if (!AST.getLangOpts().MSVCCompat || Inputs.CompileCommand.Heuristic.empty())
@@ -3740,6 +3716,9 @@ locateSDKReferent(ParsedAST &AST, const ParseInputs &Inputs, Position Pos) {
     }
     if (Word && !Word->ExpandedToken && Word->LikelyIdentifier &&
         Name.equals_insensitive("tchar.h") && Word->SpelledToken) {
+      if (systemHeader(AST) && secureAPIArgument(AST, *Word))
+        if (auto API = localCRTFunction(AST, Word->Text))
+          return {std::move(*API)};
       if (!AST.SDKBindings)
         AST.SDKBindings =
             std::make_unique<HeaderBindings>(crtMacroAliases(AST, Inputs));
@@ -3830,6 +3809,27 @@ locateSDKReferent(ParsedAST &AST, const ParseInputs &Inputs, Position Pos) {
         return {*Record};
       }
     return {};
+  }
+  // Keep actual instantiations separate from the indexer's broader lookup.
+  // A template parameter slot alone cannot distinguish the specializations
+  // selected by the two directions of a non-commutative operation.
+  if (Fragment && Name.equals_insensitive("safeint_internal.h") &&
+      AST.getLangOpts().CPlusPlus17 && systemHeader(AST)) {
+    auto Loc = sourceLocationInMainFile(AST.getSourceManager(), Pos);
+    if (!Loc)
+      llvm::consumeError(Loc.takeError());
+    else if (auto *Tok = syntax::spelledIdentifierTouching(*Loc, AST.getTokens())) {
+      auto Code = exampleSource(Name, Tok->text(AST.getSourceManager()));
+      if (!Code.empty()) {
+        auto &Examples = AST.SDKBindings->Alternate;
+        if (!Examples) {
+          Examples = std::make_unique<HeaderBindings>();
+          instantiateExamples(AST, Inputs, Code, *Examples);
+        }
+        if (auto Found = Examples->lookup(Pos); !Found.empty())
+          return Found;
+      }
+    }
   }
   return AST.SDKBindings->lookup(Pos);
 }
@@ -5328,6 +5328,8 @@ static std::vector<LocatedSymbol> libraryRequirement(ParsedAST &AST,
       (T[-2].text(SM).ends_with("_DEPRECATE") ||
        T[-2].text(SM).ends_with("_DEPRECATE_MEMORY")) &&
       systemHeader(AST) && isDiscardedArgument(W, AST)) {
+    if (auto API = localCRTFunction(AST, W.Text))
+      return {std::move(*API)};
     auto Api = Lib.CFunctions.find(W.Text);
     if (Api != Lib.CFunctions.end())
       return {Api->second};
@@ -7415,7 +7417,7 @@ visibleMemberCandidates(ParsedAST &AST, const SpelledWord &W, bool Discarded,
   // observed argument count, and keep the concrete candidates already found.
   if (AST.Library && Invocation && !Best.empty() &&
       (W.Text == "allocate" || W.Text == "deallocate") &&
-      (!Base || Base->getType()->isDependentType())) {
+      Base && Base->getType()->isDependentType()) {
     auto Models = AST.Library->Models.find(W.Text);
     if (Models != AST.Library->Models.end()) {
       for (const auto &M : Models->second) {
