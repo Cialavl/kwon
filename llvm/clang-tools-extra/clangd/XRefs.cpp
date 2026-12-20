@@ -34,6 +34,7 @@
 #include "clang/AST/Attrs.inc"
 #include "clang/AST/Decl.h"
 #include "clang/AST/DeclCXX.h"
+#include "clang/AST/DeclFriend.h"
 #include "clang/AST/DeclObjC.h"
 #include "clang/AST/DeclTemplate.h"
 #include "clang/AST/DeclVisitor.h"
@@ -842,6 +843,141 @@ static void narrowIndexedGet(
     llvm::erase_if(Candidates, [&](const auto &C) { return !Exact(C); });
 }
 
+// Keep the alternatives in a dependent std::conditional_t. Desugaring it
+// first erases the two useful types in favor of a dependent ::type.
+static bool conditionalBranches(QualType T,
+                                llvm::function_ref<void(QualType)> Visit) {
+  const auto *S = T.isNull() ? nullptr : T->getAs<TemplateSpecializationType>();
+  auto *Alias = S && S->isTypeAlias() ? S->getTemplateName().getAsTemplateDecl()
+                                      : nullptr;
+  if (!Alias || !T->isDependentType() || !Alias->isInStdNamespace() ||
+      !Alias->getIdentifier() || Alias->getName() != "conditional_t" ||
+      S->template_arguments().size() != 3)
+    return false;
+  const auto &Condition = S->template_arguments().front();
+  if (Condition.getKind() != TemplateArgument::Expression ||
+      !Condition.getAsExpr()->isValueDependent())
+    return false;
+  for (const auto &A : S->template_arguments().drop_front())
+    if (A.getKind() == TemplateArgument::Type &&
+        !conditionalBranches(A.getAsType(), Visit))
+      Visit(A.getAsType());
+  return true;
+}
+
+// Dependent calls defer ADL. For an injected class name we can still inspect
+// its own hidden friends. Do not guess conversions or choose between ties.
+static const FunctionDecl *exactHiddenFriend(const CallExpr &Call,
+                                             ASTContext &Ctx) {
+  auto *L =
+      dyn_cast<UnresolvedLookupExpr>(Call.getCallee()->IgnoreParenImpCasts());
+  if (!L || !L->requiresADL() || L->hasExplicitTemplateArgs() ||
+      L->getQualifier() || !Call.isTypeDependent() ||
+      Call.containsUnexpandedParameterPack() ||
+      llvm::any_of(L->decls(), [](const NamedDecl *D) {
+        return !isa<FunctionTemplateDecl>(D->getUnderlyingDecl());
+      }))
+    return nullptr;
+  const FunctionDecl *Found = nullptr;
+  for (auto *Arg : Call.arguments()) {
+    auto *RD = Arg->getType()->getAsCXXRecordDecl();
+    if (!RD || !RD->isDependentContext() || !(RD = RD->getDefinition()))
+      continue;
+    for (auto *Friend : RD->friends()) {
+      auto *F = dyn_cast_or_null<FunctionDecl>(Friend->getFriendDecl());
+      if (!F || F->getDeclName() != L->getName() || F->isDeleted() ||
+          F->isInvalidDecl() || F->getDescribedFunctionTemplate() ||
+          F->isVariadic() || F->getNumParams() != Call.getNumArgs() ||
+          F->getTrailingRequiresClause())
+        continue;
+      bool Exact = true;
+      for (unsigned I = 0; I != Call.getNumArgs(); ++I) {
+        QualType Param = F->getParamDecl(I)->getType();
+        auto *A = Call.getArg(I);
+        if (isa<PackExpansionExpr>(A) ||
+            F->getParamDecl(I)->isParameterPack() ||
+            !Ctx.hasSameType(Param.getNonReferenceType(), A->getType()) ||
+            (Param->isReferenceType() &&
+             Param->isLValueReferenceType() != A->isLValue())) {
+          Exact = false;
+          break;
+        }
+      }
+      if (!Exact)
+        continue;
+      if (Found && Found->getCanonicalDecl() != F->getCanonicalDecl())
+        return nullptr;
+      Found = F;
+    }
+  }
+  return Found;
+}
+
+// Qualified std::swap does not perform ADL. A pointer or known object family
+// cannot match the array overload or an unrelated container overload.
+// Keep deduction open for forwarding code with unconstrained operands.
+static const FunctionDecl *qualifiedSwap(
+    ParsedAST &AST, const CallExpr &Call,
+    ArrayRef<std::pair<const NamedDecl *, DeclRelationSet>> Candidates) {
+  const auto *L =
+      dyn_cast<UnresolvedLookupExpr>(Call.getCallee()->IgnoreParenImpCasts());
+  if (!L || L->requiresADL() || L->hasExplicitTemplateArgs() ||
+      Call.getNumArgs() != 2 || !L->getName().isIdentifier() ||
+      L->getName().getAsString() != "swap" ||
+      L->getQualifier().getKind() != NestedNameSpecifier::Kind::Namespace ||
+      !L->getQualifier()
+           .getAsNamespaceAndPrefix()
+           .Namespace->getNamespace()
+           ->isStdNamespace())
+    return nullptr;
+
+  const ClassTemplateDecl *Family = nullptr;
+  bool Known = false;
+  for (const Expr *A : Call.arguments()) {
+    QualType T = A->getType().getNonReferenceType();
+    if (T->isDependentType() && !T->isPointerType() && !objectTemplate(T)) {
+      QualType Resolved = AST.getHeuristicResolver()->resolveExprToType(A);
+      if (!Resolved.isNull())
+        T = Resolved.getNonReferenceType();
+    }
+    if (T->isArrayType() || T.isConstQualified() || isa<PackExpansionExpr>(A))
+      return nullptr;
+    if (auto *CT = objectTemplate(T)) {
+      if (Family && Family != CT->getCanonicalDecl())
+        return nullptr;
+      Family = CT->getCanonicalDecl();
+      Known = true;
+    } else if (T->isScalarType() || T->isEnumeralType())
+      Known = true;
+  }
+  if (!Known)
+    return nullptr;
+  const FunctionDecl *Generic = nullptr;
+  for (const auto &C : Candidates) {
+    auto *F = C.first->getUnderlyingDecl()->getAsFunction();
+    if (!F || !F->isInStdNamespace() || F->getNumParams() != 2)
+      continue;
+    QualType P = F->getParamDecl(0)->getType();
+    if (P->isLValueReferenceType() &&
+        P.getNonReferenceType()->isTemplateTypeParmType() &&
+        AST.getASTContext().hasSameType(P, F->getParamDecl(1)->getType())) {
+      if (Generic && F->getCanonicalDecl() != Generic->getCanonicalDecl())
+        return nullptr;
+      Generic = F;
+    } else if (!P.getNonReferenceType()->isArrayType()) {
+      auto *CT = objectTemplate(P);
+      // A non-template overload such as swap(thread&, thread&) cannot
+      // accept pointers or a specialization of a different class template.
+      if (!CT && P.getNonReferenceType()->isRecordType() &&
+          !P->isDependentType())
+        continue;
+      if (!CT || CT->getCanonicalDecl() == Family)
+        return nullptr;
+    }
+  }
+  return Generic;
+}
+
 static bool possibleCallee(const NamedDecl &D, const CallExpr &Call,
                            const SelectionTree::Node *N, ParsedAST &AST) {
   const auto *FD = D.getUnderlyingDecl()->getAsFunction();
@@ -1127,6 +1263,11 @@ locateASTReferent(SourceLocation CurLoc, const syntax::Token *TouchedIdentifier,
     if (Call && E && Call->getCallee()->IgnoreParenImpCasts() == E &&
         isa<OverloadExpr, CXXDependentScopeMemberExpr,
             DependentScopeDeclRefExpr>(E)) {
+      if (systemHeader(AST))
+        if (const auto *Friend = exactHiddenFriend(*Call, AST.getASTContext())) {
+          AddResultDecl(Friend);
+          return Result;
+        }
       // A dependent return type or a non-deduced self parameter can
       // leave ordinary lookup empty. Recover only an actual cv overload
       // pair from the written receiver, before the index falls back to names.
@@ -1152,6 +1293,58 @@ locateASTReferent(SourceLocation CurLoc, const syntax::Token *TouchedIdentifier,
               }
             }
         }
+      // A dependent field may hold one of several different record types.
+      // Resolve the member within each branch before using any name index.
+      if (auto *M = dyn_cast<CXXDependentScopeMemberExpr>(E);
+          M && Candidates.empty() && !M->isImplicitAccess() && !M->isArrow() &&
+          systemHeader(AST)) {
+        auto *Resolver = AST.getHeuristicResolver();
+        conditionalBranches(
+            Resolver->resolveExprToType(M->getBase()), [&](QualType Branch) {
+              auto *RD = dyn_cast_or_null<CXXRecordDecl>(
+                  Resolver->resolveTypeToTagDecl(Branch));
+              if (RD && (RD = RD->getDefinition()))
+                for (auto *D : RD->lookup(M->getMember()))
+                  if (D->getAsFunction() && !D->isInvalidDecl() &&
+                      !D->isImplicit())
+                    Candidates.emplace_back(D, DeclRelationSet{});
+            });
+      }
+      // Even in a dependent formatter<C<T>, CharT>, the outer template C
+      // is fixed. A formatter for a pointer, scalar or another string family
+      // cannot provide a competing member. Keep every matching overload.
+      if (auto *M = dyn_cast<CXXDependentScopeMemberExpr>(E);
+          M && !M->isImplicitAccess() && !M->isArrow() && systemHeader(AST) &&
+          Candidates.size() > 1) {
+        auto Type = M->getBase()->getType().getNonReferenceType();
+        auto *CT = objectTemplate(Type);
+        auto *Spec = Type->getAs<TemplateSpecializationType>();
+        if (CT && CT->isInStdNamespace() && CT->getIdentifier() &&
+            CT->getName() == "formatter" && Spec &&
+            !Spec->template_arguments().empty() &&
+            Spec->template_arguments().front().getKind() ==
+                TemplateArgument::Type)
+          if (auto *Family = objectTemplate(
+                  Spec->template_arguments().front().getAsType())) {
+            auto Matches = [&](const auto &C) {
+              auto *Part = dyn_cast<ClassTemplatePartialSpecializationDecl>(
+                  C.first->getDeclContext());
+              if (!Part ||
+                  Part->getSpecializedTemplate()->getCanonicalDecl() !=
+                      CT->getCanonicalDecl() ||
+                  Part->getTemplateArgs()[0].getKind() !=
+                      TemplateArgument::Type)
+                return false;
+              auto *Other =
+                  objectTemplate(Part->getTemplateArgs()[0].getAsType());
+              return Other &&
+                     Other->getCanonicalDecl() == Family->getCanonicalDecl();
+            };
+            if (llvm::any_of(Candidates, Matches))
+              llvm::erase_if(Candidates,
+                             [&](const auto &C) { return !Matches(C); });
+          }
+      }
       llvm::erase_if(Candidates, [&](const auto &Item) {
         return !possibleCallee(*Item.first, *Call, N, AST);
       });
@@ -1179,8 +1372,12 @@ locateASTReferent(SourceLocation CurLoc, const syntax::Token *TouchedIdentifier,
           if (API)
             Candidates.emplace_back(API, DeclRelationSet{});
         }
-      if (Candidates.size() > 1)
+      if (Candidates.size() > 1) {
+        if (systemHeader(AST))
+          if (auto *Generic = qualifiedSwap(AST, *Call, Candidates))
+            Candidates.assign(1, {Generic, DeclRelationSet{}});
         narrowIndexedGet(*Call, Candidates);
+      }
       if (Candidates.size() == 2)
         if (auto *Drop = inferiorAccessor(Candidates[0].first,
                                           Candidates[1].first, N, *Call, AST))
@@ -1406,7 +1603,10 @@ locateASTReferent(SourceLocation CurLoc, const syntax::Token *TouchedIdentifier,
     DeclarationName MemberName;
     bool SameLoc = false;
     if (auto *M = Node ? Node->ASTNode.get<MemberExpr>() : nullptr) {
-      Receiver = M->getBase();
+      // An unqualified reference to a member of the current instantiation
+      // cannot select a sibling specialization's implementation.
+      if (!M->isImplicitAccess())
+        Receiver = M->getBase();
       MemberName = M->getMemberDecl()->getDeclName();
       SameLoc = M->getMemberLoc() == TouchedIdentifier->location();
     } else if (auto *M = Node
@@ -1461,6 +1661,24 @@ locateASTReferent(SourceLocation CurLoc, const syntax::Token *TouchedIdentifier,
           auto AddFrom = [&](const CXXRecordDecl *RD) {
             if (!RD)
               return;
+            // Do not add a partial specialization whose first argument is
+            // structurally incompatible with the written receiver.
+            if (auto *S = dyn_cast<ClassTemplateSpecializationDecl>(RD);
+                S && Spec && !Spec->template_arguments().empty() &&
+                S->getTemplateArgs().size()) {
+              auto &Actual = Spec->template_arguments().front();
+              auto &Pattern = S->getTemplateArgs()[0];
+              if (Actual.getKind() == TemplateArgument::Type &&
+                  Pattern.getKind() == TemplateArgument::Type) {
+                QualType A = Actual.getAsType(), P = Pattern.getAsType();
+                auto *AC = objectTemplate(A), *PC = objectTemplate(P);
+                if ((AC && PC &&
+                     AC->getCanonicalDecl() != PC->getCanonicalDecl()) ||
+                    (AC && (P->isBuiltinType() || P->isPointerType() ||
+                            P->isArrayType())))
+                  return;
+              }
+            }
             const auto *Def = RD->getDefinition();
             if (!Def)
               return;
@@ -1632,6 +1850,13 @@ locateASTReferent(SourceLocation CurLoc, const syntax::Token *TouchedIdentifier,
                 if (BT.isNull())
                   continue;
                 auto *BSpec = BT->getAs<TemplateSpecializationType>();
+                // A dependent conditional base can inherit the named static
+                // operation from either branch, including nested conditionals.
+                if (BSpec && BSpec->isTypeAlias())
+                  conditionalBranches(BT, [&](QualType T) {
+                    if (auto *BRD = T->getAsCXXRecordDecl())
+                      Self(Self, BRD);
+                  });
                 if (BSpec && !BSpec->isTypeAlias()) {
                   auto *BCT = dyn_cast_or_null<ClassTemplateDecl>(
                       BSpec->getTemplateName().getAsTemplateDecl());
@@ -1689,6 +1914,14 @@ locateASTReferent(SourceLocation CurLoc, const syntax::Token *TouchedIdentifier,
     llvm::erase_if(Result, [&](const LocatedSymbol &S) {
       return llvm::is_contained(MismatchedAliasNames, StringRef(S.Name));
     });
+  // Constrained partial specializations may share an index key. An alias
+  // in such a record is already its own definition, with no out-of-line
+  // implementation for the index to supply.
+  if (Candidates.size() == 1 && Result.size() == 1 &&
+      isa<TypedefNameDecl>(Candidates.front().first) &&
+      isa<ClassTemplatePartialSpecializationDecl>(
+          Candidates.front().first->getDeclContext()))
+    return Result;
   enhanceLocatedSymbolsFromIndex(Result, Index, MainFilePath);
 
   // The canonical namespace block can be in a distant header. Prefer
@@ -2836,6 +3069,95 @@ static StringRef exampleSource(StringRef Header, StringRef Name) {
   };
   if (Header == "eh.h" && Name == "type_info")
     return "#include <typeinfo>\n#include <eh.h>\n";
+  if ((Header == "xstring" && Is({"assign", "insert", "swap"})) ||
+      (Header == "sstream" && Name == "assign") ||
+      (Header == "filesystem" && Is({"assign", "_Unwrapped"})))
+    return R"cpp(
+#include <string>
+#include <sstream>
+#include <filesystem>
+#include <memory_resource>
+static void examples(std::string& a, std::string& b, std::string_view v,
+                     std::stringstream& s, std::filesystem::path& p,
+                     std::pmr::string& x, std::pmr::string& y) {
+  a = v; a = "x"; a = {'x'}; a.assign({'a'}); a.insert(a.begin(), {'t'});
+  a.assign(v, 0, 1); a.insert(0, v, 0, 1);
+  a.insert(a.begin(), 'y'); a.insert(a.begin(), 1, 'y');
+  (void)(a + std::move(b)); (void)("ab" + std::move(b));
+  (void)('c' + std::move(b));
+  x = std::move(y);
+  a.swap(b);
+  std::pmr::string z(std::move(x), y.get_allocator());
+  (void)s.str(); (void)s.str(std::allocator<char>{}); (void)std::move(s).str();
+  auto iter = p.begin(); ++iter; --iter;
+  // Exercise the rvalue overload as well as the const iterator wrapper.
+  (void)std::move(iter)._Unwrapped();
+}
+)cpp";
+  if (Header == "chrono" && Name == "abs")
+    return R"cpp(
+#include <chrono>
+#include <format>
+static void examples(std::chrono::seconds s) { (void)std::format("{:%j}", s); }
+)cpp";
+  if ((Header == "xlocnum" || Header == "xlocmon" || Header == "xlocbuf") &&
+      Is({"assign", "insert"}))
+    return R"cpp(
+#include <locale>
+#include <codecvt>
+template class std::num_put<char>;
+template class std::money_put<char>;
+template class std::wbuffer_convert<std::codecvt_utf8<wchar_t>>;
+)cpp";
+  if (Name == "swap" && (Header == "xtree" || Header == "list" ||
+                         Header == "deque"))
+    return R"cpp(
+#include <set>
+#include <list>
+#include <deque>
+static void examples(std::set<int>& a, std::list<int>& b, std::deque<int>& c) {
+  std::set<int> d; a.swap(d); a.erase(a.begin());
+  std::list<int> e; b.swap(e);
+  std::deque<int> f; c.swap(f);
+}
+)cpp";
+  if (Name == "swap" && Header == "complex")
+    return R"cpp(
+#include <complex>
+static void examples(std::complex<double> v) { (void)std::log(v); (void)std::sqrt(v); }
+)cpp";
+  if (Name == "swap" && (Header == "ios" || Header == "__msvc_filebuf.hpp"))
+    return R"cpp(
+#include <fstream>
+static void examples(std::fstream& a, std::fstream& b) { a.swap(b); }
+)cpp";
+  if (Header == "queue" && Name == "insert")
+    return R"cpp(
+#include <queue>
+#include <deque>
+template<class T, class C> static void examples(T* first, T* last, C& v) {
+  using Q = std::priority_queue<T, C>;
+  std::allocator<T> alloc;
+  Q a(first, last, {}, v), b(first, last, {}, std::move(v));
+  Q c(first, last, {}, v, alloc), d(first, last, {}, std::move(v), alloc);
+}
+template void examples(int*, int*, std::vector<int>&);
+template void examples(bool*, bool*, std::vector<bool>&);
+template void examples(int*, int*, std::deque<int>&);
+)cpp";
+  if (Header.equals_insensitive("ppltasks.h") && Is({"swap", "insert"}))
+    return R"cpp(
+#include <ppltasks.h>
+static void examples() {
+  using namespace concurrency;
+  std::vector<task<std::vector<int>>> a;
+  std::vector<task<std::vector<bool>>> b;
+  (void)when_all(a.begin(), a.end());
+  (void)when_all(b.begin(), b.end());
+  (void)(task<int>{} && task<std::vector<int>>{});
+  (void)(task<bool>{} && task<std::vector<bool>>{});
+}
+)cpp";
   // The same integer helper template dispatches to different specializations
   // for each width, signedness and error policy. Let Sema select the method
   // from the public operation, including the non-throwing free functions.
@@ -2974,6 +3296,10 @@ static void examples(std::list<int>& l, std::vector<int>& v) {
   auto last = groups.end();
   --last;
 #endif
+#ifdef __cpp_lib_ranges_zip
+  auto adjacent = v | std::views::adjacent_transform<2>(std::plus<>{});
+  (void)std::move(adjacent).base();
+#endif
 #ifdef __cpp_lib_ranges_repeat
   std::views::repeat(1) | std::views::take(2);
   std::views::repeat(1, 3) | std::views::take(2);
@@ -2981,9 +3307,10 @@ static void examples(std::list<int>& l, std::vector<int>& v) {
 #endif
 }
 )cpp";
-  if ((Header == "flat_set" || Header == "flat_map" || Header == "vector") &&
-      Is({"begin", "end", "empty", "clear", "deallocate", "size", "erase",
-          "insert"}))
+  if (((Header == "flat_set" || Header == "flat_map" || Header == "vector") &&
+       Is({"begin", "end", "empty", "clear", "deallocate", "size", "erase",
+           "insert"})) ||
+      (Header == "vector" && Is({"assign", "swap"})))
     return R"cpp(
 #include <flat_set>
 #include <flat_map>
@@ -2995,6 +3322,14 @@ struct compare : std::less<int> {
   friend void swap(compare&, compare&) noexcept(false) {}
 };
 static void examples(std::deque<int> a) {
+  bool bits[2]{};
+  std::vector<bool> flags(bits, bits + 2), init{true, false};
+  flags = {true};
+  flags.assign({true});
+  flags.assign(bits, bits + 2);
+  flags.insert(flags.begin(), {true, false});
+  flags.emplace(flags.end(), true);
+  flags.push_back(false);
   std::flat_set<int, compare> first_set, second_set;
   first_set.swap(second_set);
   std::unordered_map<int,int> first, second(first);
@@ -3002,6 +3337,7 @@ static void examples(std::deque<int> a) {
   std::sort(std::execution::par, a.begin(), a.end());
   std::flat_set<int,std::less<int>,std::deque<int>> s(a);
   std::flat_set<int> v;
+  flags.swap(init);
   (void)(v == v); (void)(v <=> v);
   (void)(s == s); (void)(s <=> s);
   v.insert(a.begin(), a.end());
@@ -3016,7 +3352,7 @@ static void examples(std::deque<int> a) {
 }
 static void requirements(std::deque<int>& c) { c.end(); }
 )cpp";
-  if (Header == "random" && Name == "seed")
+  if (Header == "random" && Is({"seed", "abs", "assign"}))
     return R"cpp(
 #include <random>
 static void examples(std::discard_block_engine<std::minstd_rand,4,2>& a,
@@ -3024,6 +3360,15 @@ static void examples(std::discard_block_engine<std::minstd_rand,4,2>& a,
                      std::seed_seq& seq) {
   a.seed(1); a.seed(seq); b.seed(1); b.seed(seq);
 }
+template<class T> void distributions(std::mt19937& e) {
+  auto weight = [](T x) { return x; };
+  std::piecewise_constant_distribution<T> c({0,1,2}, weight);
+  std::piecewise_linear_distribution<T> l({0,1,2}, weight);
+  (void)std::normal_distribution<T>{}(e);
+}
+template void distributions<float>(std::mt19937&);
+template void distributions<double>(std::mt19937&);
+template void distributions<long double>(std::mt19937&);
 )cpp";
   if (Header == "atomic" &&
       Is({"fetch_add", "fetch_sub", "_Storage", "load"}))
@@ -3059,6 +3404,7 @@ template void add<long long>(std::atomic<long long>*);
 template void add<float>(std::atomic<float>*);
 template void add<double>(std::atomic<double>*);
 template void add<long double>(std::atomic<long double>*);
+template void add<int*>(std::atomic<int*>*);
 static void wait_and_increment(std::atomic<char>& a, std::atomic<short>& b,
                                std::atomic<int>& c, std::atomic<long long>& d) {
   a.wait(0); b.wait(0); c.wait(0); d.wait(0);
@@ -3068,7 +3414,7 @@ static void wait_and_increment(std::atomic<char>& a, std::atomic<short>& b,
   // A bucket stores list iterators in a vector. Walking these public
   // operations lets Sema follow the allocator's rebound types all the way
   // through subscripts, dependent aliases and member access.
-  if ((Header == "xhash" && Is({"_Ptr", "_Myfirst", "_Next", "_Mysize"})) ||
+  if ((Header == "xhash" && Is({"_Ptr", "_Myfirst", "_Next", "_Mysize", "swap"})) ||
       (Header == "unordered_map" && Name == "_Mypair"))
     return R"cpp(
 #include <unordered_map>
@@ -3087,6 +3433,7 @@ static void buckets(std::unordered_map<int, int>& m,
   m.erase(m.begin(), m.end()); m.clear();
   m.emplace(0, 0); m.erase(0); m.merge(many);
   std::unordered_map<int,int> copy(m); m.merge(copy);
+  m.swap(copy);
 }
 )cpp";
   if ((Header == "mutex" || Header == "condition_variable") &&
@@ -3100,7 +3447,8 @@ static void examples(std::shared_mutex& m, std::condition_variable_any& cv,
 }
 )cpp";
   if (Header == "execution" &&
-      Is({"_Team", "_Process_chunk", "fetch_add", "compare_exchange_weak"}))
+      Is({"_Team", "_Process_chunk", "fetch_add", "compare_exchange_weak",
+          "clear"}))
     return R"cpp(
 #include <execution>
 #include <numeric>
@@ -3108,16 +3456,25 @@ static void examples(std::shared_mutex& m, std::condition_variable_any& cv,
 static void examples(int *a, int *b) {
   std::exclusive_scan(std::execution::par, a, b, a, 0);
   std::inclusive_scan(std::execution::par, a, b, a);
+  // Also cover the non-reusable destination buffer, which must expose
+  // contiguous storage for the intermediate results.
+  auto p = std::execution::par;
+  long long* out = nullptr;
+  auto f = [](int n) { return n + 1; };
+  std::exclusive_scan(p, a, b, out, 0);
+  std::inclusive_scan(p, a, b, out, std::plus<>{}, 0);
+  std::transform_exclusive_scan(p, a, b, out, 0, std::plus<>{}, f);
+  std::transform_inclusive_scan(p, a, b, out, std::plus<>{}, f, 0);
   std::for_each(std::execution::par, a, b, [](int& x){++x;});
   std::find(std::execution::par, a, b, 0);
   std::find_end(std::execution::par, a, b, a, b);
   std::count(std::execution::par, a, b, 0);
 }
 )cpp";
-  if ((Header == "memory" && Is({"_Value", "load", "store"})) ||
+  if ((Header == "memory" && Is({"_Value", "load", "store", "get", "reset"})) ||
       ((Header == "xmemory" || Header == "memory") &&
        Is({"_Storage", "_Get_ptr", "allocate", "deallocate", "_Tidy",
-           "_Tidy_deallocate", "reset",
+           "_Tidy_deallocate",
            "max_size", "construct", "select_on_container_copy_construction"})))
     return R"cpp(
 #include <memory_resource>
@@ -3156,6 +3513,16 @@ static void examples(std::pmr::polymorphic_allocator<int> a) {
   std::allocate_shared_for_overwrite<int>(a);
   std::allocate_shared_for_overwrite<int[]>(a, 2);
   std::unique_ptr<int> u; std::out_ptr(u); std::inout_ptr(u);
+  std::unique_ptr<int[]> src;
+  std::unique_ptr<const int[]> dst;
+  dst = std::move(src);
+  // A deleter may select a different pointer type even for the same array.
+  // Keep both legal reset paths when projecting the same-type assignment.
+  std::unique_ptr<int[]> other;
+  src = std::move(other); src.reset(nullptr);
+  struct D { using pointer = std::nullptr_t; void operator()(pointer) const {} };
+  std::unique_ptr<int[], D> a1, a2;
+  a1 = std::move(a2); a1.reset(nullptr);
   using A = std::scoped_allocator_adaptor<std::allocator<int>>;
   std::allocator_traits<A>::max_size(A{});
   std::deque<int> d(3, 0);
@@ -3163,6 +3530,10 @@ static void examples(std::pmr::polymorphic_allocator<int> a) {
 static void requirements(std::unique_ptr<int>& u,
     const std::scoped_allocator_adaptor<std::allocator<int>>& a) {
   u.reset(static_cast<int*>(nullptr)); a.max_size();
+}
+static void requirements(const std::unique_ptr<int>& p,
+                         const std::unique_ptr<int[]>& q) {
+  (void)p.get(); (void)q.get();
 }
 )cpp";
   if (Header == "__msvc_ranges_to.hpp" && Is({"max_size", "emplace", "insert"}))
@@ -3174,15 +3545,23 @@ static void requirements(std::vector<int>& v, std::deque<int>& d) {
   v.max_size(); d.emplace(d.end(), 0); d.insert(d.end(), 0);
 }
 )cpp";
-  if (Header == "__msvc_ranges_tuple_formatter.hpp" && Is({"parse", "format"}))
+  if (Header == "__msvc_ranges_tuple_formatter.hpp" && Is({"parse", "format", "insert"}))
     return R"cpp(
 #include <format>
 #include <chrono>
+#include <vector>
 static void requirements(std::formatter<std::chrono::year>& f,
                          std::format_context& c, std::format_parse_context& p) {
   f.parse(p); f.format(std::chrono::year(2020), c);
 }
-static void examples(std::chrono::year& y) { std::make_format_args(y); }
+static void examples(std::chrono::year& y, std::string& s) {
+  std::make_format_args(y);
+  std::format_to(std::back_inserter(s), "{}", 1);
+  std::vector<char> v;
+  std::vector<bool> bits;
+  std::format_to(std::back_inserter(v), "{}", 1);
+  std::format_to(std::back_inserter(bits), "{}", 1);
+}
 )cpp";
   if (Header == "pplinterface.h" && Name == "fetch_add")
     return R"cpp(
@@ -3204,7 +3583,7 @@ static void arrive(std::barrier<>& b) {
 #include <stop_token>
 static void examples(std::stop_token& t) { std::stop_callback c(t, []{}); }
 )cpp";
-  if (Header == "regex" && Is({"allocate", "deallocate", "clear", "_Seek_to",
+  if (Header == "regex" && Is({"allocate", "deallocate", "clear", "assign", "_Seek_to",
                                "_First", "_Last", "_Allocated", "_Begin",
                                "_End", "_Next", "_Pos"}))
     return R"cpp(
@@ -3213,12 +3592,13 @@ static void examples(const std::string& s) {
   std::regex re("a+"); std::smatch m; std::regex_search(s, m, re);
 }
 )cpp";
-  if (Header == "stacktrace" && Name == "out")
+  if (Header == "stacktrace" && Is({"out", "swap"}))
     return R"cpp(
 #include <stacktrace>
 #include <format>
 static void examples(std::format_context& c, std::stacktrace& s) {
   std::formatter<std::stacktrace>{}.format(s,c);
+  std::stacktrace other; s.swap(other);
 }
 )cpp";
   if (Header == "xnode_handle.h" && Name == "_Myval")
@@ -3308,6 +3688,12 @@ static void instantiateExamples(ParsedAST &AST, const ParseInputs &Inputs,
     if ((!Model && !Here(L)) || !D || !D->getIdentifier() || D->isImplicit() ||
         D->isInvalidDecl() || !isa<FieldDecl, FunctionDecl, CXXRecordDecl>(D))
       return;
+    // CRT headers can redeclare the selected C function. Follow Clang's
+    // redeclaration chain just as for a direct call in the main AST.
+    if (auto *F = dyn_cast<FunctionDecl>(D); F && F->isExternC() &&
+        !F->getCanonicalDecl()->isImplicit() && !F->getDefinition() &&
+        F->getCanonicalDecl()->getLocation().isValid())
+      D = F->getCanonicalDecl();
     auto Dest = nameLocation(*D, SM);
     if (!Dest.isFileID() || !SM.isInSystemHeader(Dest) || Dest == L)
       return;
@@ -3437,8 +3823,53 @@ static std::vector<LocatedSymbol> exampleTargets(ParsedAST &AST,
   bool ForwardType = Header == "eh.h" && N && N->ASTNode.get<TypeLoc>();
   if (!ForwardType && !Assertion &&
       (!N || !(N->ASTNode.get<CXXDependentScopeMemberExpr>() ||
-               (Header == "atomic" && N->ASTNode.get<UnresolvedMemberExpr>()) ||
+               (N->ASTNode.get<UnresolvedMemberExpr>() &&
+                (Header == "atomic" || Word.Text == "insert" ||
+                 Word.Text == "assign" || Word.Text == "reset")) ||
                N->ASTNode.get<UnresolvedLookupExpr>())))
+    return {};
+  // Do not let a particular allocator's instantiations decide ADL or
+  // reduce vector<T>::swap to one specialization.
+  if (Word.Text == "swap") {
+    if (auto *L = N->ASTNode.get<UnresolvedLookupExpr>()) {
+      if (L->requiresADL() || !L->getQualifier())
+        return {};
+    } else if (Header != "stacktrace" && !Header.equals_insensitive("ppltasks.h"))
+      return {};
+  }
+  // Only a cast to a fixed duration determines the rep. The expression
+  // abs(d.count()) on an arbitrary duration must keep the other overloads.
+  if (Header == "chrono" && Word.Text == "abs") {
+    auto *Call = N->Parent ? N->Parent->ASTNode.get<CallExpr>() : nullptr;
+    auto *Count = Call && Call->getNumArgs() == 1
+                      ? dyn_cast<CallExpr>(Call->getArg(0)->IgnoreParenImpCasts())
+                      : nullptr;
+    auto *Access = Count ? dyn_cast<CXXDependentScopeMemberExpr>(
+                               Count->getCallee()->IgnoreParenImpCasts())
+                         : nullptr;
+    auto *Cast = Access && !Access->isImplicitAccess()
+                     ? dyn_cast<CallExpr>(Access->getBase()->IgnoreParenImpCasts())
+                     : nullptr;
+    auto *Lookup = Cast ? dyn_cast<UnresolvedLookupExpr>(
+                              Cast->getCallee()->IgnoreParenImpCasts())
+                        : nullptr;
+    if (!Lookup || Lookup->getNumTemplateArgs() == 0 ||
+        Lookup->getTemplateArgs()[0].getArgument().isDependent())
+      return {};
+  }
+  // Only this detection trait supplies unique_ptr<T,D> as the receiver.
+  // Never project those get() calls onto unrelated smart pointers.
+  bool StreamPointer = false;
+  if (Header == "memory" && Word.Text == "get") {
+    for (auto *P = N; P; P = P->Parent)
+      if (auto *Part = P->ASTNode.get<ClassTemplatePartialSpecializationDecl>())
+        StreamPointer |= Part->isInStdNamespace() && Part->getIdentifier() &&
+                         Part->getName() == "_Can_stream_unique_ptr";
+    if (!StreamPointer)
+      return {};
+  }
+  if (Header == "memory" && Word.Text == "reset" &&
+      !N->ASTNode.get<UnresolvedMemberExpr>())
     return {};
   if (Header == "atomic" && Word.Text != "fetch_add" &&
       Word.Text != "fetch_sub") {
@@ -3497,6 +3928,7 @@ static void checked(std::vector<int>& v, int* first, int* last) {
     bool Requirement = false;
     for (auto *P = N; P; P = P->Parent)
       Requirement |= P->ASTNode.get<RequiresExpr>() != nullptr;
+    Requirement |= StreamPointer;
     if (Assertion || (M && !M->isImplicitAccess() && Call &&
                       (Requirement || Header == "__msvc_ranges_to.hpp" ||
                        Header == "__msvc_ranges_tuple_formatter.hpp" ||
@@ -3751,6 +4183,9 @@ locateSDKReferent(ParsedAST &AST, const ParseInputs &Inputs, Position Pos) {
       // Comparison friends access the underlying sequence through the
       // derived object. Prefer actual instantiations to arbitrary ranges
       // that merely expose begin/end or an unrelated count insertion.
+      if (Name == "filesystem" && Word->Text == "_Unwrapped")
+        if (auto Bound = exampleTargets(AST, Inputs, *Word, Pos); !Bound.empty())
+          return Bound;
       if (Name == "flat_set" && (Word->Text == "begin" ||
                                  Word->Text == "end" || Word->Text == "size" ||
                                  Word->Text == "erase" || Word->Text == "clear" ||
@@ -4299,6 +4734,7 @@ struct LibraryModel {
   RefQualifierKind ArgumentRef;
   unsigned MinArgs, MaxArgs;
   unsigned StorageBytes;
+  bool SentinelEnd;
 };
 using ModelMap = llvm::StringMap<std::vector<LibraryModel>>;
 
@@ -4626,6 +5062,12 @@ static void indexLibraryModels(ASTContext &Ctx, HeuristicResolver &Resolver,
       else if (Arg->isRValueReferenceType())
         ArgumentRef = RQ_RValue;
     }
+    bool SentinelEnd = false;
+    if (Name == "_Verify_range")
+      if (auto *FD = ND->getAsFunction(); FD && FD->getNumParams() == 2)
+        if (auto *End = objectTemplate(FD->getParamDecl(1)->getType()))
+          SentinelEnd = End->isInStdNamespace() && End->getIdentifier() &&
+                        End->getName() == "move_sentinel";
     if (auto Loc = makeLocation(Ctx, L, SM.getFilename(L)))
       Out[Name].push_back({{Name.str(), *Loc, std::nullopt, getSymbolID(ND)},
                            RD.getName().str(),
@@ -4636,7 +5078,7 @@ static void indexLibraryModels(ASTContext &Ctx, HeuristicResolver &Resolver,
                            ArgumentRef,
                            M ? M->getMinRequiredArguments() : 0,
                            Fixed ? M->getNumParams() : ~0u,
-                           StorageBytes});
+                           StorageBytes, SentinelEnd});
   };
   for (auto *Child : RD.decls()) {
     if (auto *TD = dyn_cast<TemplateDecl>(Child))
@@ -5733,8 +6175,12 @@ static std::vector<LocatedSymbol> libraryRequirement(ParsedAST &AST,
     if (Enclosing && Enclosing->getIdentifier() && Owner == Enclosing->getName() &&
         Is(Name, {"_Unwrapped", "_Seek_to", "_Verify_offset", "_Verify_range"}))
       return false;
+    if (Qualified && Name == "difference_type" && Base == "incrementable_traits")
+      return Owner == Base;
     if (VerifyRange)
-      return N->ASTNode.get<UnresolvedLookupExpr>() && Has(Model::Iterator);
+      return N->ASTNode.get<UnresolvedLookupExpr>() && Has(Model::Iterator) &&
+             !(M.SentinelEnd && Enclosing && Enclosing->getIdentifier() &&
+               Enclosing->getName() == "reverse_iterator");
     if (Base == "this" && Enclosing && Enclosing->getIdentifier() &&
         Enclosing->getName() == "atomic" && Enclosing->isInStdNamespace() &&
         Is(Name, {"load", "store", "exchange", "compare_exchange_strong"}))
@@ -7151,8 +7597,14 @@ visibleMemberCandidates(ParsedAST &AST, const SpelledWord &W, bool Discarded,
     }
     ValueBase = E;
   }
-  const bool BaseIsLValue = ValueBase && ValueBase->isLValue();
-  const bool BaseIsXValue = ValueBase && ValueBase->isXValue();
+  // static_cast<T&&>(arg) may collapse to T& after substitution. Neither
+  // the cv qualification nor the value category is fixed in that case.
+  const auto *Cast = dyn_cast_or_null<CXXStaticCastExpr>(ValueBase);
+  const bool MayCollapse =
+      Cast && Cast->getTypeAsWritten()->isRValueReferenceType() &&
+      Cast->getTypeAsWritten().getNonReferenceType()->isTemplateTypeParmType();
+  const bool BaseIsLValue = ValueBase && ValueBase->isLValue() && !MayCollapse;
+  const bool BaseIsXValue = ValueBase && ValueBase->isXValue() && !MayCollapse;
   // A qualified call with no written object cannot select a non-static member
   // unless an enclosing non-static member function supplies the implicit
   // object. This matters for allocator_traits<...>::deallocate(...).
@@ -7342,7 +7794,7 @@ visibleMemberCandidates(ParsedAST &AST, const SpelledWord &W, bool Discarded,
   // A partial specialization with several constrained overloads can match
   // the same dependent expression. Prefer the primary's declared interface
   // while the actual template argument is unknown.
-  if (Best.size() > 5 && !Receivers.empty()) {
+  if (!MayCollapse && Best.size() > 5 && !Receivers.empty()) {
     SmallVector<const NamedDecl *, 8> Primary;
     for (auto *D : Best) {
       auto *RD = cast<CXXRecordDecl>(D->getDeclContext());
@@ -7352,7 +7804,7 @@ visibleMemberCandidates(ParsedAST &AST, const SpelledWord &W, bool Discarded,
     if (!Primary.empty())
       Best = std::move(Primary);
   }
-  if (Best.size() > 5 && Base && Call && Receivers.empty()) {
+  if (!MayCollapse && Best.size() > 5 && Base && Call && Receivers.empty()) {
     auto T = Base->getType();
     if (Op == tok::arrow && T->isPointerType())
       T = T->getPointeeType();

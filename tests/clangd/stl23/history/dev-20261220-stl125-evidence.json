@@ -1,0 +1,86 @@
+{
+  "snapshot": "fde9992463cb3fed260cd5a7b2a535b6db4f55e10b39e61aacfdd0b687d18539",
+  "libclang": "a74477338747f68a2aa6f1f2c642d6bd60f54c6b91618e84231e25468ee9037e",
+  "extractor": "d8480e8:mkvoc_type_probe/build_std_instances.py#witness",
+  "arguments": [
+    "--driver-mode=cl",
+    "/nologo",
+    "/MT",
+    "/EHsc",
+    "/utf-8",
+    "/permissive-",
+    "/c",
+    "/TP",
+    "/std:c++23preview"
+  ],
+  "probes": {
+    "extras": {
+      "source": "#include <ppltasks.h>\n#include <format>\n#include <queue>\n#include <deque>\nnamespace kwon_sdk { void instantiate() {\nusing namespace concurrency;\ntask<bool> t; task<std::vector<bool>> v; (void)(t && v);\nstd::vector<char> out;\nstd::format_to(std::back_inserter(out), \"{}\", 42);\nbool x[2]{}; std::vector<bool> b;\nusing Q=std::priority_queue<bool>;\nQ a(x,x+2,{},b),d(x,x+2,{},std::move(b)),e(x,x+2,{},b,std::allocator<bool>{}),f(x,x+2,{},std::move(b),std::allocator<bool>{});\n}}",
+      "rows": {
+        "__msvc_ranges_tuple_formatter.hpp:827:15": [
+          "vector:1268:27"
+        ],
+        "ppltasks.h:6385:25": [
+          "vector:3394:27"
+        ],
+        "queue:270:11": [
+          "vector:3403:27"
+        ],
+        "queue:286:11": [
+          "vector:3403:27"
+        ],
+        "queue:346:11": [
+          "vector:3403:27"
+        ],
+        "queue:354:11": [
+          "vector:3403:27"
+        ]
+      }
+    },
+    "allowed": {
+      "source": "#include <format>\n#include <queue>\n#include <deque>\nnamespace kwon_sdk { void instantiate() {\nstd::vector<bool> out;\nstd::format_to(std::back_inserter(out), \"{}\", 42);\nint x[2]{}; std::deque<int> b;\nusing Q=std::priority_queue<int, std::deque<int>>;\nQ a(x,x+2,{},b),d(x,x+2,{},std::move(b)),e(x,x+2,{},b,std::allocator<int>{}),f(x,x+2,{},std::move(b),std::allocator<int>{});\n}}",
+      "rows": {
+        "__msvc_ranges_tuple_formatter.hpp:827:15": [
+          "vector:3403:27"
+        ],
+        "queue:270:11": [
+          "deque:1316:14"
+        ],
+        "queue:286:11": [
+          "deque:1316:14"
+        ],
+        "queue:346:11": [
+          "deque:1316:14"
+        ],
+        "queue:354:11": [
+          "deque:1316:14"
+        ]
+      }
+    },
+    "branches": {
+      "source": "#include <execution>\n#include <algorithm>\n#include <forward_list>\n#include <filesystem>\nnamespace kwon_sdk {\nstruct Fwd {\n using value_type=int;\n using difference_type=std::ptrdiff_t;\n using iterator_category=std::forward_iterator_tag;\n using pointer=int*;\n using reference=int&;\n int* p{};\n int& operator*() const {return *p;}\n Fwd& operator++() {++p;return *this;}\n Fwd operator++(int) {auto c=*this; ++*this;return c;}\n friend bool operator==(Fwd,Fwd)=default;\n int* _Unwrapped()const noexcept {return p;}\n void _Seek_to(int* q) noexcept {p=q;}\n};\nvoid instantiate(){\n int a[2]{};\n auto p = std::execution::par;\n std::forward_list<int> fwd;\n (void)std::find_end(p, Fwd{a}, Fwd{a+2}, a,a+1);\n (void)std::find_end(p, fwd.begin(),fwd.end(),a,a+1);\n std::filesystem::path x;\n (void)x.begin()._Unwrapped();\n}}",
+      "rows": {
+        "execution:1604:69": [
+          "execution:422:9",
+          "execution:484:9"
+        ],
+        "filesystem:1597:31": [
+          "xstring:222:47"
+        ]
+      }
+    }
+  },
+  "redecl": {
+    "source": "#include <chrono>\n#include <format>\nint days_abs(std::chrono::days d){return std::abs(d.count());}",
+    "rows": {
+      "stdlib.h:293:34": [
+        "c:@F@abs",
+        "stdlib.h:293:34"
+      ],
+      "corecrt_math.h:500:38": [
+        "c:@F@abs",
+        "stdlib.h:293:34"
+      ]
+    }
+  }
+}

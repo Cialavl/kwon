@@ -1,0 +1,138 @@
+{
+  "format": 1,
+  "baseline": "714d70f",
+  "snapshot": "dev-20261220-3fa4c35.json",
+  "archive": "fde9992463cb3fed260cd5a7b2a535b6db4f55e10b39e61aacfdd0b687d18539",
+  "rows": "dev-20261220-stl125.jsonl",
+  "sha256": "46b92e86a5fa6b5f2d19afcd1e719481e4ea8d06eaf1ab2e9487809e33f7b2b3",
+  "evidence": "dev-20261220-stl125-evidence.json",
+  "proofSha256": "3f7bec468bec3e182c4ff91d1fd2f242bd70f8014885477f5ae80bc341eb34e7",
+  "source": "74075e6230c04db4fb4467de92330bd6e453aecfa81c8807aada8e17b2c356a7",
+  "fixture": "7e2a01102ce5ade6034895a31eeefbd0be0cc43806f0e20d601672791fdcbb56",
+  "client": "b17e0d6cf6f0a5a8b06160d6a75eb2adf9f4ffd5f12df716f0d53bf3dd555e14",
+  "binary": "796e4ce24c52e3bfbb09e9eda3ab160c7e64b2504f1c2fd82a3c75bd3761ee96",
+  "runner": "26ed430f7f809965b298ffc03e6a78b02e524f64f0f26b33d453e42c003f3d98",
+  "xrefs": "2c6e132ba877dd44c18eafff0396e6d9197c25d76737e9a496b5476a89cf048b",
+  "headers": 39,
+  "positions": 125,
+  "stats": {
+    "originalExact": 119,
+    "withAdditionalProof": 6,
+    "earlier": 754,
+    "returned": 211,
+    "removed": 597,
+    "added": 54,
+    "supplementalTargets": 11
+  },
+  "groups": {
+    "mixed": 110,
+    "partial": 11,
+    "wrong": 4
+  },
+  "checked": {
+    "exact": 125
+  },
+  "runs": {
+    "before4": {
+      "binary": "9a4505f7ee3a54f3ef02a093f7689810a95f8ae21e4f2358a73946bc8ec78fdc",
+      "runner": "439ecd1bbbecb9e68359f862e7b549585b271d5b2833e5ba2107a586472c932a",
+      "total": 4,
+      "counts": {
+        "wrong/forbidden": 4
+      }
+    },
+    "before": {
+      "binary": "9a4505f7ee3a54f3ef02a093f7689810a95f8ae21e4f2358a73946bc8ec78fdc",
+      "runner": "439ecd1bbbecb9e68359f862e7b549585b271d5b2833e5ba2107a586472c932a",
+      "total": 125,
+      "counts": {
+        "wrong/forbidden": 4,
+        "mixed/forbidden": 110,
+        "partial/missing": 11
+      }
+    },
+    "r1": {
+      "binary": "40b8219fd65e146ba5392b9987290b9dd8741594b071932d8ee4d377e47844d5",
+      "runner": "439ecd1bbbecb9e68359f862e7b549585b271d5b2833e5ba2107a586472c932a",
+      "total": 4,
+      "counts": {
+        "wrong/exact": 4
+      }
+    },
+    "trace": {
+      "binary": "9925ebe794e3430f6c9da63925a6ad0ca44ed90c3130f5cc84a2973fd9c98ffa",
+      "runner": "439ecd1bbbecb9e68359f862e7b549585b271d5b2833e5ba2107a586472c932a",
+      "total": 125,
+      "counts": {
+        "wrong/exact": 4,
+        "mixed/forbidden": 110,
+        "partial/exact": 4,
+        "partial/missing": 7
+      }
+    },
+    "r2": {
+      "binary": "671aa2ff0c9b958d6f482afbed0c78e88f7b1d65dc12338440b43d09c748956e",
+      "runner": "439ecd1bbbecb9e68359f862e7b549585b271d5b2833e5ba2107a586472c932a",
+      "total": 125,
+      "counts": {
+        "wrong/exact": 4,
+        "mixed/exact": 64,
+        "mixed/forbidden": 46,
+        "partial/exact": 11
+      }
+    },
+    "r3": {
+      "binary": "52990ffb7e83dfd6dfb41d741f0dc690ec300893591fd0dcaa6c498255291b69",
+      "runner": "439ecd1bbbecb9e68359f862e7b549585b271d5b2833e5ba2107a586472c932a",
+      "total": 125,
+      "counts": {
+        "wrong/exact": 4,
+        "mixed/exact": 103,
+        "mixed/forbidden": 7,
+        "partial/exact": 11
+      }
+    },
+    "r4": {
+      "binary": "f39a3e7c22e6ef6215f9c62648651583a0ffe46e2daa04b1d183c9793e78240b",
+      "runner": "439ecd1bbbecb9e68359f862e7b549585b271d5b2833e5ba2107a586472c932a",
+      "total": 125,
+      "counts": {
+        "wrong/exact": 4,
+        "mixed/exact": 101,
+        "mixed/review": 6,
+        "mixed/missing": 2,
+        "mixed/forbidden": 1,
+        "partial/exact": 11
+      }
+    },
+    "r5": {
+      "binary": "3fa53bbbc65502f92c6374b02f6d3d029f509c9881536cdee39678c6759441a7",
+      "runner": "439ecd1bbbecb9e68359f862e7b549585b271d5b2833e5ba2107a586472c932a",
+      "total": 125,
+      "counts": {
+        "wrong/exact": 4,
+        "mixed/exact": 104,
+        "mixed/review": 6,
+        "partial/exact": 11
+      }
+    },
+    "r6": {
+      "binary": "796e4ce24c52e3bfbb09e9eda3ab160c7e64b2504f1c2fd82a3c75bd3761ee96",
+      "runner": "26ed430f7f809965b298ffc03e6a78b02e524f64f0f26b33d453e42c003f3d98",
+      "total": 125,
+      "counts": {
+        "wrong/exact": 4,
+        "mixed/exact": 110,
+        "partial/exact": 11
+      }
+    },
+    "final4": {
+      "binary": "796e4ce24c52e3bfbb09e9eda3ab160c7e64b2504f1c2fd82a3c75bd3761ee96",
+      "runner": "26ed430f7f809965b298ffc03e6a78b02e524f64f0f26b33d453e42c003f3d98",
+      "total": 4,
+      "counts": {
+        "wrong/exact": 4
+      }
+    }
+  }
+}

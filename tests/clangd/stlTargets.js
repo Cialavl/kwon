@@ -8,14 +8,31 @@ const {base, adapter, exe} = require('./dev');
 const {Clangd, key} = require(path.join(adapter, 'clangd'));
 const {read} = require('./stl23/history/read');
 const {grade} = require('./stlRegression');
-const snapshot = require.resolve('./stl23/history/dev-20261220-ff3263f.json');
-const meta = require(snapshot);
 const plan = require('./stl23/f12-regression.json');
 const checks = new Map(plan.cases.map(t => [t.at, t]));
 const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const diff = (a, b) => a.filter(t => !b.includes(t));
 
-function evaluate(row, actual) {
+function evaluate(row, actual, probes) {
+    if (probes) {
+        // Keep the frozen verdict visible. Require every independently
+        // witnessed target as well, without accepting arbitrary additions.
+        const original = row.positive;
+        const evidence = Object.keys(probes).filter(id => probes[id].rows[row.at]);
+        const expected = [...new Set([...original,
+            ...evidence.flatMap(id => probes[id].rows[row.at])])].sort();
+        const excluded = row.negative || [];
+        assert(!expected.some(t => excluded.includes(t)), row.at);
+        const missing = diff(expected, actual);
+        const extra = diff(actual, expected);
+        const forbidden = actual.filter(t => excluded.includes(t));
+        const status = !actual.length ? 'empty' : forbidden.length ? 'forbidden' :
+            missing.length ? 'missing' : extra.length ? 'review' : 'exact';
+        const originalExact = !diff(original,actual).length && !diff(actual,original).length;
+        return {at:row.at, word:row.word, group:row.result, reason:row.reason,
+            before:row.actual, original, originalExact, evidence, expected, excluded,
+            actual, missing, extra, forbidden, status};
+    }
     const related = row.result === 'inactive';
     // The watch list records observations. A match there only rules out
     // a change and must not promote a name to a verified binding.
@@ -39,8 +56,18 @@ function evaluate(row, actual) {
 }
 
 async function run(vc, ucrt, option) {
-    assert(vc && ucrt && (!option || option === '--related'),
-        'stlTargets.js <MSVC include> <UCRT include> [--related]');
+    const general = option === '--general' || option === '--wrong';
+    assert(vc && ucrt && (!option || option === '--related' || general),
+        'stlTargets.js <MSVC include> <UCRT include> [--related|--wrong|--general]');
+    const snapshot = require.resolve(general ? './stl23/history/dev-20261220-3fa4c35.json' :
+        './stl23/history/dev-20261220-ff3263f.json');
+    const meta = require(snapshot);
+    const proof = general && require.resolve('./stl23/history/dev-20261220-stl125-evidence.json');
+    const evidence = proof && require(proof);
+    if (general) {
+        assert.equal(evidence.snapshot,meta.sha256);
+        assert.equal(evidence.libclang,meta.libclang);
+    }
     const related = option === '--related';
     const root = fs.mkdtempSync(path.join(base, 'dev-stl-targets-'));
     console.log(root);
@@ -54,7 +81,11 @@ async function run(vc, ucrt, option) {
     }
     let total = 0;
     read(snapshot, row => {
-        if (related) {
+        if (general) {
+            if (row.result !== 'wrong' && (option === '--wrong' ||
+                !['mixed','partial'].includes(row.result))) return;
+            assert(row.positive?.length && !row.positive.some(t=>row.negative?.includes(t)), row.at);
+        } else if (related) {
             if (row.result !== 'inactive' || !(row.test || row.fixtures)) return;
         } else if (!['missing', 'wrong', 'model_wrong', 'mixed'].includes(row.result)) return;
         const [name] = row.at.split(':');
@@ -62,7 +93,7 @@ async function run(vc, ucrt, option) {
         groups.get(name).push(row);
         ++total;
     });
-    assert.equal(total, related ? 127 : 662);
+    assert.equal(total, general ? (option === '--wrong' ? 4 : 125) : related ? 127 : 662);
     const file = path.join(root, 'all.cpp');
     fs.writeFileSync(file, plan.includes.map(h => '#include <'+h+'>\r\n').join(''));
     assert.equal(sha(file), meta.current.source);
@@ -75,6 +106,14 @@ async function run(vc, ucrt, option) {
     const report = {binary:sha(exe), snapshot:meta.sha256, source:sha(file),
         fixture:sha(require.resolve('./stl23/f12-regression.json')), runner:sha(__filename),
         client:sha(path.join(adapter,'clangd.js')), total, complete:false, counts:{}, results:[]};
+    const texts = new Map();
+    function headerLines(name) {
+        if (!texts.has(name))
+            texts.set(name,fs.readFileSync(headers.get(name),'utf8')
+                .replace(/^\uFEFF/,'').split(/\r?\n/));
+        return texts.get(name);
+    }
+    if (general) report.evidence = sha(proof);
     const client = new Clangd(exe, {root, directory:root, commands}, chunk => {
         log.write(chunk);
         const lines = (rest + chunk).split('\n');
@@ -114,7 +153,14 @@ async function run(vc, ucrt, option) {
                 const targets = ranges.filter(([h,i,j,u,v]) =>
                     !(name===h && i===+l && j<=+c && (j===+c || u>+l || v>+c)));
                 const actual = [...new Set(targets.map(t=>t.slice(0,3).join(':')))].sort();
-                return {...evaluate(row, actual), ranges};
+                if (general) {
+                    for (const [h,i,j,u,v] of ranges) {
+                        assert(headers.has(h),row.at);
+                        assert.equal(i,u,row.at);
+                        assert.equal(headerLines(h)[i-1].slice(j-1,v-1),row.word,row.at);
+                    }
+                }
+                return {...evaluate(row, actual, evidence?.probes), ranges};
             }
             for (let i=0; i<rows.length; i+=48) {
                 for (const item of await wait(Promise.all(rows.slice(i,i+48).map(query)))) {
@@ -129,6 +175,11 @@ async function run(vc, ucrt, option) {
         assert.equal(sha(exe),report.binary);
         assert.equal(sha(require.resolve('./stl23/f12-regression.json')),report.fixture);
         assert.equal(sha(__filename),report.runner);
+        if (general) {
+            assert.equal(sha(proof),report.evidence);
+            assert.equal(new Set(report.results.map(row => row.at)).size,total);
+            report.originalExact = report.results.filter(row => row.originalExact).length;
+        }
         report.complete = true;
         console.log(report.counts);
         if (report.results.some(r=>!['exact','unchanged'].includes(r.status))) process.exitCode = 1;
