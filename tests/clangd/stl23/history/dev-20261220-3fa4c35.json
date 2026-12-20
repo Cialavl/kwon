@@ -1,0 +1,1003 @@
+{
+ "format": 1,
+ "libclang": "a74477338747f68a2aa6f1f2c642d6bd60f54c6b91618e84231e25468ee9037e",
+ "referenceFlags": [
+  "-x",
+  "c++",
+  "-std=c++23",
+  "-fms-compatibility-version=19.52",
+  "-fms-extensions",
+  "-ferror-limit=60",
+  "-w",
+  "-DNOMINMAX",
+  "-D_MT",
+  "-DNDEBUG",
+  "-D_CRT_SECURE_NO_WARNINGS",
+  "-nobuiltininc"
+ ],
+ "effectiveStandard": "/std:c++23preview",
+ "file": "dev-20261220-3fa4c35.jsonl.gz",
+ "sha256": "fde9992463cb3fed260cd5a7b2a535b6db4f55e10b39e61aacfdd0b687d18539",
+ "content": "f092c0aa11fc7be83af821cb6cefd662b22e0e0ead1d5fd0fcaa414fbf77f157",
+ "current": {
+  "hash": "9a4505f7ee3a54f3ef02a093f7689810a95f8ae21e4f2358a73946bc8ec78fdc",
+  "sdk": "4f275dd499c4709920ad00f45f73e6b19adfbccafbd6b4dace7196ed489706de",
+  "source": "74075e6230c04db4fb4467de92330bd6e453aecfa81c8807aada8e17b2c356a7",
+  "client": "b17e0d6cf6f0a5a8b06160d6a75eb2adf9f4ffd5f12df716f0d53bf3dd555e14",
+  "script": "13decc3519a3cecb718fe34beb044030a6ea54366a3753ce4bdedf2c0048d65d",
+  "digest": "31d57c9f31ed45de529f654f5c8c8b98b705a996742ab8bb2badabee3a7c5374",
+  "positions": 297223,
+  "start": "2026-12-20T09:48:37.092Z",
+  "end": "2026-12-20T09:52:04.847Z"
+ },
+ "compare": {
+  "hash": "ca59dd0effca7530902a1993d104bf2859a2a09c3ea49b092887ebe744adc6d3",
+  "sdk": "4f275dd499c4709920ad00f45f73e6b19adfbccafbd6b4dace7196ed489706de",
+  "source": "74075e6230c04db4fb4467de92330bd6e453aecfa81c8807aada8e17b2c356a7",
+  "client": "b17e0d6cf6f0a5a8b06160d6a75eb2adf9f4ffd5f12df716f0d53bf3dd555e14",
+  "script": "7468a12cf018b82d39aa1cbb1b8f32cc3c6e32dbc7ad438af5f1aea3c1e43d5d",
+  "digest": "31d57c9f31ed45de529f654f5c8c8b98b705a996742ab8bb2badabee3a7c5374",
+  "positions": 297223,
+  "start": "2026-12-20T08:43:53.731Z",
+  "end": "2026-12-20T08:47:41.731Z"
+ },
+ "workspace": "3fa4c35cb5f375ae05db7a03db3e669d90c30ef4",
+ "comparisonCandidate": "ff3263f72f9460c0f2b3fc3680357e02e775ba26",
+ "compiler": "MSVC 14.52.37025 x64",
+ "sdk": "10.0.26100.0",
+ "args": [
+  "/nologo",
+  "/TP",
+  "/std:c++23",
+  "/MT",
+  "/EHsc",
+  "/utf-8",
+  "/permissive-",
+  "/c"
+ ],
+ "aligned": {
+  "files": 272,
+  "sdk": "4f275dd499c4709920ad00f45f73e6b19adfbccafbd6b4dace7196ed489706de",
+  "active": 262,
+  "mainHeaders": 259,
+  "main": 276578,
+  "extra": 20645,
+  "total": 297223,
+  "countForeign": 93984,
+  "groups": {
+   "other": 146535,
+   "template": 59863,
+   "macro": 50282,
+   "overload": 17495,
+   "holdout": 1832,
+   "point": 541,
+   "instantiation": 30
+  },
+  "matchedIds": 3134,
+  "fixtureCount": 650,
+  "externalToPlan": [],
+  "unmatched": [],
+  "moved": [
+   [
+    "type_traits:1303:105",
+    [
+     "xtr1common:32:11"
+    ],
+    287958
+   ],
+   [
+    "variant:297:53",
+    [
+     "xtr1common:32:11"
+    ],
+    289646
+   ],
+   [
+    "variant:299:82",
+    [
+     "xtr1common:32:11"
+    ],
+    289647
+   ],
+   [
+    "variant:301:88",
+    [
+     "xtr1common:32:11"
+    ],
+    289648
+   ]
+  ]
+ },
+ "counts": {
+  "result": {
+   "agree": 270284,
+   "open": 15391,
+   "supported": 7584,
+   "verified": 662,
+   "no_target": 1256,
+   "wrong": 4,
+   "assertion": 1508,
+   "mixed": 110,
+   "model_wrong": 1,
+   "partial": 11,
+   "lexical": 380,
+   "model_mixed": 30,
+   "inactive": 2
+  },
+  "reasons": {
+   "reference": 270648,
+   "symbol_only": 7284,
+   "specialization": 218,
+   "covered_use": 6046,
+   "multiple": 2486,
+   "matching_forward_declaration": 24,
+   "partial_instance": 1324,
+   "aggregate_macro": 530,
+   "single": 4296,
+   "copyable": 1,
+   "builtin_macro": 433,
+   "self_only": 692,
+   "dispatch_fixture": 7,
+   "sibling_alias": 2,
+   "object": 34,
+   "concrete_specialization": 43,
+   "reverse_iterator": 1,
+   "rvalue_base": 1,
+   "builtin_definition": 35,
+   "unresolved": 131,
+   "reverse_iterator_pair": 1,
+   "probe_binding": 146,
+   "issue": 80,
+   "guard": 165,
+   "instance": 155,
+   "namespace": 429,
+   "task_base": 2,
+   "task_list": 2,
+   "vector_iterators": 9,
+   "vector_lvalue": 1,
+   "atomic_field": 21,
+   "days_abs": 1,
+   "duration_abs": 1,
+   "facet": 104,
+   "traits": 376,
+   "find_end_instance": 2,
+   "two_arguments": 2,
+   "execution": 139,
+   "find_end_max": 1,
+   "scan_data": 4,
+   "non_array_swap": 42,
+   "sub_match": 1,
+   "compressed_pair": 20,
+   "allocator": 66,
+   "not_vector_bool": 4,
+   "regex_inner_string": 1,
+   "text_pointer_size": 7,
+   "equivalent_definition": 4,
+   "text_iterator_pair": 2,
+   "path_iterator": 1,
+   "using_declaration": 17,
+   "aggregate": 134,
+   "primary_unique_ptr": 3,
+   "custom_pointer": 2,
+   "array_release": 1,
+   "unique_ptr_only": 1,
+   "inout_unique_ptr": 1,
+   "insert_text_pointer": 1,
+   "text_view": 2,
+   "text_pointer": 1,
+   "insert_text_view": 1,
+   "insert_repeat": 7,
+   "insert_string": 1,
+   "insert_pointer": 1,
+   "hidden_friend": 2,
+   "bool_value": 2,
+   "bool_iterators": 2,
+   "both_vectors": 1,
+   "real_abs": 2,
+   "distribution_count": 1,
+   "distribution_limits": 5,
+   "unsigned_limits": 1,
+   "distribution_real": 2,
+   "size_type_alias": 3,
+   "formatter_view": 2,
+   "formatter_string": 1,
+   "macro": 15,
+   "macro_reference": 81,
+   "c_redeclaration": 13,
+   "atomic_volatile": 10,
+   "atomic_storage": 10,
+   "atomic_pointer": 2,
+   "invoker_dispatch": 2,
+   "disabled_overload": 15,
+   "crt_annotation": 206,
+   "return_type": 86,
+   "release_assert": 140,
+   "policy": 83,
+   "float_policy_unproven": 1,
+   "integer_dispatch": 17,
+   "same_type_alias": 5,
+   "floating_limits": 4,
+   "complex": 63,
+   "variant_value_category": 6,
+   "crt_guard": 3,
+   "flat": 88,
+   "abs_int_redeclaration": 2,
+   "text_rvalue": 2,
+   "integer12": 30,
+   "integral_storage": 5,
+   "integer_negation": 1,
+   "explicit_integer": 1,
+   "insert_iterators": 1,
+   "optional": 19,
+   "macro_equivalent": 1,
+   "associative": 52,
+   "crt_mirror": 7,
+   "local_crt": 21,
+   "common_iterator_traits": 1,
+   "text_repeat": 2,
+   "stacktrace_entry": 1,
+   "guarded_type": 2,
+   "resource_define": 3
+  },
+  "mainDiff": {
+   "open": 2747,
+   "supported": 2477,
+   "wrong": 4,
+   "assertion": 331,
+   "mixed": 72,
+   "verified": 1
+  },
+  "apart": {
+   "supported": 1349,
+   "wrong": 2,
+   "mixed": 3,
+   "assertion": 76
+  },
+  "status": {
+   "passed": 1650,
+   "review": 187,
+   "pending": 1297
+  },
+  "regressionChange": {
+   "pending/passed": 4,
+   "review/review": 185,
+   "pending/pending": 1238,
+   "passed/passed": 1508,
+   "passed/review": 1,
+   "review/passed": 10,
+   "pending/review": 1,
+   "failed/pending": 59,
+   "failed/passed": 128
+  },
+  "frozenGrades": {
+   "review": 212,
+   "pending": 1306,
+   "passed": 1607,
+   "failed": 9
+  },
+  "comparablePrior": {
+   "failed": 201,
+   "review": 185,
+   "pending": 1239,
+   "passed": 1509
+  },
+  "fixedUnion": {
+   "all": 3654,
+   "nonempty": 2755
+  },
+  "priorDiff": {
+   "aligned": 117,
+   "stillDifferent": 1958
+  },
+  "changed": {
+   "verified": 662,
+   "mixed": 8,
+   "supported": 9,
+   "lexical": 380,
+   "open": 1
+  },
+  "replay": {
+   "mixed/exact": 8,
+   "wrong/exact": 89,
+   "missing/exact": 560,
+   "inactive/exact": 68,
+   "inactive/unchanged": 59,
+   "model_wrong/exact": 5
+  },
+  "noTarget": {
+   "builtin_macro": 433,
+   "self_only": 692,
+   "unresolved": 131,
+   "crt_annotation": 2
+  },
+  "fixtureTransitions": {
+   "equal/equal": 408,
+   "both/both": 59,
+   "added/added": 94,
+   "removed/removed": 75,
+   "empty/equal": 46,
+   "empty/removed": 1,
+   "apart/equal": 25
+  },
+  "history": {
+   "supported": 60,
+   "assertion": 1077,
+   "open": 650,
+   "mixed": 45,
+   "verified": 84,
+   "model_wrong": 1,
+   "partial": 11,
+   "model_mixed": 30
+  },
+  "historyFrom": {
+   "equal": 1872,
+   "added": 1,
+   "removed": 2,
+   "gained": 78,
+   "apart": 5
+  },
+  "issueDelta": {
+   "equal": 148,
+   "removed": 8
+  },
+  "issueGroup": {
+   "sibling_alias": 2,
+   "rvalue_base": 1,
+   "reverse_iterator_pair": 1,
+   "task_list": 2,
+   "vector_iterators": 9,
+   "vector_lvalue": 1,
+   "days_abs": 1,
+   "find_end_max": 1,
+   "scan_data": 4,
+   "non_array_swap": 42,
+   "sub_match": 1,
+   "text_pointer_size": 7,
+   "text_iterator_pair": 2,
+   "path_iterator": 1,
+   "primary_unique_ptr": 3,
+   "array_release": 1,
+   "unique_ptr_only": 1,
+   "inout_unique_ptr": 1,
+   "insert_text_pointer": 1,
+   "text_view": 2,
+   "text_pointer": 1,
+   "insert_text_view": 1,
+   "insert_repeat": 7,
+   "insert_string": 1,
+   "insert_pointer": 1,
+   "hidden_friend": 2,
+   "bool_value": 2,
+   "bool_iterators": 2,
+   "real_abs": 2,
+   "distribution_count": 1,
+   "distribution_real": 2,
+   "formatter_view": 2,
+   "formatter_string": 1,
+   "atomic_pointer": 2,
+   "invoker_dispatch": 2,
+   "variant_value_category": 6,
+   "text_rvalue": 2,
+   "integer12": 30,
+   "insert_iterators": 1,
+   "common_iterator_traits": 1,
+   "text_repeat": 2,
+   "stacktrace_entry": 1
+  },
+  "openHistory": {
+   "added": 467,
+   "both": 60,
+   "removed": 121,
+   "equal": 2
+  },
+  "openEvidence": {
+   "some": 434,
+   "none": 216
+  },
+  "sourceRecovery": {
+   "equal": 293,
+   "removed": 65,
+   "apart": 1,
+   "empty": 2
+  }
+ },
+ "raw": {
+  "compare": {
+   "equal": 296163,
+   "removed": 18,
+   "apart": 116,
+   "added": 4,
+   "gained": 922
+  },
+  "raw": {
+   "one": 288015,
+   "multi": 7950,
+   "empty": 566,
+   "self": 692
+  },
+  "main": {
+   "one": 273201,
+   "multi": 3377
+  },
+  "extra": {
+   "one": 14814,
+   "empty": 566,
+   "multi": 4573,
+   "self": 692
+  },
+  "mainRawReference": {
+   "equal": 270946,
+   "removed": 2621,
+   "apart": 1430,
+   "added": 1486,
+   "both": 95
+  },
+  "extraRawReference": {
+   "gained": 19383,
+   "equal": 1262
+  },
+  "vsHistory": {
+   "equal": 423,
+   "gained": 905,
+   "added": 1330,
+   "removed": 256,
+   "both": 84,
+   "apart": 136
+  },
+  "vsNonemptyHistory": {
+   "equal": 423,
+   "added": 1330,
+   "removed": 256,
+   "both": 84,
+   "apart": 136
+  },
+  "vsFixture": {
+   "equal": 479,
+   "both": 59,
+   "added": 94,
+   "removed": 76
+  }
+ },
+ "diagnostics": {
+  "zmmintrin.h": 21,
+  "immintrin.h": 9,
+  "safeint_internal.h": 20,
+  "intrin.h": 21,
+  "pplcancellation_token.h": 3,
+  "ammintrin.h": 20,
+  "emmintrin.h": 20,
+  "nmmintrin.h": 15
+ },
+ "preprocessor": {
+  "hash": "697a7785be48156287b97570b1661ba66258a954611061c5c8686c54f8b1f159",
+  "sites": 361,
+  "controls": [
+   [
+    "tchar.h",
+    249
+   ],
+   [
+    "safeint_internal.h",
+    4323
+   ],
+   [
+    "stdio.h",
+    1759
+   ],
+   [
+    "corecrt_wstdio.h",
+    1691
+   ],
+   [
+    "safeint.h",
+    2517
+   ],
+   [
+    "mbstring.h",
+    1113
+   ],
+   [
+    "stdlib.h",
+    832
+   ],
+   [
+    "corecrt_math.h",
+    900
+   ],
+   [
+    "corecrt_wstring.h",
+    394
+   ],
+   [
+    "time.h",
+    303
+   ],
+   [
+    "wchar.h",
+    346
+   ],
+   [
+    "string.h",
+    395
+   ],
+   [
+    "corecrt_wstdlib.h",
+    311
+   ],
+   [
+    "corecrt_io.h",
+    296
+   ],
+   [
+    "conio.h",
+    325
+   ],
+   [
+    "float.h",
+    42
+   ],
+   [
+    "corecrt_wconio.h",
+    297
+   ],
+   [
+    "process.h",
+    222
+   ],
+   [
+    "corecrt_search.h",
+    84
+   ],
+   [
+    "corecrt_wctype.h",
+    161
+   ],
+   [
+    "corecrt_wio.h",
+    158
+   ],
+   [
+    "corecrt_wtime.h",
+    122
+   ],
+   [
+    "corecrt_memory.h",
+    34
+   ],
+   [
+    "direct.h",
+    35
+   ],
+   [
+    "timeb.h",
+    40
+   ]
+  ],
+  "matched": 0
+ },
+ "regression": "7e2a01102ce5ade6034895a31eeefbd0be0cc43806f0e20d601672791fdcbb56",
+ "priorRegression": "5272da62f791bbe5136c4461f9ddcc5b7cd0d551e0b3b49eba0cc27d655f341f",
+ "priorGitBlob": "5272da62f791bbe5136c4461f9ddcc5b7cd0d551e0b3b49eba0cc27d655f341f",
+ "examples": {
+  "adaptors.cpp-long-wchar_t.json": "ac8fb3c45dee08656029b8d8bcf335c23a4ab0984ceb9ea42d6b38d13979614d",
+  "adaptors.cpp-unsigned long long-char.json": "ac8fb3c45dee08656029b8d8bcf335c23a4ab0984ceb9ea42d6b38d13979614d",
+  "concurrency.cpp-long-wchar_t.json": "f7d07865ecd4701731dc371cebdca0615f3ef7da6c7ec7e0092c07830916cc6f",
+  "concurrency.cpp-unsigned long long-char.json": "f7d07865ecd4701731dc371cebdca0615f3ef7da6c7ec7e0092c07830916cc6f",
+  "containers.cpp-long-wchar_t.json": "eb820ae8a2308053d9094393305efd70eee23a57b40422f6a22b9777022e1923",
+  "containers.cpp-unsigned long long-char.json": "eb820ae8a2308053d9094393305efd70eee23a57b40422f6a22b9777022e1923",
+  "dependent.cpp-long-wchar_t.json": "3d91c9e58d7b19c5dfe6fc420a9f5139fba79b126fbca3bddd31313ff220116d",
+  "dependent.cpp-unsigned long long-char.json": "3d91c9e58d7b19c5dfe6fc420a9f5139fba79b126fbca3bddd31313ff220116d",
+  "f12-usage.cpp-index.json": "53ef740beb8ae2ae7b71a13f8fe2b7d6dbf293d8b0e5aba0efc31a2d8e9b67e4",
+  "formatters.cpp-long-wchar_t.json": "b576266065a9f95a6f032a13d7f31ebd0b53b73e0e74bd02a5a723678362e96c",
+  "formatters.cpp-unsigned long long-char.json": "b576266065a9f95a6f032a13d7f31ebd0b53b73e0e74bd02a5a723678362e96c",
+  "library_paths.cpp-long-wchar_t.json": "5b66993013fd8275725ff456e21f016a51df8355077ce5a61dd5c571fef78f9d",
+  "library_paths.cpp-unsigned long long-char.json": "5b66993013fd8275725ff456e21f016a51df8355077ce5a61dd5c571fef78f9d",
+  "mutations.cpp-long-wchar_t.json": "4ce3a6ffdfa6ce058dfc0f079b18850d10edd5b37a6ef8378a77c6f23606b92b",
+  "mutations.cpp-unsigned long long-char.json": "4ce3a6ffdfa6ce058dfc0f079b18850d10edd5b37a6ef8378a77c6f23606b92b",
+  "node_storage.cpp-long-wchar_t.json": "f11b8b97e3a7b3348de1b0741fee403c495479bd93adfe5b40cf3fc6174076f9",
+  "node_storage.cpp-unsigned long long-char.json": "f11b8b97e3a7b3348de1b0741fee403c495479bd93adfe5b40cf3fc6174076f9",
+  "operators.cpp-long-wchar_t.json": "88f0c756d66ea1e9cad67d0063536ca23aae1464a1d21812ae9966b3caa7098b",
+  "operators.cpp-unsigned long long-char.json": "88f0c756d66ea1e9cad67d0063536ca23aae1464a1d21812ae9966b3caa7098b",
+  "ownership.cpp-long-wchar_t.json": "9fd19f9701d3dd3b925717903887c675fbeadc7b84f6d69609ec9fd8b14c7b9c",
+  "ownership.cpp-unsigned long long-char.json": "9fd19f9701d3dd3b925717903887c675fbeadc7b84f6d69609ec9fd8b14c7b9c",
+  "policies.cpp-long-wchar_t.json": "a15e3a60423b0481077321684dd4c60094afdcce883331a1249a62ba4b2de3e0",
+  "policies.cpp-unsigned long long-char.json": "a15e3a60423b0481077321684dd4c60094afdcce883331a1249a62ba4b2de3e0",
+  "range_members.cpp-long-wchar_t.json": "a2fad3e5045f903275964c4dd8963e891a2306c05528866ea0c8cde268bd2c01",
+  "range_members.cpp-unsigned long long-char.json": "a2fad3e5045f903275964c4dd8963e891a2306c05528866ea0c8cde268bd2c01",
+  "stl_classes.cpp-index.json": "ea70875788729dbcc8705d02f89bfc4bc3aadd880ec7e654ed8c68dccf99e6ce",
+  "stl_integer_audit.cpp-index.json": "97afb5b3fadd422bd73bd35308f8bac471084c308cfb645d96d75d9194dff28b",
+  "stl_variants.cpp-index.json": "200098ff73c73691566d6fe66646cf41b7abddc7952b4783533f5e689862f39c",
+  "storage.cpp-long-wchar_t.json": "e4269073f29e0886bc4753b1855491734ba85375f7a96cb3b16b43d73e5d36a3",
+  "storage.cpp-unsigned long long-char.json": "e4269073f29e0886bc4753b1855491734ba85375f7a96cb3b16b43d73e5d36a3",
+  "streams.cpp-long-wchar_t.json": "9e1b1443ab116a4e4040ba77c6db22891956cd35d706d03b52e129a6a87320f4",
+  "streams.cpp-unsigned long long-char.json": "9e1b1443ab116a4e4040ba77c6db22891956cd35d706d03b52e129a6a87320f4",
+  "value_members.cpp-long-wchar_t.json": "7f4bb8dbe53935798b661f7540054c05a6d3c405a25073a503dfd5687f6eaacc",
+  "value_members.cpp-unsigned long long-char.json": "7f4bb8dbe53935798b661f7540054c05a6d3c405a25073a503dfd5687f6eaacc"
+ },
+ "headerHashes": {
+  "algorithm": "413212405b19ee1868472fba5492eb4e8f8708ea01b3e9972cc9ea1cd3c17100",
+  "zmmintrin.h": "3bfcf4dc87dbb896cae3409a030d9e3a1d1df59b618eb04965813e509a4287ff",
+  "ranges": "9e1969937048407db386398bf5b1f8fcd60738fbe05e81bae855818092f93688",
+  "xutility": "430b1e45d37f7ac6f097f95dfe1e1106a981d0380450c96d8ef98711b1029445",
+  "ppltasks.h": "f72888c67e570268b9b90959b508886db319e9bca352f0976acbd707245a0ebb",
+  "chrono": "7d820b559fdf610911be20554f75b3e521fa47b22ab1dc8827bacb4f728c61d8",
+  "execution": "f30e9814c7e54cf6f2c29ac24340f9cd7f6e1445efd642f8faf649ae88a4809d",
+  "regex": "a1ae30c498ac78bc43cc572515dfce12c063124503bfb13068722e37b7e12d94",
+  "sal.h": "cda06459ca38681800ce5e98703c66534c74a803aa652bd4bc2b3407dd45ed46",
+  "filesystem": "96239a4748becd6ac153387112419946a0a71f5829896d8f8cacab05d8958a31",
+  "memory": "79b67bbeaef88bd1dc760a3a6c706d0e4a76889a06aaa0ef9206e4f91acbb5b7",
+  "xstring": "c32b1d3ccdeebfa0bba6f71fad167655d15ef3500f6f29b7fe1a44df29a2debb",
+  "vector": "429fc180f95877f1fbfeffd4f0d1142544e0bd47a110e6828697205ba773606e",
+  "random": "96e04b2a9075f9c1bead342f13d7b066342c6a956c2690341217c039c2b8bdc9",
+  "format": "aab8e89ecfa3c1a37c0151cfbdedf853bfa0efd55ab9107dfda5a43c05fca676",
+  "functional": "a7eca3d44bb6659ec84212d6e1c43c97a7636de5a89dbb4560a9bd10cd335137",
+  "xlocale": "d9a25c7471ef2c304dee80b1567e385c58f6395901fcc8dddf31e7cf927c1676",
+  "corecrt.h": "822e503b81dd7b3d7df93ca22fced3672a5154484fd42054d5941e619bcf6cbc",
+  "charconv": "4824fccae993ad107335ba0e97862ff799a0fa71763d912356f53020bebdb66e",
+  "atomic": "8fc179d89c755cda886c932fce948b2db81ebe543b68cf0c098106a54d36b765",
+  "immintrin.h": "42eb378c04627a0f11253a1c1b370443affa18730fb11bfcb60d79ef8eacfced",
+  "type_traits": "231347611693200d917c2b6ca6df57c896cd1b5dddec932f3a905d8862779685",
+  "xmemory": "e35ef7c550113f2c529a9df7fca9cb6e1d90d9f9c1cb9c2967d15aa54fc509c7",
+  "yvals_core.h": "3bdd66ab7a6fc558bb9ecb9a5d15bdeaced9dd4a75488fe51852593cbb97ed70",
+  "xcharconv_ryu.h": "aac6bb8f9ab209d423bdf8b21b31c4b3cf7eb37035cdd9b66a14ec3c9635392d",
+  "tchar.h": "dc78ffc957f0df31e1c24fe77069a7395f60766a229c48a2d7c002b2de8f0f2f",
+  "safeint_internal.h": "dae9d235656ff7a01e4bf21081a69b713be44ae10b5e33614f1bfaa7aaee2bb9",
+  "__msvc_string_view.hpp": "0f17b9360bd7f327e1a3910b2131c59a7c31b19b5e795780588e550d73e28851",
+  "complex": "bbfccfe0cda94143f07e15c3610dfa3fbe7c6922258aa5b5903076fa95e85bd4",
+  "expected": "e9505289083e1ab66a8faaba0fde22e53c2156fd4de3b43eeb8c781a8b0d9739",
+  "variant": "1935556a6cfe55635ba9e8dc6a33c07a7b27225b95334155c6d5c4c9e735a716",
+  "stdio.h": "06cbab3a501306fdd9176a00a83e5bb92ea4d7863cfd666355743527cf99edc6",
+  "xtree": "6381caafdedd2247f6c439bb2e498dd8ae5b6457acef9c622a9abd9439511c65",
+  "xhash": "f5d80b3f77ee09cefd52f71dece364b545c8cdbb2429652737c432366089b02b",
+  "list": "fa47262ac2cf53ea42846e3f1d3a00f05a316c33b11e38fe5e89b188f8a341ba",
+  "cmath": "e54fd44e7d50fbf1bf250284ad9de8552b46af74058b42f22216cf343856e47b",
+  "corecrt_wstdio.h": "a10bbf4667b3aada380a6b80df853f9fbddc3cc691ca57389b3b6759f119e515",
+  "flat_map": "5719d654fdcb9ed7c09eb07663c538909bd421b650144a24800e8de534178d9b",
+  "mdspan": "61628b9eae187dccaf9c33b301ddef262d7c81bb04b096ee1d82e315ae96a4be",
+  "xlocnum": "bc5d777f8743572e650852c78c8a46dab766462684e27953e3c982b05426659c",
+  "valarray": "ea2e445b95c7ed0e093811ff42ed0410c643d3db568355f8a6f5aff58f9f8fa5",
+  "tuple": "3c0003852442732c0304b2af08abb310d839419b2900fdbff5363c31bb6ff1cf",
+  "deque": "590aafc3beb77ddafee8b55cffebe4313e3e299e67428d17cb7a42baa1d7d019",
+  "intrin.h": "fa9132cb86d47d07f6eadfd21eac8c56c60244cb04034d3e308dc0e24b1da91e",
+  "forward_list": "3ec8356702beaf12233034f527a016949fd691042b9d63da8ac7d9d772d07d0c",
+  "__msvc_format_ucd_tables.hpp": "4d52445a25ee9f40b21dc06fbc4ebb60d5485b636165585142ba743a6d73cfac",
+  "__msvc_int128.hpp": "ddc3545ac285a5f6991b906072c080cb00d62f767ad101751ae1227f2be2a337",
+  "iterator": "cab4f393f89858e2f8ee63482b0f9a7fadd5978928aca30b01151b29c72934d3",
+  "__msvc_ranges_to.hpp": "8b7c84c87acaf15bed478a753e893b54244d45dfc564438d9a64b4a06bfa764f",
+  "safeint.h": "e26a71fd946d9f38fa091e5bf62f960e5245fd110bef087615a70799bbbfb237",
+  "future": "84234ae73c3925419ef8fa7db016080f7b238ad7cac04f6675be085123acc905",
+  "__msvc_ranges_tuple_formatter.hpp": "002870239536c3b8290c67e173b7f3a8b31f25cf1b59a197aadaa35059c70766",
+  "xloctime": "8f4f4b61ca3c8a48f8d23e3ffaed7e4c7f74bb71689fc45a3ff5d4b28a5c50f5",
+  "mbstring.h": "71641796dab9103f67b47dd127d99bdd37360f6162fa8c63cf93873ebaab7f62",
+  "utility": "2b74d59520a2d6714f6b4c2660454fb10013f75f412a245c4c280cb1e8dd390a",
+  "flat_set": "bc7530479febb9908f8b5005c044b2bfa5500133ef7685200ba211cf63049b2c",
+  "optional": "4ae87826bd9106d8d77a28d27dda6e12071d2d1aa1e62d1e62ea53410ea30aa5",
+  "stdlib.h": "1576fdb40eb225dff53489db2fd52e41c7bb24f1e621e4a95c2c7f4a7216949c",
+  "unordered_map": "eca1b2103a93e06baf7c601afa6c049a3ddf3a50a8c6420805f88b024425ed71",
+  "compare": "511be4dbf2ea5cbae82a115ea75b0be06efb284937ababd36275a63fa6909e62",
+  "corecrt_math.h": "ca2f0f25b2e07b3613984efd1135dd9f1d0786fabaa56da2ba3c83b1a23eb918",
+  "numeric": "e9b06d6baf219718140b506ec5d92df24196e338ec348630636c280822d16c86",
+  "__msvc_ostream.hpp": "8994a33650247fceb4eb5b531c82c00c7577d583edcb2ce0815007408b19165e",
+  "sstream": "a848b53cd2c1a3265eaffa71cc5f5c8e267cb784d0f70eff310cc7d373089c80",
+  "xlocmon": "8098bd478b282892c5da2ce3f61ce2556edeb422f2ba466c32453d2f6a9f02d4",
+  "__msvc_stdlib.hpp": "60a9047b56c4f109607f389d1c9172cabc7264d0cc08239db746da1dcb81536d",
+  "__msvc_chrono.hpp": "fcb976fbc0bdcaa565367bec2c6c48cd7385553da564f54a766503167834353c",
+  "istream": "5cd13c4359146d0e1183cff78b5a7b03eea1d38073b6eb533c5238fe726f79a2",
+  "memory_resource": "ead73bf0534f530fac2e2fc59a6bcc20fd9b2964ebab189d47a6d753249cf678",
+  "unordered_set": "dd3ff3ef647b3d1a9df33a4e1c361c3ae09dc31e611bfdf5e9b8183e6712766e",
+  "crtdbg.h": "d9ebd063f0243dd122ec33901661d1ae175359adbb019f0d815fb902e6f617e4",
+  "pplcancellation_token.h": "96d80acdfd872ca88b2376e5f2ff44a9bcb63678a2964e8996effa7552dfe6ca",
+  "map": "34b79b08daba1489b8506e79a211b3412a0ca3dbd9472c5e5c9cd87b546838b1",
+  "system_error": "d6d9b5c66e9aeae9e1297ef6cc682033b5d9eaf0f199ce6a103308afd38c5f85",
+  "array": "823bff850876472cb1d3209ca745a0f1c4c9caf09a26720f096d7336cbe1d16f",
+  "limits": "dde4a73958faee94656e0fdc37d73a686aee75f8a5dc6dbc478bed56178f2f2a",
+  "__msvc_filebuf.hpp": "281fa0b5e253bee79ebcf55c50000ff94614a0764e6b8c3863e92e817eed9a1f",
+  "generator": "a187afa915eb5a0af58fde969a7a04d619044c7e6f7df45e3d813bcc8e4d7547",
+  "codecvt": "adccf8813c62be1bf4f7416899be262ee1104891417a0f099853e33e95077fd6",
+  "mutex": "285d832a2d86213cf51d0636cb3c13397ef586e09a00cdcee81b94207678d889",
+  "bitset": "21abf3462e763333629e8ddc123e792df7efd55b2a1dd5f5bcbf164ca74f15db",
+  "strstream": "29fe0bac74c9f208ccebb269dd318de5b5651c94b73270bf8df51e8098eb0501",
+  "span": "8d8e0e2f0279e1491f78291573b0f878024de6063a91272969606a74676b41ea",
+  "queue": "43603013fa1b5c3437cbeb185064dd1d1154449ef318ddde8531cf50cf79e67f",
+  "set": "75bce49cffce34840e032c2b6005f9259443bc14771801e6bf5796009967d6a3",
+  "xkeycheck.h": "fdb1dc9ca22f9309bfb7e87b3f9e2b340ced7945344af2450be4beac589a3df9",
+  "__msvc_math.hpp": "c2e172e6f2ca727f05728655fa7abf1d7acb188d244e2d9c9c36fbfa720ce0f1",
+  "intrin0.inl.h": "6f044368f38ba290c9f40260d4d55bf7bc23e8edd0cbba9291d5a222a74f80f8",
+  "xmmintrin.h": "6c30762cf69f112244617f72ea7f9ef933b673c3cc8afd1866158f0143fd263c",
+  "corecrt_wstring.h": "c485f918d43f0f846d77a36eaee9e111f57bf2eec32db7d9719ff924771744c6",
+  "__msvc_iter_core.hpp": "c66d45b8a0889103c3f6b4d623641f9322a5840c1d0554cfc47d7a086de5bd1e",
+  "any": "b51926425fe3f7220eb0f6a54589746adeb83cbd8091b37036eabea3a0aa5b56",
+  "time.h": "b775fe03a3288dfcd68a72caad43e8198283164eae94b665fdd3375a3baea44c",
+  "xlocbuf": "5b0fbdec54a6501ccb7cb66d1f31e4f3c207cb8a3f11e0876ab762d8a85e1a61",
+  "wchar.h": "802dc6f33d128ac94cb0e8a978c65382c7c18e85dc2eb7d340b038d79ad10ea5",
+  "fstream": "bc2581a3c62f9faacb06e7cf2d325caec8ab1668f60988e1ad1dd5a308c7a5d4",
+  "xfilesystem_abi.h": "ff6e150d51ab0b028ef49e151053fc69e689094d6fb07ac7a24344774017418a",
+  "string.h": "39767b2e1963b8ef679b62d5e27cb2d0ca1de6a6173b75389b79c9d575da92fc",
+  "concurrencysal.h": "1ea9a2e32a6ff298ad7904610cc71028caa9b172399a579ca90a120d1b1aec12",
+  "xpolymorphic_allocator.h": "5d2cce0665bd140efba9be3ac1fbf5cd2cdbadc68a0dce66b8de0bf88acab0e3",
+  "yvals.h": "9a5c69cc397b3eb33601b0c165276e92d28def742876b8124622830dc3c3e1c6",
+  "corecrt_wstdlib.h": "98b62ac5fb4291961c19ecf5c1b2e641b437f9042054f1a56ebdfd0deb71eca1",
+  "corecrt_io.h": "0ea13520ed2078b7db3dedaccc882ae61dd517dbd3af831b8e76fae5cca3c830",
+  "iomanip": "d3466fdfc94b1f040f834b75dcce13073e0e78d01d82deefc19f7fce8f4a50f0",
+  "xiosbase": "c065a4de2c93df21a3df510158cd0cd08a45bea61188867026491c35198476e0",
+  "__msvc_formatter.hpp": "5eaa1817bc6cc121ccabcc0d70f83ccdc754745b1ac0d4c295de024d9ffb5110",
+  "string": "e7d4b2afbe2b9fd0be0d038e8c0a727fd6ce9015fbb95b60879a14074302af2d",
+  "stacktrace": "19094288156f67fef1aa1423294a8b24a79eaea17f010b1b04bfc1df623db6ef",
+  "ammintrin.h": "c60fecc999aef8acf8c6460a86c1d5bbec8cc00683cbb82760a33039ae0c5dad",
+  "emmintrin.h": "735efe76e3f5190c1b2c0c7aadcbec4a4bf1156f91cb12f7be3ed53ad1709a5a",
+  "complex.h": "b2dbb020c2bfe9fa8fae78d99f23b4c5c01cc001f745a93ed8dc4211ee9b9d7d",
+  "conio.h": "5aea1c5bb094e308c44ecbbbb106ff4f318c34fd8b50e71119717b5253573b8b",
+  "float.h": "0fbf87532c053b666940a65360f2488f5b6bb2e601632e32a0f1a8a078d8fdcd",
+  "__msvc_bit_utils.hpp": "d5cbd7e728d1acdd9119ced3f6ecad31e600734a46c43c9dcc8563ba860367e9",
+  "streambuf": "b8bec573d0d281db12a779a161e0485d9b801fc8d7f040752909aa15cebb8478",
+  "xlocinfo": "dbe56d1af1337f6c501e1fae84c6e0b5e7ed5758fd9480e538dbb992df04d82b",
+  "spanstream": "594b26f81424f86cb4092549d8baef39fe58210822f19ca007562a6135d32dbb",
+  "fpieee.h": "940f024f6590bc83c64d2555679f174200fe80666f38a77cd829599fb4709e5c",
+  "thread": "e56bde2e9f035c57bc8e24aa7f08393d2422d21f74090df4fea2b4d03791d730",
+  "exception": "25b9ca8823ff53a2bc7d19bb09a4b76989da52e80759ff1baa189e7b7b1704ff",
+  "print": "9ec8ccaa7ec5be91a15bb9d18a673ccca265f5ba56b9a89b26ec73034ca174df",
+  "corecrt_wconio.h": "6cfdcfd9e1ec60014c4e7e87913275ce3cacda008dbc397a17306976266aa5b6",
+  "semaphore": "39f059cf22d2ef08b8d8c374c101346f016a3ac318a72ef83b96a5771ffe84de",
+  "ctype.h": "6a10e9f0505b896d356d986d671c939b7fb0602012e463314ff7bfd0182a861f",
+  "stop_token": "b691531ef9e1dbfaceddda6f8d94b5ae89750edf942b89014a01b07eb8b707b2",
+  "ostream": "b0bbc44d49fd863057ca07d7c8bcbea61bf22dd25e7536d13a0e70337bf30027",
+  "scoped_allocator": "a65e4d454cec42b2809906a7318858152c6956a2c87de5f2c35f890284f9e37c",
+  "syncstream": "6b5c21f9e4df126d5558166aae8bc2481d27e23926dedb5051d1667b971dd5da",
+  "process.h": "c11858d0260086e5a61cf0c02d3533ebec6d4ec6133c18967d8b8cfe8231f490",
+  "vcruntime.h": "8023e67ff61a073832dcce1c477b5b14837e52714e62c758f690c7e7a3be98de",
+  "concepts": "aab6f9c3a309aafbf30aab6ff346b6deaa943bc9155c2817b98466de72456acc",
+  "ratio": "c8e56ce57dfa50439b79a0d21df9e57dc87a063f399badc533e66a4460d04758",
+  "iosfwd": "5bb1f37c08ab118972567c468f8f9e024046b7bd1f884571828a19006b3b4076",
+  "shared_mutex": "cbba712cef469dee5591bf6c2117d34fac54d877b59cdade2c2520bb31f1bc28",
+  "__msvc_sanitizer_annotate_container.hpp": "061c14cd379f9b8fc6e764c0c32b83d019c06136794a9f7e7e53a38a599b18e6",
+  "corecrt_search.h": "fe06c4dd27c3df5ca6bed52a433b8848f32e14ed0f3712d00f7e602416471c1b",
+  "locale": "01ba45ade5d2188348c141d98edefcd64d974e7650ca978cf3f00ad673978ad6",
+  "corecrt_wctype.h": "b622b24cbda842a1736987f38c9deb5076e51af018630842a127bebd9104076e",
+  "ios": "3d0a96d6228a23c017afd63633359edbaddfce430ace5bd0b94031ade44c0186",
+  "smmintrin.h": "2f773512dac1c4515c13cb9173a2c852d8c884b0cedc5814cff3956b742a1071",
+  "condition_variable": "dca14b7020688e8f4b14dcfe6292ffe1fcc15f0490ee519d3420817eb320a55b",
+  "stack": "9e14dd2c552fce4d160198c49189fc3b0008008acf323980611d79cf704b180c",
+  "__msvc_inttypes.hpp": "d1a9fea66ed1c66daeadeaf638eade0d3341d09d11e2608e138eba58f143cb16",
+  "inttypes.h": "615bcc64d5945d41c67608ad674e4ade389d90d4d68268370cf8b914f13dabac",
+  "barrier": "5164b1650521777bb218c77f56925b41ff3d4e89f8fc18c5f07103050f66be74",
+  "pplinterface.h": "b7a3697e1285cc03cddacf25dccbe1aa444e194b397adba823615000cb592b60",
+  "xtr1common": "cdffecba4f44c22fe4f809c6e4f6eeee628a7331a1b2e4ffd5dba32afcda2dcd",
+  "bit": "7d64ec79e84239ce3e7d009c4a994eabcdb8d5eff0488c7cde5ba8c62ad6e3e4",
+  "pplwin.h": "ff322a8707ee3d84386dd46c6fc921397c7f95ce594115922008ceb926c5e83b",
+  "coroutine": "a290df93276fbc41436e045744b8a5dbb6481a361d2ce56cba4d6999bf9de7c6",
+  "mbctype.h": "d94ae0643bdd31201a2ffd173481164297ff6bee1d8e1ee8bd7d3442640468cf",
+  "xsmf_control.h": "b69b98ce04a1d505f2f7fcf8a610664682c3a754d85b4bb2f857f09bce61f3dd",
+  "vadefs.h": "282dcb4af7cdbbf34095235b069474621fdd82e28eec698b467f553df4759f01",
+  "corecrt_wio.h": "e6a08ad4c75ef96fd5fafcff334048c4cc610f990f39c15e07c03af14d607197",
+  "corecrt_malloc.h": "44bd1bb518e730ba0be045f44a4735869e08f7d54ab85c298270770812fcff80",
+  "corecrt_wtime.h": "4e487fddafbc724cf4e6df45feb920bc46dae80f54ffe5d983bf742a1fd9a12f",
+  "xnode_handle.h": "559b99d9f52414b17923f7f791028ad50e310ebbcfb4ef4bee9d7c5d930c4935",
+  "xcharconv_ryu_tables.h": "7cad3a0ef3cf8e2f2da27fd6cd4a98cc0ac4eaeecdbe3bbe24a6e95598b2a71f",
+  "stat.h": "2b720dd0426cf0a74eefdb684ac559c8b4f84b1d7d345e3582ce0dfeb01b9aa7",
+  "mmintrin.h": "d2dce9191fbdd235a94fc1af6bd163119dbcdfeadfb50f777b2d75b12ca1f028",
+  "xerrc.h": "41bf5400ac3bc3e6f1d738089a77b3112d988bff89b31ef15bf532922d52b04d",
+  "__msvc_heap_algorithms.hpp": "56c6be67b7c0ff9b3ffb7d48943c1ec01728f41f0663dca2c49c296f492bf619",
+  "fenv.h": "12e9ee9809314ca1db03e7fb0e36e20cb9052df291c8367d580f600dea7546e3",
+  "vcruntime_new.h": "5ee35f7b2db5dffa801c5fd2f6053ff03d9b09f06d5452b15e4b3d7d22e0b87d",
+  "vcruntime_typeinfo.h": "d6a1a675ad9592ba87ec95dc130e0ad690040c6dbb4faa974945c778190cccf8",
+  "corecrt_startup.h": "2e2e27515bfe462435f5222022e5afdc84a50f093f87ade27db8afcaea202cb7",
+  "__msvc_all_public_headers.hpp": "225773345cf8a0a22a7e51102504f81bd0e286cf2f5dfe87c93fa58c891e3249",
+  "stdexcept": "e677daf8465dd4b870f420df9010ee3a17cd80fb6f6f5655f2ad3dc6d8009ae1",
+  "__msvc_tzdb.hpp": "fb81c184241214728ed0a92a23c4c2cae70e2ba82969be6fba080eb409bf83d3",
+  "locale.h": "877aa49e1f22814dd5634e785d305210d3c7ac0a1274e8552ce4f687a91ac4cb",
+  "malloc.h": "8acfe0c7a33a4d5ae2253f7167f92b0e728dea86f83289cee9d583c45b175b6e",
+  "utime.h": "68b908653b12903772f990dbaed0d5559eebca27bbfd16d570dcbdef18608370",
+  "corecrt_stdio_config.h": "a7e100624320a8e0123890c5008bcb2281c1273ca7ce5bb1d297f987fdbe79a0",
+  "numbers": "d15e612f2840ff1107552be176c8f68ff7dc07b4febbdad70d424ee4f4cdd05c",
+  "xatomic.h": "7e1abd2855dbb3a253581696f8e3f096309d84ef1f576908a8959ea473de7e12",
+  "tmmintrin.h": "e5981ed52590bbcd7cad7d84e7ab3b47b81837136138854de0ee807332f95dab",
+  "xcharconv_tables.h": "291ec21d518f16a3c1399ae4bd269fa25d5288c4b71597fde600b476e2d170e8",
+  "xlocmes": "fda364686c3132ef20c94db904334cf52071e154d4875c8883525e1a7b1b69b1",
+  "nmmintrin.h": "69ecf104338622b7f1e44b0d99469adb95c46dd9e5858f5dc8279c3ef3b99421",
+  "__msvc_cxx_stdatomic.hpp": "1085a58208f21c7e27332c8acf15af6c357900bd6fec997917a604ecad011027",
+  "xthreads.h": "76a4a9ce19140621d2d3c32738bf396177ebe72b893c5f50dea331c9cff15e3b",
+  "stdint.h": "29fb6d4ba5e311e06877609c20a1bc49c6cdfb730f56dd0f9c53a6241c40ab5c",
+  "cstddef": "8388948efa6dc3b3b20866fa1c3057ea53b8dfd028f22abe1d7dce23ef1d9ecc",
+  "corecrt_wprocess.h": "e75c5cdf244070ddcebac8920dd4cc96c33d0e21fdfbc82446c0374950e98487",
+  "xcall_once.h": "1d209e2f8b71c3cf36253fee4d7e6edd8450c831f5bd7f33d7e2964ca4a13544",
+  "errno.h": "c64e8df96f057fdebc0474bd765cee3ae17de34a2b1fc9d197597321f2d1e447",
+  "setjmp.h": "7e4243ef92eee5f552fe66256e4b7d6f20b9050fbc034fcc9458cae39dcecf5e",
+  "corecrt_memcpy_s.h": "359f3ce9e84bc00c983f01d9c3375d0ca9e0ef6a42e797d16e119c62b2ef333b",
+  "corecrt_memory.h": "18ca520416579183bc369c0a8e555914db5c7577075b9359173fc6bc45595560",
+  "direct.h": "06177549ad0ab3f269f44895a70c31cbe65f02446457b21b1aa393cb9fd77b2a",
+  "latch": "bd99302f5ae0032f830e781d97c1c3b8695067717a9026231d6abe49b0b5746e",
+  "__msvc_print.hpp": "b8704d265413ee7579d2544574e33c8e5d9cf166d7814293eabfc6f9156ca9a8",
+  "ctime": "702d79a569a3c18256e7a1318691942c38fed334dd6339c9b91a2f92f4bb1f16",
+  "__msvc_threads_core.hpp": "50430177a6bee373d83d0ef84658395909276403d6c29b5196619e5f2d5de5af",
+  "pmmintrin.h": "2fb7131f91e5e300a7d9f2f148b6fe79a9775d06c3f1be26908e138ac6f9fbc5",
+  "vcruntime_exception.h": "0dd3dcc67b655fbfc96708f131c9e7f86416d2db95fd33b1e7acc8489f2c32d4",
+  "iostream": "c305808f31581b9404f56773dbeaa882256b6af366b63071cdcc061e7e556c1f",
+  "cwchar": "6395a6c56a62c4b02e58f4f5bf6904f7baabd7b90d0de281148ee3c115e7291a",
+  "vcruntime_string.h": "a9493e4429a1e80c90d32d0565dd4208e2b7ca9cb7db1e90309c295fc4f79947",
+  "xbit_ops.h": "ce23055e9f7d2fe88d0e4733848c9374db361ab610fa512cbbebb3c01765e0b8",
+  "ppltaskscheduler.h": "e26280040ae00860751c5f172fd47ccdb96fed29124a4d9d9f96a3feca05524c",
+  "typeindex": "f9f3d1adbea8e44dfdbab20de8e82a2a604482ff6da615c7882284eb53a64747",
+  "timeb.h": "e6b95f3490671a00abcdb172508583438f69842a61632abd872e3b32f0850359",
+  "__msvc_doom_core.hpp": "d144205011572ab8ea9ed17bc764a3c813efe114baf4abf1a9c73bb16d5453ec",
+  "wmmintrin.h": "ccee1d63e178b3dcff1625817c2a0722fbb2966956d3cbe5531feecb6afd5a9b",
+  "crtdefs.h": "82bdcc78bdab153e2a41a72a3860201b33aab6e46d207194caf09326f47b298f",
+  "fcntl.h": "93b5d9da27a70698a2ef73d3d3a2d28571b5447e0cc1a4db223bda2f0df96f34",
+  "cstdlib": "a06a21a7ee4818110c0839168a8805613c340e89b4efeb7e60ea0b41e5066298",
+  "cstdio": "d13434f976c70f1ea3f930ad63121bfd8cfb5c736cfc48a91f06a7608b1fbaa0",
+  "excpt.h": "9532b07eff7b34c062401b7155fe77494068e82bb7c2bef34cec5937e948cefc",
+  "source_location": "c050c02507d27f7509ac7d7c52c2da4ee9477873e519a946380fa77efaefb3b1",
+  "eh.h": "f9809ac3f6929a584a971f14823be5a737e763a8d8f93bd50af2c3575c286c52",
+  "xatomic_wait.h": "09621f14281ecb3409bed6f705c4e4c01946cabf638d3c3e71d23a9ebe6baf7a",
+  "signal.h": "3ba6c4e39e0996dcb9161b99e3baeb39ca7670beb93c8e63312fed1754e64997",
+  "initializer_list": "7d15e533e1453ef99e71156c470f7d3b7ece6b7c55527b8b15fe24dabedeb196",
+  "typeinfo": "9fe7fd18aaf6ea9714837a862d40d3bbaebdf57321a60f0951a0fafd157e25d2",
+  "new": "a88db84beaf4d5d201a7a8393d0a41d647072da207a0c7e2ffe0e9997aef0e2a",
+  "limits.h": "2ed583abdb8a052b919d4652b10839e28a6fadbe63674108dcc65f719c9ff51c",
+  "cwctype": "80c8ceaf1ef9555b6c3ca65edac8781231fa2f658779e7bd73b142e7150ccf4c",
+  "xtimec.h": "d6a25d6dfaf39141a7bfb86b296eb54c0b76aa29fc54a7c2a52c7bc17014d958",
+  "cstdint": "ce03526f2948c653a2ca8f68b9a8a8f0e13648243ab24068cdd473a52d4774c5",
+  "new.h": "248052431b41871aa7a162d73c9dd66dad3ef78497d411df277e3f6367173f35",
+  "dos.h": "1d042f81a3cf3b2e3615ae36225f57abc4aa29e699162b715ecdfae02e95043a",
+  "vcruntime_new_debug.h": "c3f552f0f27600ad991ad4b8b39d2204b65b4afcf0123504f03e781546f0f010",
+  "cstring": "6f16cc44e5505c1d46e0869b8a7cbabf0be1646203261ab6e885165faceb98a6",
+  "uchar.h": "9a95a742d739946611f60132380acaf8e5f37cc53e18335db9b17849cd4575b3",
+  "corecrt_wdirect.h": "b8477593983d23ed4ef93c3efcabb8239375b518ba589a65338db29bb0dc2237",
+  "xfacet": "71d7bd76e31f7aee31c2d22386e00bf508936cea4e510ed3a7cde20dc3ab8312",
+  "__msvc_minmax.hpp": "2f899749842ccf2adbeabca98f1bba634d787a96f1ddebf62a2c5d0c6a83c8b2",
+  "ymath.h": "c023138fa55f0658f16fce8995fd931cbabf660f792ee5ff714c7ac1d781d3cc",
+  "stddef.h": "3f1f7eeefad270928749c89a2a2094ccc3f38829b1d8c197f6ce7483ead2284c",
+  "use_ansi.h": "f3133ce73105aa38ea2fa0ee1495c8620b2d7dc0ab00dd980d9325ac38c7d443",
+  "vcruntime_startup.h": "022a31fc712043439dc19c5d60e0f7bb2ebfc9e9b6bef6c6aa2e02c3682a3c2e",
+  "cfenv": "a78c480bc7686133494f41b25a37603c4835d657e84a645f96e1b617170214bd",
+  "types.h": "dfb9ebc7d527c30d71f1056ddd85e33fb931df573b41424bb1db9a48457bebd7",
+  "xcharconv.h": "7372e9cd682c47df5b0c5b5b0adbe0a1f1c41ffd908950a77afd037cdf77802d",
+  "__msvc_system_error_abi.hpp": "c5c46618a13ba9a8087f0db8d2d2ecdeadad7694c8bef71a2e39b72b683d14d3",
+  "corecrt_terminate.h": "c8dc9a2497bcae0a9084eb1120f25660a575c7957997301c4f017fc44c908f54",
+  "__msvc_xlocinfo_types.hpp": "1ee04bf81213a765a6b6c894275303d46d372c0555c8f4b17a1c97124dbdf860",
+  "assert.h": "9f49681f2534ac2f12fe866ba174bb5f64adfc4d91c817ce2ddc32e9ba653ea8",
+  "cctype": "d764f74333f84776e778d936af9c78d9a9a21a0668dc1833fdd4a98e26a00f18",
+  "stdfloat": "80380fede38fe269f2b14ea9b28211bdd0d36d3cb2b0c25bbd37cfcc6312e660",
+  "corecrt_share.h": "08e7a7eb0b0c7ebdd7e5fa9f9a65f626f5a725b688502ac178ca67334328b898",
+  "cinttypes": "6b0def5c43feea63b48a2be4bc5cc7df6c849935e647f11640e9ff59c6de73ae",
+  "locking.h": "735e22c37d038d4851390969f94c60f4f58045c9f0475c3e6d2e338451332eec",
+  "cuchar": "91ef8764d3a6a9501a92c3c166b43c2f2e0121a3efe0cefc4b30641635ed8189",
+  "string_view": "4954e7353138c42fec445ac2357cdb90278807a57e395bb3e7a6a1e5b1007f3a",
+  "csignal": "0685218babb407d331f37e6c63ebaaf8fce9514849226da02b1427755da855c0",
+  "cstdalign": "3cbfb1f25928d428779054fc4a772351a735502649968144592969d47c5fc96e",
+  "ctgmath": "93fde3f2fbe45cf2323d548983afa0c3e3ff383120b113e48bb8461e6139da52",
+  "wctype.h": "eacb0758b8e8b7fbe81110329db555a6279f91d35baeb462d10dcf6c3b2d11f5",
+  "clocale": "95cb0b228d1448969c55add911b4abe6d0108422c05ba27a71dd3ec7d4f61e38",
+  "iso646.h": "b4599f76063c756ef9c8b763d48565f0763806bcfbd2ab08a120ca11209a9b13",
+  "ccomplex": "135e393ad693ef9549a173670ca1db15221c52801341d970210d325b48063eb8",
+  "cstdbool": "eb0b58eb642766465c687665fd4be6becba0b14747db890dac1615d66241bc16",
+  "csetjmp": "b17a4059125254c6a07109908ff6446858152fff3175973e250c7e4a2e84c7bf",
+  "cstdarg": "e2f1202149761f65b1d743d8f57b1133933284dd774c7d713b5ee2688c25808c",
+  "minmax.h": "89b7c087f9c5b932b40ed39ec607db19305be61fbfadc51bebfea2386d5e5b3c",
+  "stdarg.h": "5d61d0b6734ef0832c30064800e8d01b3f12d29d24c8b1bd07b3ece3b72a9330",
+  "intrin0.h": "bdbbcc2c993b2b90ea601cb033701c9ed6b66f65a39e031d65207464d7095e2c",
+  "math.h": "fb747990091c8c6e4ed8b4cfb40ed14eadd37547153607459e9ddef71c64edff",
+  "ciso646": "959d39f9dd520c22d224893e10683e948a7c637962620ef4d2dbc44b2d44dccc",
+  "stdbool.h": "78fd5b71a4a0cc9c1c115e6bf282b63a1eb3a5483718a14799c26d3aaf2ff20d",
+  "climits": "dd0a6215a16748afdb3c6ad3f877e32ffab31326645b14dda13fdc76c2683da4",
+  "cerrno": "4c8b39febc5b11b08e7a1253dc363bd8c8acdbe0159855b1c15d21b604f71e74",
+  "share.h": "f706b5df86d1bdf22cfe8d86dc798b255ce1bd2719d5d25f8f491595075a2bc2",
+  "search.h": "f74f5e03782ef0cfac550219a18ba79c93f53358e740072f0bfe49061a627e20",
+  "io.h": "fedd480bc429a85abb122962c158cbc5b2f117c3c0ca628db2934ca68f2ee1c1",
+  "memory.h": "d4855b3889db1cc387404e227db380bc9a0f50555c30769e8a1da1fbdeb4f858",
+  "version": "f9c5a2952c6053e3bf8a50c7599dfba75815666ebfd963779c5698118915dbde",
+  "cfloat": "615e244a422277b8362e591881df1bd701d7e0ad0467d1787cb04a89565b333c",
+  "cassert": "66b8b995aa5463922b23541f335a95345ff4081ce91c827641c7abc88fe3df36"
+ },
+ "inputs": {
+  "previous": "dev-20261220-ff3263f.json",
+  "sha256": "6e6875ddafc804c334776289fdd3c96ae5fb222bc088e90e1a570ecd7f9ce0ae",
+  "replay": "dev-20261220-stl662.jsonl",
+  "replayHash": "02e3b0bc7e8eba8fd4171e29b4893aa97df2cd64d4a745e669e7e93ad9c1b9ed"
+ },
+ "probes": {
+  "abs": {
+   "sha256": "e274c339449042a1ddeb8320deba87dc44c31c9b7f4030a19f8006f33e866580",
+   "source": "#include <chrono>\n#include <cmath>\n#include <cstdlib>\nnamespace kwon_sdk { void instantiate() {\n(void)std::abs(std::chrono::duration<int>{-1}.count());\n(void)std::abs(std::chrono::duration<long>{-1}.count());\n(void)std::abs(std::chrono::duration<long long>{-1}.count());\n(void)std::abs(std::chrono::duration<float>{-1}.count());\n(void)std::abs(std::chrono::duration<double>{-1}.count());\n(void)std::abs(std::chrono::duration<long double>{-1}.count());\n}}\n",
+   "expressions": {
+    "int": "corecrt_math.h:500:38",
+    "long": "stdlib.h:363:17",
+    "long long": "stdlib.h:368:22",
+    "float": "cstdlib:27:52",
+    "double": "cstdlib:23:53",
+    "long double": "cstdlib:31:58"
+   }
+  },
+  "duration": {
+   "sha256": "5053201d229dd1c3bb027fdb5e1134c01adcf53b07a855da9e4f34fba80e592f",
+   "source": "#include <chrono>\n#include <format>\nnamespace kwon_sdk { void instantiate(){\n\n(void)std::format(\"{:%Q}\",std::chrono::duration<int>{-1});\n(void)std::format(\"{:%Q}\",std::chrono::duration<long>{-1});\n(void)std::format(\"{:%Q}\",std::chrono::duration<long long>{-1});\n(void)std::format(\"{:%Q}\",std::chrono::duration<float>{-1});\n(void)std::format(\"{:%Q}\",std::chrono::duration<double>{-1});\n(void)std::format(\"{:%Q}\",std::chrono::duration<long double>{-1});\n\n}}\n"
+  },
+  "counted": {
+   "sha256": "0896a5224d82e9f65c625d1c2fc1391dfa905e3bc858140f3eafa5564906e3bd",
+   "source": "#include <iterator>\nnamespace kwon_sdk { void instantiate(){\n\nusing It=std::counted_iterator<int*>; int v[4]{}; It a(v,4),b(v+4,0);\n_Verify_range(std::reverse_iterator(b),std::reverse_iterator(a));\n_Verify_range(std::reverse_iterator(std::move_iterator(b)),std::reverse_iterator(std::move_iterator(a)));\n\n}}\n"
+  },
+  "explicit_integer": {
+   "sha256": "6b84ff1e540e1d793d0de78792f49426686db82025de65909b30033fb5b1f4b8",
+   "source": "#include <safeint.h>\nnamespace kwon_sdk { void instantiate(){\n\nusing namespace msl::utilities;\nSafeInt<long long> a; SafeInt<unsigned long long> b;\na.operator*=<long long>(a);\nb.operator*=<unsigned long long>(b);\n\n}}\n"
+  },
+  "proxy": {
+   "sha256": "4cc7ed3c0561560c7a3b14b423edcff26757e04094f1f76005e4401ba78c15fe",
+   "source": "#include <vector>\n#include <bitset>\nnamespace kwon_sdk { void instantiate(){\n\nbool x=false; std::vector<bool> v(1); std::bitset<1> b; swap(x,v[0]);swap(x,b[0]);\n\n}}\n"
+  },
+  "integer12": {
+   "sha256": "0adc97b63e8c8c7ce316c1e4a5d8e2fe8014cd3b09916e028666b6969bde2f0d",
+   "source": "#include <safeint.h>\nusing namespace msl::utilities;\ntemplate<class T,class U> void check_pair(T x,U y) {\n  T out{}; (void)SafeCast(y,out); (void)SafeSubtract(x,y,out);\n  SafeInt<T> a(x),c(y); SafeInt<U> b(y); a=b;\n  (void)-a; (void)(a%a); (void)(a*a); a*=a; a*=b;\n  (void)(a/a); a/=a; (void)(a+a); a+=a; (void)(a-y); (void)(a-a);\n  a-=a;a-=y;a-=b;(void)(x-b);x-=b;\n  (void)static_cast<char>(a);(void)static_cast<signed char>(a);(void)static_cast<unsigned char>(a);(void)static_cast<wchar_t>(a);(void)static_cast<long>(a);(void)static_cast<unsigned long>(a);(void)static_cast<short>(a);(void)static_cast<unsigned short>(a);(void)static_cast<int>(a);(void)static_cast<unsigned int>(a);(void)static_cast<long long>(a);(void)static_cast<unsigned long long>(a);\n}\nnamespace kwon_sdk { void instantiate(){\ncheck_pair<char,char>(1,2);\ncheck_pair<char,signed char>(1,2);\ncheck_pair<char,unsigned char>(1,2);\ncheck_pair<char,wchar_t>(1,2);\ncheck_pair<char,long>(1,2);\ncheck_pair<char,unsigned long>(1,2);\ncheck_pair<char,short>(1,2);\ncheck_pair<char,unsigned short>(1,2);\ncheck_pair<char,int>(1,2);\ncheck_pair<char,unsigned int>(1,2);\ncheck_pair<char,long long>(1,2);\ncheck_pair<char,unsigned long long>(1,2);\ncheck_pair<signed char,char>(1,2);\ncheck_pair<signed char,signed char>(1,2);\ncheck_pair<signed char,unsigned char>(1,2);\ncheck_pair<signed char,wchar_t>(1,2);\ncheck_pair<signed char,long>(1,2);\ncheck_pair<signed char,unsigned long>(1,2);\ncheck_pair<signed char,short>(1,2);\ncheck_pair<signed char,unsigned short>(1,2);\ncheck_pair<signed char,int>(1,2);\ncheck_pair<signed char,unsigned int>(1,2);\ncheck_pair<signed char,long long>(1,2);\ncheck_pair<signed char,unsigned long long>(1,2);\ncheck_pair<unsigned char,char>(1,2);\ncheck_pair<unsigned char,signed char>(1,2);\ncheck_pair<unsigned char,unsigned char>(1,2);\ncheck_pair<unsigned char,wchar_t>(1,2);\ncheck_pair<unsigned char,long>(1,2);\ncheck_pair<unsigned char,unsigned long>(1,2);\ncheck_pair<unsigned char,short>(1,2);\ncheck_pair<unsigned char,unsigned short>(1,2);\ncheck_pair<unsigned char,int>(1,2);\ncheck_pair<unsigned char,unsigned int>(1,2);\ncheck_pair<unsigned char,long long>(1,2);\ncheck_pair<unsigned char,unsigned long long>(1,2);\ncheck_pair<wchar_t,char>(1,2);\ncheck_pair<wchar_t,signed char>(1,2);\ncheck_pair<wchar_t,unsigned char>(1,2);\ncheck_pair<wchar_t,wchar_t>(1,2);\ncheck_pair<wchar_t,long>(1,2);\ncheck_pair<wchar_t,unsigned long>(1,2);\ncheck_pair<wchar_t,short>(1,2);\ncheck_pair<wchar_t,unsigned short>(1,2);\ncheck_pair<wchar_t,int>(1,2);\ncheck_pair<wchar_t,unsigned int>(1,2);\ncheck_pair<wchar_t,long long>(1,2);\ncheck_pair<wchar_t,unsigned long long>(1,2);\ncheck_pair<long,char>(1,2);\ncheck_pair<long,signed char>(1,2);\ncheck_pair<long,unsigned char>(1,2);\ncheck_pair<long,wchar_t>(1,2);\ncheck_pair<long,long>(1,2);\ncheck_pair<long,unsigned long>(1,2);\ncheck_pair<long,short>(1,2);\ncheck_pair<long,unsigned short>(1,2);\ncheck_pair<long,int>(1,2);\ncheck_pair<long,unsigned int>(1,2);\ncheck_pair<long,long long>(1,2);\ncheck_pair<long,unsigned long long>(1,2);\ncheck_pair<unsigned long,char>(1,2);\ncheck_pair<unsigned long,signed char>(1,2);\ncheck_pair<unsigned long,unsigned char>(1,2);\ncheck_pair<unsigned long,wchar_t>(1,2);\ncheck_pair<unsigned long,long>(1,2);\ncheck_pair<unsigned long,unsigned long>(1,2);\ncheck_pair<unsigned long,short>(1,2);\ncheck_pair<unsigned long,unsigned short>(1,2);\ncheck_pair<unsigned long,int>(1,2);\ncheck_pair<unsigned long,unsigned int>(1,2);\ncheck_pair<unsigned long,long long>(1,2);\ncheck_pair<unsigned long,unsigned long long>(1,2);\ncheck_pair<short,char>(1,2);\ncheck_pair<short,signed char>(1,2);\ncheck_pair<short,unsigned char>(1,2);\ncheck_pair<short,wchar_t>(1,2);\ncheck_pair<short,long>(1,2);\ncheck_pair<short,unsigned long>(1,2);\ncheck_pair<short,short>(1,2);\ncheck_pair<short,unsigned short>(1,2);\ncheck_pair<short,int>(1,2);\ncheck_pair<short,unsigned int>(1,2);\ncheck_pair<short,long long>(1,2);\ncheck_pair<short,unsigned long long>(1,2);\ncheck_pair<unsigned short,char>(1,2);\ncheck_pair<unsigned short,signed char>(1,2);\ncheck_pair<unsigned short,unsigned char>(1,2);\ncheck_pair<unsigned short,wchar_t>(1,2);\ncheck_pair<unsigned short,long>(1,2);\ncheck_pair<unsigned short,unsigned long>(1,2);\ncheck_pair<unsigned short,short>(1,2);\ncheck_pair<unsigned short,unsigned short>(1,2);\ncheck_pair<unsigned short,int>(1,2);\ncheck_pair<unsigned short,unsigned int>(1,2);\ncheck_pair<unsigned short,long long>(1,2);\ncheck_pair<unsigned short,unsigned long long>(1,2);\ncheck_pair<int,char>(1,2);\ncheck_pair<int,signed char>(1,2);\ncheck_pair<int,unsigned char>(1,2);\ncheck_pair<int,wchar_t>(1,2);\ncheck_pair<int,long>(1,2);\ncheck_pair<int,unsigned long>(1,2);\ncheck_pair<int,short>(1,2);\ncheck_pair<int,unsigned short>(1,2);\ncheck_pair<int,int>(1,2);\ncheck_pair<int,unsigned int>(1,2);\ncheck_pair<int,long long>(1,2);\ncheck_pair<int,unsigned long long>(1,2);\ncheck_pair<unsigned int,char>(1,2);\ncheck_pair<unsigned int,signed char>(1,2);\ncheck_pair<unsigned int,unsigned char>(1,2);\ncheck_pair<unsigned int,wchar_t>(1,2);\ncheck_pair<unsigned int,long>(1,2);\ncheck_pair<unsigned int,unsigned long>(1,2);\ncheck_pair<unsigned int,short>(1,2);\ncheck_pair<unsigned int,unsigned short>(1,2);\ncheck_pair<unsigned int,int>(1,2);\ncheck_pair<unsigned int,unsigned int>(1,2);\ncheck_pair<unsigned int,long long>(1,2);\ncheck_pair<unsigned int,unsigned long long>(1,2);\ncheck_pair<long long,char>(1,2);\ncheck_pair<long long,signed char>(1,2);\ncheck_pair<long long,unsigned char>(1,2);\ncheck_pair<long long,wchar_t>(1,2);\ncheck_pair<long long,long>(1,2);\ncheck_pair<long long,unsigned long>(1,2);\ncheck_pair<long long,short>(1,2);\ncheck_pair<long long,unsigned short>(1,2);\ncheck_pair<long long,int>(1,2);\ncheck_pair<long long,unsigned int>(1,2);\ncheck_pair<long long,long long>(1,2);\ncheck_pair<long long,unsigned long long>(1,2);\ncheck_pair<unsigned long long,char>(1,2);\ncheck_pair<unsigned long long,signed char>(1,2);\ncheck_pair<unsigned long long,unsigned char>(1,2);\ncheck_pair<unsigned long long,wchar_t>(1,2);\ncheck_pair<unsigned long long,long>(1,2);\ncheck_pair<unsigned long long,unsigned long>(1,2);\ncheck_pair<unsigned long long,short>(1,2);\ncheck_pair<unsigned long long,unsigned short>(1,2);\ncheck_pair<unsigned long long,int>(1,2);\ncheck_pair<unsigned long long,unsigned int>(1,2);\ncheck_pair<unsigned long long,long long>(1,2);\ncheck_pair<unsigned long long,unsigned long long>(1,2);\n\n}}\n"
+  },
+  "reference": {
+   "sha256": "de6c8bf6c196133922bc5e6713fb069b7453aa3b0616284345e05c5940600fa6",
+   "source": "#include <memory>\n#include <variant>\n#include <string>\nnamespace kwon_sdk { void instantiate(){\n\nstd::unique_ptr<int> p;\n{auto x=std::inout_ptr(p); (void)x;}\nusing A=std::variant<int,int,int,int,int,int,int,int>;\nusing B=std::variant<int,int,std::string,std::string,std::string,std::string,std::string,std::string>;\nA a; B b;\n(void)std::get<2>(a);\n(void)std::get<2>(std::move(a));\n(void)std::get<2>(std::as_const(a));\n(void)std::get<2>(std::move(std::as_const(a)));\n(void)std::get<2>(b);\n(void)std::get<2>(std::move(b));\n(void)std::get<2>(std::as_const(b));\n(void)std::get<2>(std::move(std::as_const(b)));\n(void)std::get<3>(a);\n(void)std::get<3>(std::move(a));\n(void)std::get<3>(std::as_const(a));\n(void)std::get<3>(std::move(std::as_const(a)));\n(void)std::get<3>(b);\n(void)std::get<3>(std::move(b));\n(void)std::get<3>(std::as_const(b));\n(void)std::get<3>(std::move(std::as_const(b)));\n(void)std::get<4>(a);\n(void)std::get<4>(std::move(a));\n(void)std::get<4>(std::as_const(a));\n(void)std::get<4>(std::move(std::as_const(a)));\n(void)std::get<4>(b);\n(void)std::get<4>(std::move(b));\n(void)std::get<4>(std::as_const(b));\n(void)std::get<4>(std::move(std::as_const(b)));\n(void)std::get<5>(a);\n(void)std::get<5>(std::move(a));\n(void)std::get<5>(std::as_const(a));\n(void)std::get<5>(std::move(std::as_const(a)));\n(void)std::get<5>(b);\n(void)std::get<5>(std::move(b));\n(void)std::get<5>(std::as_const(b));\n(void)std::get<5>(std::move(std::as_const(b)));\n(void)std::get<6>(a);\n(void)std::get<6>(std::move(a));\n(void)std::get<6>(std::as_const(a));\n(void)std::get<6>(std::move(std::as_const(a)));\n(void)std::get<6>(b);\n(void)std::get<6>(std::move(b));\n(void)std::get<6>(std::as_const(b));\n(void)std::get<6>(std::move(std::as_const(b)));\n(void)std::get<7>(a);\n(void)std::get<7>(std::move(a));\n(void)std::get<7>(std::as_const(a));\n(void)std::get<7>(std::move(std::as_const(a)));\n(void)std::get<7>(b);\n(void)std::get<7>(std::move(b));\n(void)std::get<7>(std::as_const(b));\n(void)std::get<7>(std::move(std::as_const(b)));\n\n}}\n"
+  },
+  "merge": {
+   "sha256": "6735ee9521197d65ffdeba37075a8957b6fe9c71eb3e81545ca2e9106571c32b",
+   "source": "#include <ppltasks.h>\nnamespace kwon_sdk { void instantiate(){\n\nconcurrency::task<int> a; concurrency::task<std::vector<int>> b; (void)(a && b);\n\n}}\n"
+  },
+  "view": {
+   "sha256": "2496779da72ccdf13b059475a1d746344c1637717624ef6d4339dacf4354de7c",
+   "source": "#include <ranges>\n#include <string>\nnamespace kwon_sdk { void instantiate(){\n\nint xs[8]{}; auto v=xs|std::views::adjacent_transform<2>(std::plus<>{}); (void)std::move(v).base();\n\n}}\n"
+  },
+  "atom": {
+   "sha256": "745b753601f7fd10448e627df6fb8eb42f38e6150c4732fc018ce9d3e70089e3",
+   "source": "#include <atomic>\nnamespace kwon_sdk { void instantiate(){\n\nstd::atomic<int*> a{}; (void)std::atomic_fetch_add(&a,1); (void)std::atomic_fetch_add_explicit(&a,1,std::memory_order_relaxed);\n\n}}\n"
+  },
+  "queue": {
+   "sha256": "8b0149ce478fb0f789bdb1f568fa6f218412cfbb7fde143d3449ddc80b0fe68a",
+   "source": "#include <queue>\nnamespace kwon_sdk { void instantiate(){\n\nint xs[3]{}; std::vector<int> v;\nstd::priority_queue<int> a(xs,xs+3,{},v),b(xs,xs+3,{},std::move(v));\nstd::priority_queue<int> c(xs,xs+3,{},v,std::allocator<int>{}),d(xs,xs+3,{},std::move(v),std::allocator<int>{});\n\n}}\n"
+  },
+  "scan": {
+   "sha256": "6731e4595469c8bc1a1b0c90ad4819ee7403757158eeab4affdeb7f9ef2f7c5f",
+   "source": "#include <execution>\n#include <numeric>\nnamespace kwon_sdk { void instantiate(){\n\nint xs[8]{}; long long out[8]{};\nauto f=[](int a){return a+1;};\nstd::exclusive_scan(std::execution::par,xs,xs+8,out,0);\nstd::inclusive_scan(std::execution::par,xs,xs+8,out,std::plus<>{},0);\nstd::transform_exclusive_scan(std::execution::par,xs,xs+8,out,0,std::plus<>{},f);\nstd::transform_inclusive_scan(std::execution::par,xs,xs+8,out,std::plus<>{},f,0);\n\n}}\n"
+  },
+  "swap": {
+   "sha256": "26d5e5c8a4f46b8cea54aa3020aaaea2202a3d891b885ecad332426f5ea7ac23",
+   "source": "#include <regex>\n#include <stacktrace>\n#include <random>\n#include <memory>\nnamespace kwon_sdk { void instantiate(){\n\nstd::cmatch m1,m2; m1.swap(m2);\nstd::stacktrace t1,t2; t1.swap(t2);\nstd::unique_ptr<int> p; p=nullptr;\nstd::unique_ptr<int> p1; p1=std::move(p); std::unique_ptr<const int> p2; p2=std::move(p1);\nstd::unique_ptr<int[]> r0,r1; std::unique_ptr<const int[]> r2;\nr0.reset(nullptr); r0=std::move(r1);r2=std::move(r0);\nbool a0[2]{};std::vector<bool> vb(a0,a0+2), vc{true,false};\nvb={false,true}; vb.assign({true});vb.assign(a0,a0+1); vb.emplace(vb.begin(),true); vb.push_back(true); vb.insert(vb.begin(), {true});\nstd::piecewise_constant_distribution<float> a({0.f,1.f,3.f},[](float v){return v;});\nstd::piecewise_linear_distribution<double> b({0.,1.,3.},[](double v){return v;});\nstd::vector<int> q,r;std::swap(q,r);\nstd::vector<bool> i,j;std::swap(i,j);\n\n}}\n"
+  },
+  "insert": {
+   "sha256": "6c533d26fdc622c90941a34c7850674e6408175ed1aa43d537d51e4469d9c0da",
+   "source": "#include <ppltasks.h>\nnamespace kwon_sdk { void instantiate(){\n\nusing namespace concurrency;\nstd::vector<task<std::vector<int>>> a;\nstd::vector<task<std::vector<bool>>> b;\n(void)when_all(a.begin(),a.end());\n(void)when_all(b.begin(),b.end());\n\n}}\n"
+  },
+  "execution": {
+   "sha256": "29a1c268bf2391265f588173ccc9525ea5e1a327d67ca624f7c9e38260d9df3b",
+   "source": "#include <execution>\nnamespace kwon_sdk { void instantiate(){\nint a[32]{},b[2]{}; (void)std::find_end(std::execution::par, a,a+32,b,b+2);\n}}\n"
+  },
+  "timeb": {
+   "sha256": "483990d5509f2c323f7ea451a30bd6bd76c06ee2abb1dde7a47e64ad91e70301",
+   "source": "#include <sys/timeb.h>\nnamespace kwon_sdk { void instantiate(){\n__timeb32 a{}; __timeb64 b{}; (void)_ftime32_s(&a); (void)_ftime64_s(&b);\n}}\n"
+  },
+  "nulltype": {
+   "sha256": "9c55fefa61917202fc15c08855613238e9048ad78f9bc6e2de3c52310e74cf35",
+   "source": "#include <memory>\nnamespace kwon_sdk { void instantiate(){\n\nstruct D{using pointer=std::nullptr_t; void operator()(pointer)const noexcept{}};\nstd::unique_ptr<int[], D> a,b; a=std::move(b); a.reset(nullptr);\n\n}}\n"
+  },
+  "op": {
+   "sha256": "862236cdefa54e584ae2921e9b8f659fcd75a22437b563018a8575c68c32551e",
+   "source": "#include <format>\n#include <string>\n#include <forward_list>\n#include <execution>\nnamespace kwon_sdk { void instantiate(){\n\nstd::forward_list<int> a,b; (void)std::find_end(std::execution::par,a.begin(),a.end(),b.begin(),b.end());\nstd::string s; std::vector<char> v; (void)std::format(\"{:?s} {:?s}\",v,v);\n\n}}\n"
+  },
+  "str": {
+   "sha256": "c9786d663ee4ad6e16eb56452947df7e87c092fd716081ae22791ce81553fb70",
+   "source": "#include <string>\n#include <sstream>\n#include <filesystem>\nnamespace kwon_sdk { void instantiate(){\n\nstd::string a,b; std::string_view v{};\na=v;a=\"x\";a={'x'};a.assign({'a'}); a.insert(a.begin(),{'t'}); a.assign(v,0,1);\na.insert(0,v,0,1);a.insert(a.begin(),'y');a.insert(a.begin(),1,'y');\n(void)(a+std::move(b));(void)(\"ab\"+std::move(b));(void)('c'+std::move(b));\nstd::stringstream s; (void)s.str(); (void)s.str(std::allocator<char>{});\nstd::filesystem::path p; auto iter=p.begin(); ++iter; --iter;\n\n}}\n"
+  },
+  "policy": {
+   "sha256": "a9c1ca888b28fc7535c0fa497ef87c410a4ee57265f1abb8cffd968e63bfcbf0",
+   "source": "#include <safeint.h>\nnamespace kwon_sdk { void instantiate(){\nusing namespace msl::utilities; int n{}; (void)SafeCast(0.5, n); (void)SafeInt<int>(0.5);\n}}\n",
+   "diagnostic": "safeint_internal.h:60 non-integral type T"
+  },
+  "scanbool": {
+   "sha256": "3a946455bbf801f70ddda58dc4098c1f83ab08108090132a7df50c12b04cc1ed",
+   "source": "#include <execution>\n#include <numeric>\n#include <functional>\nnamespace kwon_sdk { void instantiate(){\n\nbool xs[8]{}; long long out[8]{};\nauto f=[](bool a){return !a;};\nstd::exclusive_scan(std::execution::par,xs,xs+8,out,false,std::logical_or<>{});\nstd::inclusive_scan(std::execution::par,xs,xs+8,out,std::logical_or<>{},false);\nstd::transform_exclusive_scan(std::execution::par,xs,xs+8,out,false,std::logical_or<>{},f);\nstd::transform_inclusive_scan(std::execution::par,xs,xs+8,out,std::logical_or<>{},f,false);\n\n}}\n",
+   "diagnostic": [
+    "execution:4495:86: error: no member named 'data'",
+    "execution:4637:86: error: no member named 'data'",
+    "execution:4840:86: error: no member named 'data'",
+    "execution:4984:86: error: no member named 'data'"
+   ]
+  },
+  "iter": {
+   "sha256": "bc8694e19ec400a6991a691e25f206ebf9c8396faa7447f674d7b801f2af5a4c",
+   "source": "#include <vector>\n#include <iterator>\n#include <algorithm>\nnamespace kwon_sdk { void instantiate(){\n\nstd::vector<int> v{1,2};std::reverse_iterator a(v.end()),b(v.begin());_Verify_range(a,b);\n\n}}\n",
+   "diagnostic": "_Verify_range unavailable for the vector model"
+  }
+ }
+}
