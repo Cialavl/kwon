@@ -35,7 +35,7 @@ void CollectMainFileMacros::add(const Token &MacroNameTok, const MacroInfo *MI,
   if (Loc.isInvalid() || Loc.isMacroID())
     return;
 
-  assert(isInsideMainFile(Loc, SM));
+  assert(Header || isInsideMainFile(Loc, SM));
   auto Name = MacroNameTok.getIdentifierInfo()->getName();
   Out.Names.insert(Name);
   size_t Start = SM.getFileOffset(Loc);
@@ -48,7 +48,8 @@ void CollectMainFileMacros::add(const Token &MacroNameTok, const MacroInfo *MI,
 
 void CollectMainFileMacros::FileChanged(SourceLocation Loc, FileChangeReason,
                                         SrcMgr::CharacteristicKind, FileID) {
-  InMainFile = isInsideMainFile(Loc, SM);
+  InMainFile = Header ? SM.getFileEntryForID(SM.getFileID(Loc)) == Header
+                      : isInsideMainFile(Loc, SM);
 }
 
 void CollectMainFileMacros::MacroExpands(const Token &MacroName,

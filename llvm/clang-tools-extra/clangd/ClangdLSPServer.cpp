@@ -908,6 +908,8 @@ void ClangdLSPServer::onDocumentDidChange(
 
 void ClangdLSPServer::onDocumentDidSave(
     const DidSaveTextDocumentParams &Params) {
+  if (BaseCDB)
+    BaseCDB->invalidateModuleScans();
   Server->reparseOpenFilesIfNeeded([](llvm::StringRef) { return true; });
 }
 

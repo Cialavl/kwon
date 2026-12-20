@@ -22,6 +22,7 @@
 #include "IncludeCleaner.h"
 #include "IncludeFixer.h"
 #include "Preamble.h"
+#include "ProjectTargets.h"
 #include "SourceCode.h"
 #include "TidyProvider.h"
 #include "XRefs.h"
@@ -52,6 +53,7 @@
 #include "clang/Lex/Lexer.h"
 #include "clang/Lex/PPCallbacks.h"
 #include "clang/Lex/Preprocessor.h"
+#include "clang/Lex/PreprocessorOptions.h"
 #include "clang/Sema/HeuristicResolver.h"
 #include "clang/Serialization/ASTWriter.h"
 #include "clang/Tooling/CompilationDatabase.h"
@@ -424,13 +426,66 @@ filterFastTidyChecks(const tidy::ClangTidyCheckFactories &All,
   return Fast;
 }
 
+// Keep the module purview, includes and namespace of a real translation unit.
+// Only the header is overridden, with this request's immutable text.
+std::optional<ParsedAST> parseIncluder(PathRef Header, const ParseInputs &Inputs) {
+  auto Project = Inputs.HeaderCDB->getProjectInfo(Header);
+  if (!Project || !Project->Targets)
+    return std::nullopt;
+  for (const auto &Main : Project->Targets->includers(Header)) {
+    auto Cmd = Inputs.HeaderCDB->getCompileCommand(Main);
+    if (!Cmd || !Cmd->Heuristic.empty())
+      continue;
+    auto Source = Inputs.TFS->view(Cmd->Directory)->getBufferForFile(Main);
+    if (!Source)
+      continue;
+    ParseInputs Parent;
+    Parent.CompileCommand = std::move(*Cmd);
+    Parent.TFS = Inputs.TFS;
+    Parent.Contents = (*Source)->getBuffer().str();
+    Parent.Version = Inputs.Version;
+    Parent.ModulesManager = Inputs.ModulesManager;
+    IgnoreDiagnostics Diags;
+    auto CI = buildCompilerInvocation(Parent, Diags);
+    if (!CI)
+      continue;
+    auto Buffer = llvm::MemoryBuffer::getMemBufferCopy(Inputs.Contents, Header);
+    CI->getPreprocessorOpts().addRemappedFile(Header, Buffer.release());
+    auto AST = ParsedAST::build(Main, Parent, std::move(CI), {}, nullptr, Header);
+    if (!AST)
+      continue;
+    auto &SM = AST->getSourceManager();
+    if (SM.getBufferData(SM.getMainFileID()) == Inputs.Contents) {
+      log("Parsed header {0} in {1}", Header, Main);
+      return AST;
+    }
+  }
+  return std::nullopt;
+}
+
+void collectHeaderDecls(DeclContext &DC, const SourceManager &SM,
+                        std::vector<Decl *> &Decls) {
+  for (auto *D : DC.noload_decls()) {
+    if (D->isImplicit())
+      continue;
+    if (isInsideMainFile(D->getLocation(), SM)) {
+      if (auto *ND = dyn_cast<NamedDecl>(D))
+        if (isImplicitTemplateInstantiation(ND))
+          continue;
+      Decls.push_back(D);
+    } else if (isa<NamespaceDecl, LinkageSpecDecl, ExportDecl>(D)) {
+      collectHeaderDecls(*cast<DeclContext>(D), SM, Decls);
+    }
+  }
+}
+
 } // namespace
 
 std::optional<ParsedAST>
 ParsedAST::build(llvm::StringRef Filename, const ParseInputs &Inputs,
                  std::unique_ptr<clang::CompilerInvocation> CI,
                  llvm::ArrayRef<Diag> CompilerInvocationDiags,
-                 std::shared_ptr<const PreambleData> Preamble) {
+                 std::shared_ptr<const PreambleData> Preamble, PathRef Header) {
   trace::Span Tracer("BuildAST");
   SPAN_ATTACH(Tracer, "File", Filename);
   const Config &Cfg = Config::current();
@@ -467,14 +522,32 @@ ParsedAST::build(llvm::StringRef Filename, const ParseInputs &Inputs,
     }
   }
   StoreDiags ASTDiags;
+  OptionalFileEntryRef View;
   ASTDiags.setDiagCallback(
-      [&ASTListeners](const clang::Diagnostic &D, clangd::Diag &Diag) {
+      [&](const clang::Diagnostic &D, clangd::Diag &Diag) {
+        if (View) {
+          // Keep the original location before StoreDiags moves included
+          // errors to the #include. Don't publish diagnostics of the parent.
+          auto &SM = D.getSourceManager();
+          auto FID = SM.getFileID(SM.getExpansionLoc(D.getLocation()));
+          if (SM.getFileEntryRefForID(FID) != View) {
+            Diag.Severity = DiagnosticsEngine::Ignored;
+            return;
+          }
+          Diag.InsideMainFile = true;
+        }
         for (const auto &L : ASTListeners)
           L->sawDiagnostic(D, Diag);
       });
 
   // Adjust header search options to load the built module files recorded
   // in RequiredModules.
+  std::unique_ptr<PrerequisiteModules> HeaderModules;
+  if (!Header.empty() && Inputs.ModulesManager) {
+    HeaderModules = Inputs.ModulesManager->buildPrerequisiteModulesFor(
+        Filename, *Inputs.TFS);
+    HeaderModules->adjustHeaderSearchOptions(CI->getHeaderSearchOpts());
+  }
   if (Preamble && Preamble->RequiredModules)
     Preamble->RequiredModules->adjustHeaderSearchOptions(
         CI->getHeaderSearchOpts());
@@ -699,7 +772,10 @@ ParsedAST::build(llvm::StringRef Filename, const ParseInputs &Inputs,
   // Important: collectIncludeStructure is registered *after* ReplayPreamble!
   // Otherwise we would collect the replayed includes again...
   // (We can't *just* use the replayed includes, they don't have Resolved path).
-  Includes.collect(*Clang);
+  if (!Header.empty())
+    View = Clang->getFileManager().getOptionalFileRef(Header);
+  const FileEntry *ViewEntry = View ? &View->getFileEntry() : nullptr;
+  Includes.collect(*Clang, ViewEntry);
   // Same for pragma-includes, we're already inheriting preamble includes, so we
   // should only receive callbacks for non-preamble mainfile includes.
   PI.record(*Clang);
@@ -712,12 +788,14 @@ ParsedAST::build(llvm::StringRef Filename, const ParseInputs &Inputs,
     Marks = Patch->marks();
   }
   auto &PP = Clang->getPreprocessor();
-  auto MacroCollector = std::make_unique<CollectMainFileMacros>(PP, Macros);
+  auto MacroCollector =
+      std::make_unique<CollectMainFileMacros>(PP, Macros, ViewEntry);
   auto *MacroCollectorPtr = MacroCollector.get(); // so we can call doneParse()
   PP.addPPCallbacks(std::move(MacroCollector));
 
-  PP.addPPCallbacks(
-      collectPragmaMarksCallback(Clang->getSourceManager(), Marks));
+  if (!View)
+    PP.addPPCallbacks(
+        collectPragmaMarksCallback(Clang->getSourceManager(), Marks));
 
   // FIXME: Attach a comment handler to take care of
   // keep/export/no_include etc. IWYU pragmas.
@@ -746,6 +824,26 @@ ParsedAST::build(llvm::StringRef Filename, const ParseInputs &Inputs,
   // Makes SelectionTree build much faster.
   Tokens.indexExpandedTokens();
   std::vector<Decl *> ParsedDecls = Action->takeTopLevelDecls();
+  // Change the editor's view only after parsing. The preprocessor must see
+  // the real main file for C++ module declarations.
+  auto &SM = Clang->getSourceManager();
+  FileID Target;
+  if (View) {
+    auto ID = SM.translateFile(*View);
+    if (ID.isValid() && SM.isLocalFileID(ID) && SM.getIncludeLoc(ID).isValid()) {
+      SourceRange Range(SM.getLocForStartOfFile(ID), SM.getLocForEndOfFile(ID));
+      // Empty, skipped or macro-only headers can lack a spelled token table.
+      if (llvm::any_of(Tokens.expandedTokens(Range), [&](const syntax::Token &T) {
+            return SM.getFileID(SM.getExpansionLoc(T.location())) == ID;
+          })) {
+        Target = ID;
+        SM.setMainFileID(ID);
+        ParsedDecls.clear();
+        collectHeaderDecls(*Clang->getASTContext().getTranslationUnitDecl(),
+                           SM, ParsedDecls);
+      }
+    }
+  }
   // AST traversals should exclude the preamble, to avoid performance cliffs.
   Clang->getASTContext().setTraversalScope(ParsedDecls);
   if (!CTChecks.empty()) {
@@ -777,13 +875,24 @@ ParsedAST::build(llvm::StringRef Filename, const ParseInputs &Inputs,
     Diags.insert(Diags.end(), D.begin(), D.end());
   }
   auto Members = std::move(Action->Members);
-  ParsedAST Result(Filename, Inputs.Version, std::move(Preamble),
+  ParsedAST Result(Header.empty() ? Filename : Header, Inputs.Version, std::move(Preamble),
                    std::move(Clang), std::move(Action), std::move(Tokens),
                    std::move(Macros), std::move(Marks), std::move(ParsedDecls),
                    std::move(Diags), std::move(Includes), std::move(PI));
+  Result.InstantiatedMembers = std::move(Members);
+  if (!Header.empty()) {
+    if (Target.isInvalid())
+      return std::nullopt;
+    Result.HeaderModules = std::move(HeaderModules);
+    return std::move(Result);
+  }
+  if (Inputs.HeaderCDB && llvm::any_of(Result.Diags, [](const Diag &D) {
+        return D.Severity >= DiagnosticsEngine::Error;
+      }))
+    if (auto Context = parseIncluder(Filename, Inputs))
+      return Context;
   llvm::move(getIncludeCleanerDiags(Result, Inputs.Contents, *Inputs.TFS),
              std::back_inserter(Result.Diags));
-  Result.InstantiatedMembers = std::move(Members);
   return std::move(Result);
 }
 

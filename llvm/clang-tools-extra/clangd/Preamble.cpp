@@ -677,8 +677,8 @@ buildPreamble(PathRef FileName, CompilerInvocation CI,
       WallTimer PrerequisiteModuleTimer;
       PrerequisiteModuleTimer.startTimer();
       Result->RequiredModules =
-          Inputs.ModulesManager->buildPrerequisiteModulesFor(FileName,
-                                                             *Inputs.TFS);
+          Inputs.ModulesManager->buildPrerequisiteModulesFor(
+              FileName, *Inputs.TFS, Inputs.DraftModules);
       PrerequisiteModuleTimer.stopTimer();
 
       log("Built prerequisite modules for file {0} in {1} seconds", FileName,
@@ -736,7 +736,9 @@ bool isPreambleCompatible(const PreambleData &Preamble,
   auto RequiredModulesMatch = [&]() -> bool {
     if (!Inputs.ModulesManager || !Preamble.RequiredModules)
       return true;
-    auto NewNames = Inputs.ModulesManager->getRequiredModuleNames(FileName);
+    auto NewNames = Inputs.DraftModules
+                        ? *Inputs.DraftModules
+                        : Inputs.ModulesManager->getRequiredModuleNames(FileName);
     llvm::StringSet<> NewNameSet;
     NewNameSet.insert_range(NewNames);
     return NewNameSet == Preamble.RequiredModules->getRequiredModuleNames();

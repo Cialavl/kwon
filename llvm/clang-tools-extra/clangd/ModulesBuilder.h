@@ -99,7 +99,9 @@ public:
   ModulesBuilder &operator=(ModulesBuilder &&) = delete;
 
   std::unique_ptr<PrerequisiteModules>
-  buildPrerequisiteModulesFor(PathRef File, const ThreadsafeFS &TFS);
+  buildPrerequisiteModulesFor(
+      PathRef File, const ThreadsafeFS &TFS,
+      const std::optional<std::vector<std::string>> &Direct = std::nullopt);
 
   bool hasRequiredModules(PathRef File);
 

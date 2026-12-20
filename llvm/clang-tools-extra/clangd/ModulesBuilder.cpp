@@ -1253,8 +1253,9 @@ std::vector<std::string> ModulesBuilder::getRequiredModuleNames(PathRef File) {
 }
 
 std::unique_ptr<PrerequisiteModules>
-ModulesBuilder::buildPrerequisiteModulesFor(PathRef File,
-                                            const ThreadsafeFS &TFS) {
+ModulesBuilder::buildPrerequisiteModulesFor(
+    PathRef File, const ThreadsafeFS &TFS,
+    const std::optional<std::vector<std::string>> &Direct) {
   std::unique_ptr<ProjectModules> MDB = Impl->getCDB().getProjectModules(File);
   if (!MDB) {
     elog("Failed to get Project Modules information for {0}", File);
@@ -1264,7 +1265,7 @@ ModulesBuilder::buildPrerequisiteModulesFor(PathRef File,
                                   Impl->getProjectModulesCache());
 
   std::vector<std::string> RequiredModuleNames =
-      CachedMDB.getRequiredModules(File);
+      Direct ? *Direct : CachedMDB.getRequiredModules(File);
   if (RequiredModuleNames.empty())
     return std::make_unique<ReusablePrerequisiteModules>();
 

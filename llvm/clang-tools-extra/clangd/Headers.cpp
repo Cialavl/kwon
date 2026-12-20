@@ -51,7 +51,9 @@ public:
 
     // Record main-file inclusions (including those mapped from the preamble
     // patch).
-    if (isInsideMainFile(HashLoc, SM)) {
+    if (SM.getFileEntryForID(SM.getFileID(HashLoc)) == Out->MainFileEntry ||
+        (SM.getFileEntryForID(MainFID) == Out->MainFileEntry &&
+         isInsideMainFile(HashLoc, SM))) {
       Out->MainFileIncludes.emplace_back();
       auto &Inc = Out->MainFileIncludes.back();
       Inc.Written =
@@ -175,9 +177,9 @@ llvm::SmallVector<SymbolInclude, 1> getRankedIncludes(const Symbol &Sym) {
   return Headers;
 }
 
-void IncludeStructure::collect(const CompilerInstance &CI) {
+void IncludeStructure::collect(const CompilerInstance &CI, const FileEntry *Header) {
   auto &SM = CI.getSourceManager();
-  MainFileEntry = SM.getFileEntryForID(SM.getMainFileID());
+  MainFileEntry = Header ? Header : SM.getFileEntryForID(SM.getMainFileID());
   auto Collector = std::make_unique<RecordHeaders>(CI, this);
   CI.getPreprocessor().addPPCallbacks(std::move(Collector));
 

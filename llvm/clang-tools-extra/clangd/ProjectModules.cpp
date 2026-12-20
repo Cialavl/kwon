@@ -652,4 +652,31 @@ std::unique_ptr<ProjectModules> getProjectModules(
                                                   std::move(Scans));
 }
 
+std::optional<std::vector<std::string>>
+scanDraftModules(const tooling::CompileCommand &Cmd, PathRef File,
+                 llvm::StringRef Contents, const ThreadsafeFS &TFS) {
+  dependencies::DependencyScanningServiceOptions Opts;
+  Opts.MakeVFS = [&]() -> llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> {
+    auto FS = llvm::makeIntrusiveRefCnt<llvm::vfs::OverlayFileSystem>(
+        TFS.view(Cmd.Directory));
+    auto Draft = llvm::makeIntrusiveRefCnt<llvm::vfs::InMemoryFileSystem>();
+    Draft->addFile(File, 0, llvm::MemoryBuffer::getMemBufferCopy(Contents, File));
+    FS->pushOverlay(Draft);
+    return FS;
+  };
+  Opts.Mode = dependencies::ScanningMode::CanonicalPreprocessing;
+  Opts.EmitWarnings = false;
+  Opts.ReportAbsolutePaths = false;
+  dependencies::DependencyScanningService Service(std::move(Opts));
+  tooling::DependencyScanningTool Tool(Service);
+  IgnoringDiagConsumer Diags;
+  auto Rule = Tool.getP1689ModuleDependencyFile(Cmd, Cmd.Directory, Diags);
+  if (!Rule)
+    return std::nullopt;
+  std::vector<std::string> Names;
+  for (auto &Required : Rule->Requires)
+    Names.push_back(std::move(Required.ModuleName));
+  return Names;
+}
+
 } // namespace clang::clangd

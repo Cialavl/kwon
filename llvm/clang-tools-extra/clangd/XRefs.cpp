@@ -1790,6 +1790,10 @@ bool needsConcreteReceiver(ParsedAST &AST, const syntax::Token &Tok) {
   if (!Member || Member->isImplicitAccess() ||
       Member->getMemberLoc() != Tok.location())
     return false;
+  // A recovery expression provides no receiver identity. Looking up the
+  // spelling alone would allow fields from unrelated classes into the list.
+  if (Member->getBase()->containsErrors())
+    return true;
   auto Object = Member->getBase()->getType().getNonReferenceType();
   if (Member->isArrow() && Object->isPointerType())
     Object = Object->getPointeeType();

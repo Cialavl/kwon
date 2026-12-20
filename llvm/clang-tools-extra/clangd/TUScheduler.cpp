@@ -891,6 +891,30 @@ void ASTWorker::update(ParseInputs Inputs, WantDiagnostics WantDiags,
     else
       Inputs.CompileCommand = CDB.getFallbackCommand(FileName);
 
+    // Do not let a read queued immediately after didChange use a preamble
+    // built with a previous set of BMIs. Keep disk and draft scans separate.
+    if (Inputs.ModulesManager && Inputs.DiskFS && Cmd &&
+        Inputs.CompileCommand.Heuristic.empty()) {
+      auto Disk = Inputs.DiskFS->view(Inputs.CompileCommand.Directory)
+                      ->getBufferForFile(FileName);
+      if (!Disk || (*Disk)->getBuffer() != Inputs.Contents) {
+        Inputs.DraftModules = scanDraftModules(Inputs.CompileCommand, FileName,
+                                               Inputs.Contents, *Inputs.TFS);
+        if (Inputs.DraftModules && !Inputs.DraftModules->empty())
+          Inputs.Opts.SkipPreambleBuild = true;
+      }
+      if ((Inputs.DraftModules || FileInputs.DraftModules) && LatestPreamble &&
+          *LatestPreamble && (*LatestPreamble)->RequiredModules) {
+        auto Names = Inputs.DraftModules
+                         ? *Inputs.DraftModules
+                         : Inputs.ModulesManager->getRequiredModuleNames(FileName);
+        llvm::StringSet<> Current;
+        Current.insert_range(Names);
+        if (Current != (*LatestPreamble)->RequiredModules->getRequiredModuleNames())
+          Inputs.ForceRebuild = true;
+      }
+    }
+
     bool InputsAreTheSame =
         std::tie(FileInputs.CompileCommand, FileInputs.Contents) ==
         std::tie(Inputs.CompileCommand, Inputs.Contents);

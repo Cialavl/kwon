@@ -354,6 +354,10 @@ void ClangdServer::scheduleDraft(PathRef File, llvm::StringRef Contents,
   Inputs.ClangTidyProvider = ClangTidyProvider;
   Inputs.FeatureModules = FeatureModules;
   Inputs.ModulesManager = ModulesManager;
+  Inputs.DiskFS = &TFS;
+  if (NavigationTargets && WorkspaceRoot && pathStartsWith(*WorkspaceRoot, File) &&
+      (isHeaderFile(File) || File.ends_with_insensitive(".inc")))
+    Inputs.HeaderCDB = &CDB;
   adjustParseInputs(Inputs, File);
   bool NewFile = WorkScheduler->update(File, Inputs, WantDiags);
   // If we loaded Foo.h, we want to make sure Foo.cpp is indexed.
@@ -1275,10 +1279,12 @@ void ClangdServer::locateSymbolAt(PathRef File, Position Pos,
           });
       bool LocalHeader = ActiveHeader && !Root.empty() && pathStartsWith(Root, File);
       bool Dependent = LocalHeader && isDependentHeaderMember(InpAST->AST, Pos);
+      const auto &SM = InpAST->AST.getSourceManager();
       bool FragmentErrors = LocalHeader &&
-          llvm::any_of(InpAST->AST.getDiagnostics(), [](const Diag &D) {
+          (SM.getIncludeLoc(SM.getMainFileID()).isValid() ||
+           llvm::any_of(InpAST->AST.getDiagnostics(), [](const Diag &D) {
             return D.Severity >= DiagnosticsEngine::Error;
-          });
+          }));
       if ((Dependent || FragmentErrors) &&
           BackgroundIdx->matches(File, InpAST->Inputs.Contents)) {
         auto Mains = Project->Targets->includers(File);

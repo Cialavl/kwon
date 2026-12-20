@@ -371,6 +371,10 @@ private:
     if (SelectedSpelled.empty())
       return {};
 
+    // A projected header may be followed by more tokens in its includer.
+    // The main-file binary search below assumes those tokens cannot exist.
+    if (SM.getIncludeLoc(SelFile).isValid())
+      return Toks.expandedTokens(SelFileBounds);
     auto LastAffectedToken = [&](SourceLocation Loc) {
       auto Offset = offsetInSelFile(Loc);
       while (Loc.isValid() && !Offset) {

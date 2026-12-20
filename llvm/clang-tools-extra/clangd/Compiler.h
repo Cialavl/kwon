@@ -65,6 +65,11 @@ struct ParseInputs {
   FeatureModuleSet *FeatureModules = nullptr;
   // Used to build and manage (C++) modules.
   ModulesBuilder *ModulesManager = nullptr;
+  // Only foreground updates compare against the on-disk file. An engaged
+  // empty list means the last import was removed in the editor.
+  const ThreadsafeFS *DiskFS = nullptr;
+  std::optional<std::vector<std::string>> DraftModules;
+  const GlobalCompilationDatabase *HeaderCDB = nullptr;
 };
 
 /// Clears \p CI from options that are not supported by clangd, like codegen or

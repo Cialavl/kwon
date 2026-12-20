@@ -137,7 +137,7 @@ public:
   // Inserts a PPCallback and CommentHandler that visits all includes in the
   // main file and populates the structure. It will also scan for IWYU pragmas
   // in comments.
-  void collect(const CompilerInstance &CI);
+  void collect(const CompilerInstance &CI, const FileEntry *Header = nullptr);
 
   // HeaderID identifies file in the include graph. It corresponds to a
   // FileEntry rather than a FileID, but stays stable across preamble & main

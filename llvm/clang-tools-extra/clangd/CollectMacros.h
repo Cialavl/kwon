@@ -52,8 +52,10 @@ struct MainFileMacros {
 ///  - collect macros after the preamble of the main file (in ParsedAST.cpp)
 class CollectMainFileMacros : public PPCallbacks {
 public:
-  explicit CollectMainFileMacros(const Preprocessor &PP, MainFileMacros &Out)
-      : SM(PP.getSourceManager()), PP(PP), Out(Out) {}
+  explicit CollectMainFileMacros(const Preprocessor &PP, MainFileMacros &Out,
+                                 const FileEntry *Header = nullptr)
+      : SM(PP.getSourceManager()), PP(PP), InMainFile(!Header), Out(Out),
+        Header(Header) {}
 
   void FileChanged(SourceLocation Loc, FileChangeReason,
                    SrcMgr::CharacteristicKind, FileID) override;
@@ -98,6 +100,7 @@ private:
   const Preprocessor &PP;
   bool InMainFile = true;
   MainFileMacros &Out;
+  const FileEntry *Header;
 };
 
 /// Represents a `#pragma mark` in the main file.

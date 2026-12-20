@@ -73,6 +73,12 @@ struct ProjectModuleScans {
   llvm::StringMap<Result> Results;
 };
 
+// Scan exactly this editor snapshot, without publishing it to the on-disk
+// project scan cache. The command is already adjusted by the scheduler.
+std::optional<std::vector<std::string>>
+scanDraftModules(const tooling::CompileCommand &Cmd, PathRef File,
+                 llvm::StringRef Contents, const ThreadsafeFS &TFS);
+
 /// Providing modules information for the project by scanning every file.
 std::unique_ptr<ProjectModules> getProjectModules(
     std::shared_ptr<const clang::tooling::CompilationDatabase> CDB,
