@@ -46,6 +46,7 @@
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/Error.h"
 #include "llvm/Support/Path.h"
+#include "llvm/Support/YAMLParser.h"
 #include "llvm/Support/raw_ostream.h"
 #include <algorithm>
 #include <chrono>
@@ -912,13 +913,145 @@ resolveBodies(std::vector<LocatedSymbol> Symbols, PathRef Main, Position Pos,
   return Result;
 }
 
+// A command-line definition has no navigable source file. If the CDB contains
+// one unambiguous flag for this TU, use the actual flag as its location.
+static std::optional<LocatedSymbol>
+commandLineMacro(ParsedAST &AST, Position Pos,
+                 const tooling::CompileCommand &Command) {
+  const auto &SM = AST.getSourceManager();
+  auto Loc = sourceLocationInMainFile(SM, Pos);
+  if (!Loc) {
+    llvm::consumeError(Loc.takeError());
+    return std::nullopt;
+  }
+  const auto *T = syntax::spelledIdentifierTouching(*Loc, AST.getTokens());
+  const auto &Macros = AST.getMacros();
+  if (!T || !Macros.Names.contains(T->text(SM)) ||
+      llvm::any_of(Macros.SkippedRanges, [&](const Range &R) {
+        return R.start.line < Pos.line && Pos.line < R.end.line;
+      }))
+    return std::nullopt;
+  auto Macro = locateMacroAt(*T, AST.getPreprocessor());
+  if (!Macro || !SM.isWrittenInCommandLineFile(Macro->NameLoc))
+    return std::nullopt;
+  llvm::SmallString<256> Path(Command.Directory);
+  llvm::sys::path::append(Path, "compile_commands.json");
+  auto Buffer = SM.getFileManager().getVirtualFileSystem().getBufferForFile(Path);
+  if (!Buffer)
+    return std::nullopt;
+  auto Text = (*Buffer)->getBuffer();
+  llvm::SourceMgr Source;
+  llvm::yaml::Stream Stream(Text, Source);
+  auto Doc = Stream.begin();
+  if (Doc == Stream.end())
+    return std::nullopt;
+  auto *Rows = dyn_cast_or_null<llvm::yaml::SequenceNode>(Doc->getRoot());
+  if (!Rows)
+    return std::nullopt;
+  std::optional<size_t> Offset;
+  auto Main = ProjectTargets::key(AST.tuPath());
+  for (auto &Row : *Rows) {
+    auto *Map = dyn_cast<llvm::yaml::MappingNode>(&Row);
+    if (!Map)
+      return std::nullopt;
+    llvm::SmallString<256> File;
+    llvm::StringRef Raw;
+    for (auto &KV : *Map) {
+      auto *Key = dyn_cast_or_null<llvm::yaml::ScalarNode>(KV.getKey());
+      auto *Value = dyn_cast_or_null<llvm::yaml::ScalarNode>(KV.getValue());
+      if (!Key || !Value)
+        continue;
+      llvm::SmallString<64> K;
+      auto Field = Key->getValue(K);
+      if (Field == "file") {
+        llvm::SmallString<256> Storage;
+        File = Value->getValue(Storage);
+      } else if (Field == "command")
+        Raw = Value->getRawValue();
+    }
+    if (ProjectTargets::key(File) != Main)
+      continue;
+    for (size_t I = Raw.find(Macro->Name); I != StringRef::npos;
+         I = Raw.find(Macro->Name, I + 1)) {
+      auto Before = Raw.take_front(I);
+      auto After = Raw.drop_front(I + Macro->Name.size());
+      if ((!Before.ends_with(" -D") && !Before.ends_with(" /D")) ||
+          (!After.starts_with("=") && !After.starts_with(" ")))
+        continue;
+      if (Offset)
+        return std::nullopt;
+      Offset = (Raw.data() - Text.data()) + I;
+    }
+  }
+  if (!Offset || Stream.failed())
+    return std::nullopt;
+  auto Start = offsetToPosition(Text, *Offset);
+  auto End = offsetToPosition(Text, *Offset + Macro->Name.size());
+  Location L{URIForFile::canonicalize(Path, AST.tuPath()), {Start, End}};
+  return LocatedSymbol{Macro->Name.str(), L, L, {}};
+}
+
+// A dependent expression has no concrete member in the template pattern.
+// Bind only the exact spelling Sema resolved in an actual instantiation.
+static std::vector<LocatedSymbol>
+instantiatedTargets(ParsedAST &AST, Position Pos, BackgroundIndex *Background) {
+  const auto &SM = AST.getSourceManager();
+  auto Loc = sourceLocationInMainFile(SM, Pos);
+  if (!Loc) {
+    llvm::consumeError(Loc.takeError());
+    return {};
+  }
+  const auto *Tok = syntax::spelledIdentifierTouching(*Loc, AST.getTokens());
+  if (!Tok)
+    return {};
+  auto Tokens = AST.getTokens().spelledTokens(SM.getMainFileID());
+  auto Access = Tok;
+  if (Access != Tokens.begin() && Access[-1].text(SM) == "template")
+    --Access;
+  if (Access == Tokens.begin() ||
+      (Access[-1].kind() != tok::period && Access[-1].kind() != tok::arrow))
+    return {};
+  unsigned Offset = SM.getFileOffset(Tok->location());
+  auto Name = Tok->text(SM);
+  auto Main = AST.tuPath();
+  auto Key = ProjectTargets::key(Main);
+  std::vector<LocatedSymbol> Result;
+  auto Add = [&](const InstantiatedMember &M) {
+    if (M.Offset != Offset || M.Name != Name ||
+        ProjectTargets::key(M.File) != Key)
+      return;
+    Position Start{int(M.Line), int(M.Column)};
+    auto End = Start;
+    End.character += lspLength(Name);
+    Location Target{URIForFile::canonicalize(M.Target, Main), {Start, End}};
+    if (llvm::none_of(Result, [&](const auto &R) {
+          return R.PreferredDeclaration == Target;
+        }))
+      Result.push_back({M.Name, Target, std::nullopt, M.Method});
+  };
+  for (const auto &M : AST.InstantiatedMembers)
+    Add(M);
+  if (Background && Result.empty() &&
+      Background->matches(Main, SM.getBufferData(SM.getMainFileID())))
+    for (const auto &M : Background->instantiatedMembers(Main, Offset, Name))
+      Add(M);
+  llvm::sort(Result, [](const auto &L, const auto &R) {
+    return L.PreferredDeclaration < R.PreferredDeclaration;
+  });
+  return Result;
+}
+
 static std::vector<LocatedSymbol>
 locateInTargets(ParsedAST &AST, Position Pos, const ProjectTargets &Graph,
                 const ProjectTargets::Scope &Local, const FileIndex *Dynamic,
-                const BackgroundIndex *Background, const SymbolIndex *Index) {
+                BackgroundIndex *Background, const SymbolIndex *Index) {
   auto Symbols = clangd::locateSymbolAt(AST, Pos);
   auto Deps = Graph.dependencies(Local);
   if (Symbols.empty()) {
+    auto Bound = instantiatedTargets(AST, Pos, Background);
+    if (!Bound.empty())
+      return resolveBodies(std::move(Bound), AST.tuPath(), Pos, Graph, Local,
+                           Deps, Dynamic, Background);
     // Textual recovery must not introduce a result from another executable.
     auto Fallback = clangd::locateSymbolAt(AST, Pos, Index);
     auto Allowed = [&](const Location &L) {
@@ -1065,6 +1198,8 @@ void ClangdServer::locateSymbolAt(PathRef File, Position Pos,
     auto SDK = locateSDKReferent(InpAST->AST, InpAST->Inputs, Pos);
     if (!SDK.empty())
       return CB(std::move(SDK));
+    if (auto M = commandLineMacro(InpAST->AST, Pos, InpAST->Inputs.CompileCommand))
+      return CB(std::vector<LocatedSymbol>{std::move(*M)});
     auto Project = CDB.getProjectInfo(InpAST->AST.tuPath());
     if (Project && Project->Targets) {
       auto File = InpAST->AST.tuPath();
@@ -1343,6 +1478,7 @@ void ClangdServer::findReferences(PathRef File, Position Pos, uint32_t Limit,
 
 void ClangdServer::symbolInfo(PathRef File, Position Pos,
                               Callback<std::vector<SymbolDetails>> CB) {
+  ensureDraftScheduled(File);
   auto Action =
       [Pos, CB = std::move(CB)](llvm::Expected<InputsAndAST> InpAST) mutable {
         if (!InpAST)

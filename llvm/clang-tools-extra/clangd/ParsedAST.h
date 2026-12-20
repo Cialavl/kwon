@@ -28,6 +28,7 @@
 #include "clang-include-cleaner/Record.h"
 #include "support/Path.h"
 #include "clang/Frontend/FrontendAction.h"
+#include "index/MemberBindings.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Tooling/Syntax/Tokens.h"
 #include "llvm/ADT/ArrayRef.h"
@@ -133,6 +134,7 @@ public:
   // Lazily indexed SDK include context. Keep only locations, and discard
   // them whenever the scheduler replaces this particular document snapshot.
   std::unique_ptr<HeaderBindings> SDKBindings;
+  std::vector<InstantiatedMember> InstantiatedMembers;
   std::shared_ptr<const LibraryEvidence> Library;
 
   // The PCH index normally omits implementation-reserved names. Cache the

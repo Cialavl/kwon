@@ -234,6 +234,26 @@ BackgroundQueue::Task BackgroundIndex::indexFileTask(std::string Path,
   return T;
 }
 
+std::vector<InstantiatedMember>
+BackgroundIndex::instantiatedMembers(PathRef File, unsigned Offset,
+                                     llvm::StringRef Name) {
+  std::vector<InstantiatedMember> Result;
+  auto Key = fileKey(File);
+  std::lock_guard<std::mutex> Lock(ShardVersionsMu);
+  if (PendingInvalidations.load())
+    return Result;
+  for (const auto &Shard : MemberShards) {
+    const auto &Members = Shard.second;
+    auto It = llvm::lower_bound(Members, Offset, [](const auto &M, unsigned O) {
+      return M.Offset < O;
+    });
+    for (; It != Members.end() && It->Offset == Offset; ++It)
+      if (It->Name == Name && fileKey(It->File) == Key)
+        Result.push_back(*It);
+  }
+  return Result;
+}
+
 bool BackgroundIndex::matches(PathRef File, llvm::StringRef Contents) {
   auto Hash = digest(Contents);
   FileDigest Expected;
@@ -332,17 +352,21 @@ void BackgroundIndex::filesChanged(const std::vector<Path> &Files) {
     }
     if (Changed.empty())
       return;
+    auto Dirty = affected(Includes, std::move(Changed));
     for (auto &Entry : Variants) {
       auto &Info = Entry.second;
-      if (!llvm::any_of(Changed, [&](const Path &Key) {
-            return Key == fileKey(Info.File) || Info.Inputs.contains(Key);
+      if (!llvm::any_of(Dirty, [&](const auto &Key) {
+            return Key.first() == fileKey(Info.File) || Info.Inputs.contains(Key.first());
           }))
         continue;
       IndexedSymbols.update(Entry.first(), nullptr, nullptr, nullptr, false);
+      {
+        std::lock_guard<std::mutex> Lock(ShardVersionsMu);
+        MemberShards.erase(Entry.first());
+      }
       if (FS->exists(Info.File))
         Queue.push(indexFileTask(Info.File, Entry.first().str()));
     }
-    auto Dirty = affected(Includes, std::move(Changed));
     {
       std::lock_guard<std::mutex> Lock(ShardVersionsMu);
       // StringMap deletion can move other entries into the vacated bucket.
@@ -351,6 +375,7 @@ void BackgroundIndex::filesChanged(const std::vector<Path> &Files) {
           return false;
         IndexedSymbols.update(URI::create(Current.first()).toString(), nullptr,
                               nullptr, nullptr, false);
+        MemberShards.erase(Current.first());
         return true;
       });
     }
@@ -402,6 +427,7 @@ void BackgroundIndex::update(
   }
 
   // Shard slabs into files.
+  auto Members = std::move(Index.Members);
   FileShardedIndex ShardedIndex(std::move(Index));
 
   // Build and store new slabs for each updated file.
@@ -416,6 +442,8 @@ void BackgroundIndex::update(
     const bool IsMain = fileKey(Path) == fileKey(MainFile);
     if (!IsMain)
       IF->Cmd.reset();
+    else
+      IF->Members = std::move(Members);
 
     const auto &Hash = FileIt.getValue().second;
     auto Previous = ShardVersions.find(Path);
@@ -437,6 +465,8 @@ void BackgroundIndex::update(
       SV.Digest = Hash;
       SV.HadErrors = HadErrors;
       SV.EmptySymbols = IF->Symbols->empty();
+      if (IsMain)
+        MemberShards[Path] = std::move(IF->Members);
 
       IndexedSymbols.update(
           Uri, std::make_unique<SymbolSlab>(std::move(*IF->Symbols)),
@@ -450,6 +480,10 @@ void BackgroundIndex::update(
 void BackgroundIndex::publishVariant(PathRef Key, VariantInfo &Info,
                                      IndexFileIn Index) {
   Info.Inputs.clear();
+  {
+    std::lock_guard<std::mutex> Lock(ShardVersionsMu);
+    MemberShards[Key] = std::move(Index.Members);
+  }
   for (auto &Source : *Index.Sources) {
     auto File = URI::resolve(Source.first(), Info.File);
     if (File)
@@ -470,6 +504,7 @@ void BackgroundIndex::publishVariant(PathRef Key, VariantInfo &Info,
 bool BackgroundIndex::restoreVariant(PathRef Key, VariantInfo &Info) {
   auto Stored = IndexStorageFactory(Info.File)->loadShard(Key);
   if (!Stored || !Stored->Symbols || !Stored->Sources || !Stored->Cmd ||
+      !Stored->HasMemberSection ||
       Stored->Cmd->Directory != Info.Command.Directory ||
       Stored->Cmd->CommandLine != Info.Command.CommandLine)
     return false;
@@ -722,7 +757,8 @@ BackgroundIndex::loadProject(std::vector<std::string> MainFiles) {
     if (ProjectFiles.contains(Key)) {
       auto Cmd = CDB.getCompileCommand(LS.AbsolutePath);
       const auto &Stored = LS.Shard->Cmd;
-      if (!Cmd || !Stored || Cmd->Directory != Stored->Directory ||
+      if (!Cmd || !Stored || !LS.Shard->HasMemberSection ||
+          Cmd->Directory != Stored->Directory ||
           Cmd->CommandLine != Stored->CommandLine)
         Stale.push_back(Key);
     }
@@ -733,8 +769,10 @@ BackgroundIndex::loadProject(std::vector<std::string> MainFiles) {
     // Update in-memory state.
     std::lock_guard<std::mutex> Lock(ShardVersionsMu);
     for (auto &LS : Result) {
-      if (!LS.Shard || Dirty.contains(fileKey(LS.AbsolutePath)))
+      if (!LS.Shard || Dirty.contains(fileKey(LS.AbsolutePath))) {
+        MemberShards.erase(LS.AbsolutePath);
         continue;
+      }
       auto SS =
           LS.Shard->Symbols
               ? std::make_unique<SymbolSlab>(std::move(*LS.Shard->Symbols))
@@ -750,6 +788,8 @@ BackgroundIndex::loadProject(std::vector<std::string> MainFiles) {
       SV.Digest = LS.Digest;
       SV.HadErrors = LS.HadErrors;
       SV.EmptySymbols = !SS || SS->empty();
+      if (!LS.Shard->Members.empty())
+        MemberShards[LS.AbsolutePath] = std::move(LS.Shard->Members);
       ++LoadedShards;
 
       IndexedSymbols.update(URI::create(LS.AbsolutePath).toString(),

@@ -26,6 +26,7 @@
 
 #include "Headers.h"
 #include "index/Index.h"
+#include "index/MemberBindings.h"
 #include "index/Symbol.h"
 #include "clang/Tooling/CompilationDatabase.h"
 #include "llvm/Support/Error.h"
@@ -48,6 +49,8 @@ struct IndexFileIn {
   std::optional<IncludeGraph> Sources;
   // This contains only the Directory and CommandLine.
   std::optional<tooling::CompileCommand> Cmd;
+  std::vector<InstantiatedMember> Members;
+  bool HasMemberSection = false;
 };
 // Parse an index file. The input must be a RIFF or YAML file.
 llvm::Expected<IndexFileIn> readIndexFile(llvm::StringRef, SymbolOrigin);
@@ -62,6 +65,7 @@ struct IndexFileOut {
   // TODO: Support serializing Dex posting lists.
   IndexFileFormat Format = IndexFileFormat::RIFF;
   const tooling::CompileCommand *Cmd = nullptr;
+  llvm::ArrayRef<InstantiatedMember> Members;
 
   IndexFileOut() = default;
   IndexFileOut(const IndexFileIn &I)
@@ -69,7 +73,7 @@ struct IndexFileOut {
         Refs(I.Refs ? &*I.Refs : nullptr),
         Relations(I.Relations ? &*I.Relations : nullptr),
         Sources(I.Sources ? &*I.Sources : nullptr),
-        Cmd(I.Cmd ? &*I.Cmd : nullptr) {}
+        Cmd(I.Cmd ? &*I.Cmd : nullptr), Members(I.Members) {}
 };
 // Serializes an index file.
 llvm::raw_ostream &operator<<(llvm::raw_ostream &OS, const IndexFileOut &O);

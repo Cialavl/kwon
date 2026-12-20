@@ -535,6 +535,22 @@ llvm::Expected<IndexFileIn> readRIFF(llvm::StringRef Data,
       return error("malformed or truncated relations");
     Result.Relations = std::move(Relations).build();
   }
+  if (Chunks.count("mbnd")) {
+    Result.HasMemberSection = true;
+    Reader R(Chunks.lookup("mbnd"));
+    while (!R.eof() && !R.err()) {
+      auto &M = Result.Members.emplace_back();
+      M.File = R.consumeString(Strings->Strings).str();
+      M.Name = R.consumeString(Strings->Strings).str();
+      M.Target = R.consumeString(Strings->Strings).str();
+      M.Offset = R.consumeVar();
+      M.Line = R.consumeVar();
+      M.Column = R.consumeVar();
+      M.Method = R.consumeID();
+    }
+    if (R.err())
+      return error("malformed or truncated instantiated members");
+  }
   if (Chunks.count("cmdl")) {
     Reader CmdReader(Chunks.lookup("cmdl"));
     InternedCompileCommand Cmd =
@@ -615,6 +631,13 @@ void writeRIFF(const IndexFileOut &Data, llvm::raw_ostream &OS) {
     }
   }
 
+  std::vector<llvm::StringRef> MemberStrings;
+  for (const auto &M : Data.Members)
+    for (llvm::StringRef S : {llvm::StringRef(M.File), llvm::StringRef(M.Name),
+                              llvm::StringRef(M.Target)}) {
+      Strings.intern(S);
+      MemberStrings.push_back(S);
+    }
   std::string StringSection;
   {
     llvm::raw_string_ostream StringOS(StringSection);
@@ -669,6 +692,21 @@ void writeRIFF(const IndexFileOut &Data, llvm::raw_ostream &OS) {
     RIFF.Chunks.push_back({riff::fourCC("cmdl"), CmdlSection});
   }
 
+  std::string MemberSection;
+  if (Data.Cmd || !Data.Members.empty()) {
+    llvm::raw_string_ostream Out(MemberSection);
+    auto S = MemberStrings.begin();
+    for (const auto &M : Data.Members) {
+      writeVar(Strings.index(*S++), Out);
+      writeVar(Strings.index(*S++), Out);
+      writeVar(Strings.index(*S++), Out);
+      writeVar(M.Offset, Out);
+      writeVar(M.Line, Out);
+      writeVar(M.Column, Out);
+      Out << M.Method.raw();
+    }
+    RIFF.Chunks.push_back({riff::fourCC("mbnd"), MemberSection});
+  }
   OS << RIFF;
 }
 

@@ -120,12 +120,14 @@ private:
 
 class ClangdFrontendAction : public SyntaxOnlyAction {
 public:
+  std::vector<InstantiatedMember> Members;
   std::vector<Decl *> takeTopLevelDecls() { return std::move(TopLevelDecls); }
 
 protected:
   std::unique_ptr<ASTConsumer>
   CreateASTConsumer(CompilerInstance &CI, llvm::StringRef InFile) override {
-    return std::make_unique<DeclTrackingASTConsumer>(/*ref*/ TopLevelDecls);
+    return trackInstantiatedMembers(
+        std::make_unique<DeclTrackingASTConsumer>(TopLevelDecls), Members);
   }
 
 private:
@@ -774,12 +776,14 @@ ParsedAST::build(llvm::StringRef Filename, const ParseInputs &Inputs,
     std::vector<Diag> D = ASTDiags.take(&*CTContext);
     Diags.insert(Diags.end(), D.begin(), D.end());
   }
+  auto Members = std::move(Action->Members);
   ParsedAST Result(Filename, Inputs.Version, std::move(Preamble),
                    std::move(Clang), std::move(Action), std::move(Tokens),
                    std::move(Macros), std::move(Marks), std::move(ParsedDecls),
                    std::move(Diags), std::move(Includes), std::move(PI));
   llvm::move(getIncludeCleanerDiags(Result, Inputs.Contents, *Inputs.TFS),
              std::back_inserter(Result.Diags));
+  Result.InstantiatedMembers = std::move(Members);
   return std::move(Result);
 }
 

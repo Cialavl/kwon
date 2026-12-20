@@ -183,6 +183,9 @@ public:
   ~BackgroundIndex(); // Blocks while the current task finishes.
   const FileSymbols &fileSymbols() const { return IndexedSymbols; }
   bool matches(PathRef File, llvm::StringRef Contents);
+  std::vector<InstantiatedMember> instantiatedMembers(PathRef File,
+                                                     unsigned Offset,
+                                                     llvm::StringRef Name);
   uint64_t revision() const { return Revision.load(); }
   struct IncludedSymbol {
     std::shared_ptr<const SymbolSlab> Declaration;
@@ -257,6 +260,8 @@ private:
   BackgroundIndexRebuilder Rebuilder;
   llvm::StringMap<ShardVersion> ShardVersions; // Key is absolute file path.
   std::mutex ShardVersionsMu;
+  // Like ShardVersions, invalidated and replaced with each consuming TU.
+  llvm::StringMap<std::vector<InstantiatedMember>> MemberShards;
   // Direct includes, shared between cold indexing and restored shards.
   llvm::StringMap<std::vector<Path>> Includes;
   llvm::StringMap<Path> ProjectFiles;

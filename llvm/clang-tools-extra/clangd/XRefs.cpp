@@ -98,6 +98,10 @@ namespace {
 // reported by locateSymbolAt().
 const NamedDecl *getDefinition(const NamedDecl *D) {
   assert(D);
+  // A TU-local alias is already a definition. Its USR can be shared by
+  // aliases in anonymous namespaces in unrelated implementation units.
+  if (isa<TypedefNameDecl>(D) && D->isInAnonymousNamespace())
+    return D;
   // Decl has one definition that we can find.
   if (const auto *TD = dyn_cast<TagDecl>(D))
     return TD->getDefinition();
@@ -7648,6 +7652,77 @@ static std::vector<LocatedSymbol> assertedTrait(ParsedAST &AST,
   return navigationCandidates(AST, Found, 32);
 }
 
+// SelectionTree can stop at the surrounding declarator (e.g. a function
+// pointer alias), or at a macro when one argument is used more than once.
+// Use the same explicit AST references as semantic highlighting. Restrict
+// the walk to the enclosing declaration and require an exact spelling.
+static std::vector<LocatedSymbol>
+explicitTypeOrEnumerator(ParsedAST &AST, const syntax::Token *Tok) {
+  const auto &SM = AST.getSourceManager();
+  auto Tokens = AST.getTokens().spelledTokens(SM.getMainFileID());
+  if (Tok != Tokens.begin() &&
+      (Tok[-1].kind() == tok::period || Tok[-1].kind() == tok::arrow))
+    return {};
+  llvm::SmallVector<const NamedDecl *> Found;
+  for (const auto *D : AST.getLocalTopLevelDecls()) {
+    auto Range = SM.getExpansionRange(D->getSourceRange());
+    if (Range.isInvalid() ||
+        !SM.isPointWithin(Tok->location(), Range.getBegin(), Range.getEnd()))
+      continue;
+    findExplicitReferences(D, [&](ReferenceLoc R) {
+      if (R.IsDecl || R.NameLoc.isInvalid() ||
+          SM.getSpellingLoc(R.NameLoc) != Tok->location())
+        return;
+      for (const auto *Target : R.Targets)
+        if (isa<TypeDecl, EnumConstantDecl>(Target) && Target->getIdentifier() &&
+            Target->getName() == Tok->text(SM))
+          Found.push_back(Target);
+    }, AST.getHeuristicResolver());
+  }
+  return navigationCandidates(AST, Found);
+}
+
+// C++ named imports record only the first identifier, even for dotted
+// names. Use the module Clang loaded, not a textual match on a namespace.
+static std::optional<LocatedSymbol>
+namedModuleTarget(ParsedAST &AST, const syntax::Token *Tok) {
+  const auto &SM = AST.getSourceManager();
+  auto Tokens = AST.getTokens().spelledTokens(SM.getMainFileID());
+  while (Tok - Tokens.begin() >= 2 && Tok[-1].kind() == tok::period)
+    Tok -= 2;
+  if (Tok == Tokens.begin() || Tok[-1].text(SM) != "import")
+    return std::nullopt;
+  for (const auto *D : AST.getLocalTopLevelDecls()) {
+    const auto *Import = dyn_cast<ImportDecl>(D);
+    if (!Import || Import->getIdentifierLocs().empty() ||
+        Import->getIdentifierLocs().front() != Tok->location())
+      continue;
+    const auto *M = Import->getImportedModule();
+    if (!M || !M->isNamedModule() || M->DefinitionLoc.isInvalid())
+      continue;
+    auto Next = Lexer::findNextToken(M->DefinitionLoc, SM, AST.getLangOpts());
+    if (!Next)
+      continue;
+    auto Start = Next->getLocation();
+    auto L = makeLocation(AST.getASTContext(), Start, AST.tuPath());
+    if (!L)
+      continue;
+    // Module components may be separated by whitespace or comments.
+    StringRef Remaining = M->Name;
+    while (Next) {
+      auto Spelling = Lexer::getSpelling(*Next, SM, AST.getLangOpts());
+      if (Spelling.empty() || !Remaining.consume_front(Spelling))
+        break;
+      if (Remaining.empty()) {
+        L->range.end = sourceLocToPosition(SM, Next->getEndLoc());
+        return LocatedSymbol{M->Name, *L, *L, {}};
+      }
+      Next = Lexer::findNextToken(Next->getLocation(), SM, AST.getLangOpts());
+    }
+  }
+  return std::nullopt;
+}
+
 std::vector<LocatedSymbol> locateSymbolAt(ParsedAST &AST, Position Pos,
                                           const SymbolIndex *Index) {
   const auto &SM = AST.getSourceManager();
@@ -7705,6 +7780,9 @@ std::vector<LocatedSymbol> locateSymbolAt(ParsedAST &AST, Position Pos,
     }
   }
 
+  if (TouchedIdentifier && AST.getLangOpts().CPlusPlusModules)
+    if (auto Target = namedModuleTarget(AST, TouchedIdentifier))
+      return {std::move(*Target)};
   ASTNodeKind NodeKind;
   auto ASTResults = locateASTReferent(*CurLoc, TouchedIdentifier, AST,
                                       MainFilePath, Index, NodeKind);
@@ -7788,6 +7866,11 @@ std::vector<LocatedSymbol> locateSymbolAt(ParsedAST &AST, Position Pos,
       });
     return ASTResults;
   }
+
+  if (TouchedIdentifier && !Index && !systemHeader(AST))
+    if (auto Found = explicitTypeOrEnumerator(AST, TouchedIdentifier);
+        !Found.empty())
+      return Found;
 
   // If the cursor can't be resolved directly, try fallback strategies.
   auto Word =
