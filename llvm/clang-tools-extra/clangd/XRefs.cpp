@@ -310,7 +310,8 @@ std::optional<LocatedSymbol> locateFileReferent(const Position &Pos,
 // As a consequence, there's no need to look them up in the index either.
 std::optional<LocatedSymbol>
 locateMacroReferent(const syntax::Token &TouchedIdentifier, ParsedAST &AST,
-                    llvm::StringRef MainFilePath) {
+                    llvm::StringRef MainFilePath,
+                    bool *Predefined = nullptr) {
   if (auto M = locateMacroAt(TouchedIdentifier, AST.getPreprocessor())) {
     if (auto Loc =
             makeLocation(AST.getASTContext(), M->NameLoc, MainFilePath)) {
@@ -321,6 +322,8 @@ locateMacroReferent(const syntax::Token &TouchedIdentifier, ParsedAST &AST,
       Macro.ID = getSymbolID(M->Name, M->Info, AST.getSourceManager());
       return Macro;
     }
+    if (Predefined)
+      *Predefined = AST.getSourceManager().isWrittenInBuiltinFile(M->NameLoc);
   }
   return std::nullopt;
 }
@@ -989,6 +992,38 @@ static bool possibleCallee(const NamedDecl &D, const CallExpr &Call,
           dyn_cast<OverloadExpr>(Call.getCallee()->IgnoreParenImpCasts()))
     if (!acceptsTemplateArguments(*FD, *Lookup))
       return false;
+  // These standard adapters cannot pass an empty argument pack to invoke.
+  // mem_fn needs an object and both transform views require positive arity.
+  if (FD->getIdentifier() && FD->getName() == "invoke" &&
+      FD->isInStdNamespace() && FD->getNumParams() == 1 &&
+      !FD->getParamDecl(0)->isParameterPack() && Call.getNumArgs() == 2 &&
+      isa<PackExpansionExpr>(Call.getArg(1)) && systemHeader(AST)) {
+    for (auto *P = N; P; P = P->Parent) {
+      auto *R = P->ASTNode.get<CXXRecordDecl>();
+      if (!R || !R->getIdentifier())
+        continue;
+      if (R->isInStdNamespace() && R->getName() == "_Mem_fn")
+        return false;
+      auto *NS = dyn_cast<NamespaceDecl>(R->getDeclContext());
+      if (NS && NS->isInStdNamespace() && NS->getIdentifier() &&
+          NS->getName() == "ranges" &&
+          (R->getName() == "zip_transform_view" ||
+           R->getName() == "adjacent_transform_view"))
+        return false;
+    }
+  }
+  // std::addressof(const T&&) is a deleted guard against temporaries.
+  // A dependent, well-formed call cannot select that overload. Keep
+  // direct references to deleted declarations and other overload sets.
+  if (FD->isDeleted() && FD->getIdentifier() && FD->isInStdNamespace() &&
+      FD->getName() == "addressof" && !isa<CXXMethodDecl>(FD) &&
+      FD->getNumParams() == 1 && Call.getNumArgs() == 1 &&
+      Call.isInstantiationDependent() && systemHeader(AST)) {
+    auto Param = FD->getParamDecl(0)->getType();
+    if (Param->isRValueReferenceType() &&
+        Param->getPointeeType().isConstQualified())
+      return false;
+  }
   if (Call.getNumArgs() != 1 || FD->getNumParams() != 1 ||
       !FD->getParamDecl(0)->getType()->isRValueReferenceType() ||
       !FD->getIdentifier() || FD->getName() != "forward" ||
@@ -1644,7 +1679,11 @@ locateASTReferent(SourceLocation CurLoc, const syntax::Token *TouchedIdentifier,
           else if (auto *Inst = dyn_cast<ClassTemplateSpecializationDecl>(RD))
             CT = Inst->getSpecializedTemplate();
         }
+      // In the body of a class template, the injected class name refers to
+      // this specialization. Another specialization cannot contribute a
+      // member to a receiver of that very type.
       if (CT && T->isDependentType()) {
+          const auto *Injected = T->getAs<InjectedClassNameType>();
           llvm::SmallVector<const NamedDecl *, 8> ExtraMembers;
           const auto *Call = Node->Parent
                                  ? Node->Parent->ASTNode.get<CallExpr>()
@@ -1701,14 +1740,16 @@ locateASTReferent(SourceLocation CurLoc, const syntax::Token *TouchedIdentifier,
           };
           llvm::SmallVector<ClassTemplatePartialSpecializationDecl *, 4>
               Parts;
-          CT->getPartialSpecializations(Parts);
-          for (auto *Part : Parts)
-            AddFrom(Part->getDefinition() ? Part->getDefinition() : Part);
-          for (auto *Explicit : CT->specializations())
-            if (Explicit->getSpecializationKind() ==
-                    TSK_ExplicitSpecialization &&
-                Explicit->isThisDeclarationADefinition())
-              AddFrom(Explicit);
+          if (!Injected) {
+            CT->getPartialSpecializations(Parts);
+            for (auto *Part : Parts)
+              AddFrom(Part->getDefinition() ? Part->getDefinition() : Part);
+            for (auto *Explicit : CT->specializations())
+              if (Explicit->getSpecializationKind() ==
+                      TSK_ExplicitSpecialization &&
+                  Explicit->isThisDeclarationADefinition())
+                AddFrom(Explicit);
+          }
           // Data members inherited from a dependent base template can be
           // static in one partial specialization and non-static in another.
           // Only fields/static data are copied from the one-level base
@@ -1757,9 +1798,16 @@ locateASTReferent(SourceLocation CurLoc, const syntax::Token *TouchedIdentifier,
                 AddData(BPart);
             }
           };
-          AddBaseFields(CT->getTemplatedDecl());
-          for (auto *Part : Parts)
-            AddBaseFields(Part);
+          if (Injected) {
+            // Its own dependent bases can still vary when instantiated.
+            auto *RD = Injected->getDecl()->getDefinition();
+            if (RD && RD->lookup(MemberName).empty())
+              AddBaseFields(RD);
+          } else {
+            AddBaseFields(CT->getTemplatedDecl());
+            for (auto *Part : Parts)
+              AddBaseFields(Part);
+          }
           for (auto *D : ExtraMembers) {
             const NamedDecl *Preferred = getPreferredDecl(D);
             auto Loc = makeLocation(AST.getASTContext(),
@@ -3069,7 +3117,10 @@ static StringRef exampleSource(StringRef Header, StringRef Name) {
   };
   if (Header == "eh.h" && Name == "type_info")
     return "#include <typeinfo>\n#include <eh.h>\n";
-  if ((Header == "xstring" && Is({"assign", "insert", "swap"})) ||
+  // A ParsedAST shares one set of example bindings. All operations for a
+  // given header must instantiate the same TU regardless of request order.
+  if ((Header == "xstring" &&
+       Is({"assign", "insert", "swap", "append", "replace"})) ||
       (Header == "sstream" && Name == "assign") ||
       (Header == "filesystem" && Is({"assign", "_Unwrapped"})))
     return R"cpp(
@@ -3093,21 +3144,38 @@ static void examples(std::string& a, std::string& b, std::string_view v,
   // Exercise the rvalue overload as well as the const iterator wrapper.
   (void)std::move(iter)._Unwrapped();
 }
+static void text(std::string a, std::string b, std::string_view v) {
+  a += {'a'}; a.append({'x'}); a.append(v); a.append(v,0,1);
+  a += v; a += b; a += "s"; a.append(b); a.append(b,0,1); a.append("x");
+  a.operator+=<std::string>(b);
+  a.replace<std::string>(a.begin(),a.end(),b);
+  a.replace(a.begin(),a.end(),{'c'}); a.replace(a.begin(),a.end(),b);
+  a.replace(a.begin(),a.end(),"x"); a.replace(a.begin(),a.end(),2,'x');
+  a.replace(a.begin(),a.end(),"x",1); a.replace(a.begin(),a.end(),v);
+  a.replace(0,1,v); a.replace(0,1,v,0,1); a.replace(0,1,b); a.resize(4);
+  (void)(a+b); (void)(std::move(a)+b); (void)(std::move(a)+"c");
+}
 )cpp";
-  if (Header == "chrono" && Name == "abs")
+  if ((Header == "chrono" && Is({"abs", "begin", "end"})) ||
+      (Header == "__msvc_chrono.hpp" && Name == "rep"))
     return R"cpp(
 #include <chrono>
 #include <format>
-static void examples(std::chrono::seconds s) { (void)std::format("{:%j}", s); }
+static void examples(std::chrono::seconds s) {
+  (void)std::format("{:%j}", s);
+  (void)std::chrono::floor<std::chrono::minutes>(s);
+  (void)std::chrono::locate_zone("UTC");
+}
 )cpp";
   if ((Header == "xlocnum" || Header == "xlocmon" || Header == "xlocbuf") &&
-      Is({"assign", "insert"}))
+      Is({"assign", "insert", "append"}))
     return R"cpp(
 #include <locale>
 #include <codecvt>
 template class std::num_put<char>;
 template class std::money_put<char>;
 template class std::wbuffer_convert<std::codecvt_utf8<wchar_t>>;
+template class std::wstring_convert<std::codecvt_utf8<wchar_t>>;
 )cpp";
   if (Name == "swap" && (Header == "xtree" || Header == "list" ||
                          Header == "deque"))
@@ -3145,15 +3213,23 @@ template void examples(int*, int*, std::vector<int>&);
 template void examples(bool*, bool*, std::vector<bool>&);
 template void examples(int*, int*, std::deque<int>&);
 )cpp";
-  if (Header.equals_insensitive("ppltasks.h") && Is({"swap", "insert"}))
+  if (Header.equals_insensitive("ppltasks.h") &&
+      Is({"swap", "insert", "_M_completed", "_M_numTasks", "_M_vector",
+          "_Resize", "_GetImpl", "_AsyncKind"}))
     return R"cpp(
 #include <ppltasks.h>
 static void examples() {
   using namespace concurrency;
   std::vector<task<std::vector<int>>> a;
   std::vector<task<std::vector<bool>>> b;
+  std::vector<task<void>> empty;
+  std::vector<task<int>> values;
   (void)when_all(a.begin(), a.end());
   (void)when_all(b.begin(), b.end());
+  (void)when_all(empty.begin(), empty.end());
+  (void)when_all(values.begin(), values.end());
+  (void)task<int>{}.then([](int) {});
+  (void)task<int>{}.then([](int i) { return i; });
   (void)(task<int>{} && task<std::vector<int>>{});
   (void)(task<bool>{} && task<std::vector<bool>>{});
 }
@@ -3161,6 +3237,37 @@ static void examples() {
   // The same integer helper template dispatches to different specializations
   // for each width, signedness and error policy. Let Sema select the method
   // from the public operation, including the non-throwing free functions.
+  if (Header.equals_insensitive("safeint.h") &&
+      Is({"Cast", "Subtract", "Addition", "Multiply", "Divide", "Modulus"}))
+    return R"cpp(
+#include <safeint.h>
+namespace {
+using namespace msl::utilities;
+template<class T, class U> void integers(T x, U y) {
+  T result{};
+  SafeCast(y, result); SafeSubtract(x, y, result);
+  SafeInt<T> a(y), b(x);
+  SafeInt<U> c(y);
+  a = c;
+  (void)static_cast<U>(a);
+  (void)(a % b); (void)(a * b); (void)(a / b); (void)(a + b);
+  (void)(a - b); (void)(a - y); (void)(y - a);
+  a *= b; a /= b; a += b; a -= b; a -= y; a -= c; x -= c;
+}
+template<class T,class... U> void row() { (integers(T{2}, U{1}), ...); }
+template<class... T> void matrix() { (row<T,T...>(), ...); }
+void instantiate() {
+  matrix<char,signed char,unsigned char,wchar_t,short,unsigned short,
+         int,unsigned,long,unsigned long,long long,unsigned long long>();
+  // SafeInt<bool> is ill-formed, but the free conversion API admits bool
+  // as either the input or the destination.
+  int number{};
+  bool flag{};
+  SafeCast(flag, number);
+  SafeCast(number, flag);
+}
+}
+)cpp";
   if (Header.equals_insensitive("safeint_internal.h") &&
       Is({"Cast", "Abs", "SafeIntOnOverflow", "SafeIntOnDivZero"}))
     return R"cpp(
@@ -3310,7 +3417,8 @@ static void examples(std::list<int>& l, std::vector<int>& v) {
   if (((Header == "flat_set" || Header == "flat_map" || Header == "vector") &&
        Is({"begin", "end", "empty", "clear", "deallocate", "size", "erase",
            "insert"})) ||
-      (Header == "vector" && Is({"assign", "swap"})))
+      (Header == "vector" && Is({"assign", "swap", "_Unchecked_begin",
+                                  "_Unchecked_end"})))
     return R"cpp(
 #include <flat_set>
 #include <flat_map>
@@ -3322,8 +3430,11 @@ struct compare : std::less<int> {
   friend void swap(compare&, compare&) noexcept(false) {}
 };
 static void examples(std::deque<int> a) {
+  std::vector<int> values;
+  (void)(values == values);
   bool bits[2]{};
   std::vector<bool> flags(bits, bits + 2), init{true, false};
+  (void)(flags == init);
   flags = {true};
   flags.assign({true});
   flags.assign(bits, bits + 2);
@@ -3437,7 +3548,7 @@ static void buckets(std::unordered_map<int, int>& m,
 }
 )cpp";
   if ((Header == "mutex" || Header == "condition_variable") &&
-      Is({"lock", "unlock"}))
+      Is({"lock", "try_lock", "unlock"}))
     return R"cpp(
 #include <shared_mutex>
 #include <condition_variable>
@@ -3445,14 +3556,49 @@ static void examples(std::shared_mutex& m, std::condition_variable_any& cv,
                      std::shared_lock<std::shared_mutex>& lock) {
   std::scoped_lock guard(m); cv.wait(lock);
 }
+static void coordinated(std::mutex& m, std::recursive_mutex& r,
+                        std::timed_mutex& t, std::recursive_timed_mutex& rt,
+                        std::shared_mutex& s, std::shared_timed_mutex& st,
+                        std::unique_lock<std::mutex>& u) {
+  std::lock(m, r, t, rt, s, st, u);
+}
 )cpp";
   if (Header == "execution" &&
-      Is({"_Team", "_Process_chunk", "fetch_add", "compare_exchange_weak",
-          "clear"}))
+      Is({"_Team", "_Process_chunk", "_Get_result", "_Complete", "fetch_add",
+          "compare_exchange_weak", "clear"}))
     return R"cpp(
 #include <execution>
 #include <numeric>
 #include <algorithm>
+#include <list>
+#include <deque>
+#include <forward_list>
+// The parallel algorithms use different result storage for pointers and
+// non-contiguous iterators. Exercise both without running the algorithms.
+struct Forward {
+  using iterator_category = std::forward_iterator_tag;
+  using value_type = int;
+  using pointer = int*;
+  using reference = int&;
+  using difference_type = std::ptrdiff_t;
+  int* p;
+  int& operator*() const { return *p; }
+  Forward& operator++() { ++p; return *this; }
+  Forward operator++(int) { auto t = *this; ++*this; return t; }
+  bool operator==(const Forward&) const = default;
+  int* _Unwrapped() const noexcept { return p; }
+  void _Seek_to(int* i) noexcept { p = i; }
+};
+template<class I> void search(I a, I b) {
+  auto p = std::execution::par;
+  (void)std::find(p,a,b,0);
+  (void)std::find_end(p,a,b,a,b);
+  (void)std::adjacent_find(p,a,b);
+  (void)std::mismatch(p,a,b,a,b);
+  (void)std::search(p,a,b,a,b);
+  (void)std::search_n(p,a,b,2,0);
+  (void)std::is_sorted_until(p,a,b);
+}
 static void examples(int *a, int *b) {
   std::exclusive_scan(std::execution::par, a, b, a, 0);
   std::inclusive_scan(std::execution::par, a, b, a);
@@ -3469,9 +3615,70 @@ static void examples(int *a, int *b) {
   std::find(std::execution::par, a, b, 0);
   std::find_end(std::execution::par, a, b, a, b);
   std::count(std::execution::par, a, b, 0);
+  auto pred = [](int x) { return x > 0; };
+  std::list<int> l;
+  std::deque<int> d;
+  std::forward_list<int> fl;
+  search(a,b); search(l.begin(),l.end());
+  // mismatch can derive the first position from the second when only
+  // the second random access iterator supports lock-free atomic storage.
+  (void)std::mismatch(p,d.begin(),d.end(),a,b);
+  (void)std::find_end(p,fl.begin(),fl.end(),a,b);
+  // Forward dispatch tests the original category, but selects the result
+  // storage from the unwrapped iterator, which may be a pointer.
+  (void)std::find_end(p,Forward{a},Forward{b},a,b);
+  (void)std::all_of(p,a,b,pred);
+  (void)std::equal(p,a,b,a);
+  std::transform(p,a,b,a,f);
+  std::transform(p,a,b,a,a,std::plus<>{});
+  (void)std::remove_if(p,a,b,pred);
+  std::stable_sort(p,a,b);
+  (void)std::is_partitioned(p,a,b,pred);
+  (void)std::is_heap_until(p,a,b);
+  (void)std::is_heap_until(p,d.begin(),d.end());
+  (void)std::partition(p,a,b,pred);
+  (void)std::set_difference(p,a,b,a,b,a);
+  std::adjacent_difference(p,a,b,a);
 }
 )cpp";
-  if ((Header == "memory" && Is({"_Value", "load", "store", "get", "reset"})) ||
+  if (Header == "format" &&
+      Is({"_Fmt_write", "_On_text", "_On_replacement_field", "_On_format_specs",
+          "_On_width", "_On_fill", "_On_align", "_On_precision", "_Width",
+          "_Alignment", "_Fill", "_Fill_length"}))
+    return R"cpp(
+#include <format>
+#include <chrono>
+#include <vector>
+#include <tuple>
+static void examples() {
+  int i = 0;
+  (void)std::format("{:d} {:f} {:c} {:s} {:s} {:p} {:s}", i, 1.5, 'a', true,
+                    std::string("a"), static_cast<void*>(nullptr), "b");
+  (void)std::vformat("{}", std::make_format_args(i));
+  (void)std::format("{} {} {}", std::chrono::seconds(1), std::vector<int>{},
+                    std::tuple<int,int>{});
+}
+#ifdef _MSVC_STL_VERSION
+static void requirements(std::_Format_checker<char,int>& compile,
+                         std::_Format_handler<char>& runtime, const char* p) {
+  compile._On_text(p,p); runtime._On_text(p,p);
+}
+#endif
+)cpp";
+  if ((Header == "__msvc_string_view.hpp" && Name == "compare") ||
+      (Header == "__msvc_ostream.hpp" && Name == "put"))
+    return R"cpp(
+#include <string>
+#include <sstream>
+static void examples(std::string a, std::string_view v) {
+  (void)(v <=> v); (void)(v == v); (void)a.compare(v);
+  std::ostringstream os;
+  os << short{} << static_cast<unsigned short>(0) << 1 << 1u << 1L << 1UL
+     << 1LL << 1ULL << true << 1.f << 2.0 << 3.0L << static_cast<void*>(nullptr);
+}
+)cpp";
+  if ((Header == "memory" && Is({"_Value", "load", "store", "get", "reset",
+                                  "_Set_ptr_rep_and_enable_shared"})) ||
       ((Header == "xmemory" || Header == "memory") &&
        Is({"_Storage", "_Get_ptr", "allocate", "deallocate", "_Tidy",
            "_Tidy_deallocate",
@@ -3514,6 +3721,12 @@ static void examples(std::pmr::polymorphic_allocator<int> a) {
   std::allocate_shared_for_overwrite<int[]>(a, 2);
   std::unique_ptr<int> u; std::out_ptr(u); std::inout_ptr(u);
   std::unique_ptr<int[]> src;
+#if defined(__cpp_lib_out_ptr)
+  std::out_ptr(src); std::inout_ptr(src);
+  std::shared_ptr<int> shared;
+  std::out_ptr(shared, std::default_delete<int>{});
+  std::out_ptr(shared, std::default_delete<int>{}, std::allocator<int>{});
+#endif
   std::unique_ptr<const int[]> dst;
   dst = std::move(src);
   // A deleter may select a different pointer type even for the same array.
@@ -3528,8 +3741,11 @@ static void examples(std::pmr::polymorphic_allocator<int> a) {
   std::deque<int> d(3, 0);
 }
 static void requirements(std::unique_ptr<int>& u,
+    std::unique_ptr<int[]>& array,
     const std::scoped_allocator_adaptor<std::allocator<int>>& a) {
-  u.reset(static_cast<int*>(nullptr)); a.max_size();
+  u.reset(static_cast<int*>(nullptr));
+  array.reset(static_cast<int*>(nullptr));
+  a.max_size();
 }
 static void requirements(const std::unique_ptr<int>& p,
                          const std::unique_ptr<int[]>& q) {
@@ -3609,7 +3825,7 @@ static void examples(std::set<int>& s, std::unordered_set<int>& u) {
   s.extract(0); u.extract(0);
 }
 )cpp";
-  if (Header == "optional" && Is({"_Value", "_Has_value"}))
+  if (Header == "optional" && Is({"_Value", "_Has_value", "reset"}))
     return R"cpp(
 #include <optional>
 #include <string>
@@ -3618,20 +3834,42 @@ template<class T> static void access(std::optional<T>& o) {
   (void)o.value(); (void)std::move(o).value();
   (void)std::move(o).value_or(T{});
   o.emplace(); o = T{}; o.reset();
+  std::optional<T> source;
+  o = source; o = std::move(source);
 }
 // For a scalar T, operator=(T) may instead convert to optional<T>.
 // A trivial class exercises _Assign in the trivial storage as well.
 struct Trivial { int value; };
+// A trivial destructor does not imply a trivial assignment operator.
+struct Assigned { Assigned& operator=(const Assigned&) { return *this; } };
 template void access(std::optional<Trivial>&);
+template void access(std::optional<Assigned>&);
 template void access(std::optional<int>&);
 template void access(std::optional<std::string>&);
 )cpp";
-  if (Header == "variant" && Is({"_Storage", "_Get"}))
+  if (Header == "variant" && Is({"_Storage", "_Get", "swap"}))
     return R"cpp(
 #include <variant>
 #include <string>
-static void examples(std::variant<std::string,int>& v) {
-  std::get<0>(v); std::visit([](auto&){},v);
+#include <tuple>
+#include <vector>
+template<class V, size_t... I> void inspect(V&& v, std::index_sequence<I...>) {
+  ((void)std::get<I>(std::forward<V>(v)), ...);
+  (void)std::visit([](auto&&){ return 1; },std::forward<V>(v));
+  std::visit([](auto&&){},std::forward<V>(v));
+}
+template<class V> void access(V& v) {
+  std::make_index_sequence<std::variant_size_v<V>> indices;
+  inspect(v,indices); inspect(std::as_const(v),indices);
+  inspect(std::move(v),indices); inspect(std::move(std::as_const(v)),indices);
+  auto a = v; auto b = std::move(a); a = b; b = std::move(a); b.swap(v);
+}
+static void examples(std::variant<std::string,std::string,std::string,std::string>& a,
+                     std::variant<int,int,int,int>& b,
+                     std::variant<std::vector<int>,std::tuple<int>>& c,
+                     std::variant<std::pair<int,int>,int>& d) {
+  std::variant<int,std::string> mixed;
+  access(a); access(b); access(mixed); c.swap(c); d.swap(d);
 }
 )cpp";
   return {};
@@ -3686,7 +3924,8 @@ static void instantiateExamples(ParsedAST &AST, const ParseInputs &Inputs,
       return;
     bool Model = SM.isWrittenInMainFile(L);
     if ((!Model && !Here(L)) || !D || !D->getIdentifier() || D->isImplicit() ||
-        D->isInvalidDecl() || !isa<FieldDecl, FunctionDecl, CXXRecordDecl>(D))
+        D->isInvalidDecl() ||
+        !isa<FieldDecl, FunctionDecl, CXXRecordDecl, TypedefNameDecl>(D))
       return;
     // CRT headers can redeclare the selected C function. Follow Clang's
     // redeclaration chain just as for a direct call in the main AST.
@@ -3725,6 +3964,8 @@ static void instantiateExamples(ParsedAST &AST, const ParseInputs &Inputs,
   };
   auto VisitType = [&](auto &&Self, TypeLoc L, auto &WalkExpr) -> void {
     for (; !L.isNull(); L = L.getNextTypeLoc()) {
+      if (auto Alias = L.getAs<TypedefTypeLoc>())
+        Record(Alias.getNameLoc(), Alias.getTypePtr()->getDecl());
       if (auto Tag = L.getAs<TagTypeLoc>())
         if (auto *R = dyn_cast<CXXRecordDecl>(Tag.getDecl()))
           if (auto *Def = R->getDefinition())
@@ -3740,9 +3981,24 @@ static void instantiateExamples(ParsedAST &AST, const ParseInputs &Inputs,
         }
     }
   };
+  llvm::SmallPtrSet<const Decl *, 32> Seen;
   auto Visit = [&](auto &&Self, const Stmt *S) -> void {
     if (!S)
       return;
+    // The lambda's body still contains dependent expressions. Its concrete
+    // call operators live on a local closure, outside the namespace walk.
+    if (auto *L = dyn_cast<LambdaExpr>(S))
+      if (auto *Op = L->getDependentCallOperator())
+        for (auto *F : Op->specializations())
+          if (!F->isInvalidDecl() && !F->isDependentContext() &&
+              F->doesThisDeclarationHaveABody() && Seen.insert(F).second)
+            Self(Self, F->getBody());
+    if (auto *New = dyn_cast<CXXNewExpr>(S))
+      if (auto *Info = New->getAllocatedTypeSourceInfo())
+        VisitType(VisitType, Info->getTypeLoc(), Self);
+    if (auto *Cast = dyn_cast<ExplicitCastExpr>(S))
+      if (auto *Info = Cast->getTypeInfoAsWritten())
+        VisitType(VisitType, Info->getTypeLoc(), Self);
     if (auto *DS = dyn_cast<DeclStmt>(S))
       for (auto *D : DS->decls())
         if (auto *Alias = dyn_cast<TypedefNameDecl>(D))
@@ -3755,7 +4011,6 @@ static void instantiateExamples(ParsedAST &AST, const ParseInputs &Inputs,
     for (auto *Child : S->children())
       Self(Self, Child);
   };
-  llvm::SmallPtrSet<const Decl *, 32> Seen;
   auto Walk = [&](auto &&Self, const Decl *D) -> void {
     if (!D || !Seen.insert(D).second || D->isInvalidDecl())
       return;
@@ -3820,17 +4075,24 @@ static std::vector<LocatedSymbol> exampleTargets(ParsedAST &AST,
       Word.SpelledToken !=
           AST.getTokens().spelledTokens(SM.getMainFileID()).begin() &&
       Word.SpelledToken[-1].kind() == tok::period;
-  bool ForwardType = Header == "eh.h" && N && N->ASTNode.get<TypeLoc>();
+  bool ForwardType = N && N->ASTNode.get<TypeLoc>() &&
+                     (Header == "eh.h" || Header == "__msvc_chrono.hpp" ||
+                      (Header.equals_insensitive("ppltasks.h") &&
+                       Word.Text == "_AsyncKind"));
   if (!ForwardType && !Assertion &&
       (!N || !(N->ASTNode.get<CXXDependentScopeMemberExpr>() ||
+               (N->ASTNode.get<DependentScopeDeclRefExpr>() &&
+                Header.equals_insensitive("safeint.h")) ||
                (N->ASTNode.get<UnresolvedMemberExpr>() &&
-                (Header == "atomic" || Word.Text == "insert" ||
+                (Header == "atomic" || Header == "xstring" ||
+                 Header == "variant" || Header == "__msvc_string_view.hpp" ||
+                 Word.Text == "insert" || Word.Text == "append" ||
                  Word.Text == "assign" || Word.Text == "reset")) ||
                N->ASTNode.get<UnresolvedLookupExpr>())))
     return {};
   // Do not let a particular allocator's instantiations decide ADL or
   // reduce vector<T>::swap to one specialization.
-  if (Word.Text == "swap") {
+  if (Word.Text == "swap" && Header != "variant") {
     if (auto *L = N->ASTNode.get<UnresolvedLookupExpr>()) {
       if (L->requiresADL() || !L->getQualifier())
         return {};
@@ -3857,20 +4119,30 @@ static std::vector<LocatedSymbol> exampleTargets(ParsedAST &AST,
         Lookup->getTemplateArgs()[0].getArgument().isDependent())
       return {};
   }
-  // Only this detection trait supplies unique_ptr<T,D> as the receiver.
-  // Never project those get() calls onto unrelated smart pointers.
+  // Only the stream detection trait can borrow get() from requirements.
+  // A pointer adapter must have a binding at the exact expression.
   bool StreamPointer = false;
-  if (Header == "memory" && Word.Text == "get") {
-    for (auto *P = N; P; P = P->Parent)
+  if (Header == "memory" && (Word.Text == "get" || Word.Text == "reset") &&
+      !N->ASTNode.get<UnresolvedMemberExpr>()) {
+    bool Adapter = false, ResetRequirement = false;
+    for (auto *P = N; P; P = P->Parent) {
       if (auto *Part = P->ASTNode.get<ClassTemplatePartialSpecializationDecl>())
-        StreamPointer |= Part->isInStdNamespace() && Part->getIdentifier() &&
+        StreamPointer |= Word.Text == "get" && Part->isInStdNamespace() &&
+                         Part->getIdentifier() &&
                          Part->getName() == "_Can_stream_unique_ptr";
-    if (!StreamPointer)
+      if (auto *R = P->ASTNode.get<CXXRecordDecl>())
+        Adapter |= R->isInStdNamespace() && R->getIdentifier() &&
+                   (R->getName() == "inout_ptr_t" ||
+                    (R->getName() == "out_ptr_t" && Word.Text == "reset"));
+      if (auto *C = P->ASTNode.get<ConceptDecl>())
+        ResetRequirement |= Word.Text == "reset" && C->isInStdNamespace() &&
+                            C->getName() == "_Resettable_pointer";
+    }
+    auto *Call = N->Parent ? N->Parent->ASTNode.get<CallExpr>() : nullptr;
+    if (!StreamPointer && !ResetRequirement &&
+        !(Adapter && Call && (Word.Text == "get" || Call->getNumArgs())))
       return {};
   }
-  if (Header == "memory" && Word.Text == "reset" &&
-      !N->ASTNode.get<UnresolvedMemberExpr>())
-    return {};
   if (Header == "atomic" && Word.Text != "fetch_add" &&
       Word.Text != "fetch_sub") {
     // Only probe dependent accesses through the storage pointer. A
@@ -3947,7 +4219,9 @@ static void checked(std::vector<int>& v, int* first, int* last) {
       }
     }
   }
-  if (Matches.size() > 12 ||
+  // A shared parallel entry point can have one valid target per algorithm.
+  // The bound on speculative requirements need not limit exact bindings.
+  if ((Matches.size() > 12 && Header != "execution") ||
       !llvm::all_of(Matches, [&](auto &S) { return S.Name == Word.Text; }))
     return {};
   return Matches;
@@ -8374,11 +8648,17 @@ std::vector<LocatedSymbol> locateSymbolAt(ParsedAST &AST, Position Pos,
     if (Tok.kind() == tok::identifier) {
       if (AST.getLangOpts().CPlusPlusModules && isModuleDeclarationName(AST, &Tok))
         return {};
-      if (auto Macro = locateMacroReferent(Tok, AST, MainFilePath))
+      bool Predefined = false;
+      if (auto Macro = locateMacroReferent(Tok, AST, MainFilePath, &Predefined))
         // Don't look at the AST or index if we have a macro result.
         // (We'd just return declarations referenced from the macro's
         // expansion.)
         return {*std::move(Macro)};
+
+      // A predefined macro can expand to a literal with no file-backed
+      // definition. Never redirect it to the declaration containing it.
+      if (Predefined && systemHeader(AST))
+        return {};
 
       TouchedIdentifier = &Tok;
       break;
@@ -8405,6 +8685,11 @@ std::vector<LocatedSymbol> locateSymbolAt(ParsedAST &AST, Position Pos,
                                       MainFilePath, Index, NodeKind);
 
   if (TouchedIdentifier && AST.getLangOpts().MSVCCompat && systemHeader(AST)) {
+    // An attribute's owner need not carry its spelling. Looking up the
+    // attribute name can replace that owner with an unrelated type.
+    if (!ASTResults.empty() &&
+        ASTNodeKind::getFromNodeKind<Attr>().isBaseOf(NodeKind))
+      return ASTResults;
     const auto *T = TouchedIdentifier;
     auto Spelled = AST.getTokens().spelledTokens(SM.getMainFileID());
     if (T - Spelled.begin() >= 2 && T[-1].kind() == tok::coloncolon) {
