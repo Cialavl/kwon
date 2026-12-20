@@ -917,8 +917,9 @@ resolveBodies(std::vector<LocatedSymbol> Symbols, PathRef Main, Position Pos,
   return Result;
 }
 
-// A command-line definition has no navigable source file. If the CDB contains
-// one unambiguous flag for this TU, use the actual flag as its location.
+// A command-line definition has no navigable source file. Use the actual
+// flag from the compilation that produced this AST. The JSON compilation
+// database's output field distinguishes targets sharing the same source.
 static std::optional<LocatedSymbol>
 commandLineMacro(ParsedAST &AST, Position Pos,
                  const tooling::CompileCommand &Command) {
@@ -954,11 +955,12 @@ commandLineMacro(ParsedAST &AST, Position Pos,
     return std::nullopt;
   std::optional<size_t> Offset;
   auto Main = ProjectTargets::key(AST.tuPath());
+  auto ActiveOutput = ProjectTargets::key(Command.Output);
   for (auto &Row : *Rows) {
     auto *Map = dyn_cast<llvm::yaml::MappingNode>(&Row);
     if (!Map)
       return std::nullopt;
-    llvm::SmallString<256> File;
+    llvm::SmallString<256> File, Output;
     llvm::StringRef Raw;
     for (auto &KV : *Map) {
       auto *Key = dyn_cast_or_null<llvm::yaml::ScalarNode>(KV.getKey());
@@ -967,13 +969,14 @@ commandLineMacro(ParsedAST &AST, Position Pos,
         continue;
       llvm::SmallString<64> K;
       auto Field = Key->getValue(K);
-      if (Field == "file") {
+      if (Field == "file" || Field == "output") {
         llvm::SmallString<256> Storage;
-        File = Value->getValue(Storage);
+        (Field == "file" ? File : Output) = Value->getValue(Storage);
       } else if (Field == "command")
         Raw = Value->getRawValue();
     }
-    if (ProjectTargets::key(File) != Main)
+    if (ProjectTargets::key(File) != Main ||
+        (!ActiveOutput.empty() && ProjectTargets::key(Output) != ActiveOutput))
       continue;
     for (size_t I = Raw.find(Macro->Name); I != StringRef::npos;
          I = Raw.find(Macro->Name, I + 1)) {

@@ -213,6 +213,15 @@ getDeclAtPositionWithRelations(ParsedAST &AST, SourceLocation Pos,
       // An unresolved right-hand name still owns its token. Leave the
       // result empty so the caller can consult actual instantiations.
       if (Result.empty()) {
+        // At f(^bad), a single-token recovery expression owns the identifier.
+        // Retrying the other side of the cursor would select the call's '('
+        // and report f even though Sema found no binding for bad.
+        if (auto *E = N->ASTNode.get<RecoveryExpr>();
+            E && E->subExpressions().empty() && E->getBeginLoc() == Pos &&
+            E->getEndLoc() == Pos)
+          if (auto *T = syntax::spelledIdentifierTouching(Pos, AST.getTokens());
+              T && T->location() == Pos)
+            return true;
         if (auto *Ref = N->ASTNode.get<DependentScopeDeclRefExpr>())
           if (Ref->getLocation() == Pos)
             return true;
@@ -8035,6 +8044,10 @@ std::vector<LocatedSymbol> locateSymbolAt(ParsedAST &AST, Position Pos,
       SpelledWord::touching(*CurLoc, AST.getTokens(), AST.getLangOpts());
   if (Word) {
     bool Discarded = isDiscardedArgument(*Word, AST);
+    // Stringizing, pasting or dropping an argument can leave no identifier
+    // in the expanded program. A namesake in the project is not a reference.
+    if (Discarded && !systemHeader(AST))
+      return {};
     if (Discarded && Word->LikelyIdentifier && systemHeader(AST))
       if (auto Found = lexicalSDKName(AST, *Word); !Found.empty())
         return Found;
