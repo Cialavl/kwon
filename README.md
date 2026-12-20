@@ -12,7 +12,7 @@ Kwon 是面向 Windows、MSVC 与 C++23 命名模块工程的 VS Code C++ 编辑
 
 ![Kwon 架构总图](docs/kwon-architecture.png) · [clangd 工程索引详图](docs/kwon-clangd-architecture.png)
 
-当前实现（0.10.92）：VS Code 扩展直接启动 VSIX 随包分发的原生 clangd，不依赖 Python 编辑器后端；跳转以 clangd AST 为权威。可缩放源图：[架构总图 SVG](docs/kwon-architecture.svg) · [导航与工程索引 SVG](docs/kwon-clangd-architecture.svg)。
+当前实现（0.10.93）由 VS Code 扩展直接启动 VSIX 随包分发的原生 clangd，跳转以 clangd AST 为权威。可缩放源图见[架构总图 SVG](docs/kwon-architecture.svg) 和[导航与工程索引 SVG](docs/kwon-clangd-architecture.svg)。
 
 ```text
 kwon/

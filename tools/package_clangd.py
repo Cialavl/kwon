@@ -39,6 +39,7 @@ def package(llvm):
     with TemporaryDirectory(dir=ROOT/'build/native', prefix='vsix-') as temp:
         stage = Path(temp)
         shutil.copytree(EXT, stage, dirs_exist_ok=True)
+        shutil.copy2(ROOT/'README.md', stage/'README.md')
         native = stage/'native'
         (native/'bin').mkdir(parents=True)
         for file in ('clangd.exe', 'zstd.dll'):

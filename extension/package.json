@@ -3,7 +3,7 @@
   "publisher": "kwon-local",
   "displayName": "Kwon C++ AST / IFC",
   "description": "C++ 原生大纲、语义着色、查找引用、模块跳转、类型悬停、成员补全、按需 MSVC 检查和可选本地图片背景。",
-  "version": "0.10.92",
+  "version": "0.10.93",
   "license": "UNLICENSED",
   "engines": {
     "vscode": "^1.90.0"
@@ -307,7 +307,6 @@
   },
   "files": [
     "extension.js",
-    "frontend.js",
     "navigationTabs.js",
     "background.js",
     "backgroundImages.js",

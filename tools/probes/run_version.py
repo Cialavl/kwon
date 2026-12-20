@@ -9,11 +9,11 @@ import sys
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile, ZIP_DEFLATED
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 FORMAT = 1
 # The older paths are part of the installed extension's ABI. Never hash
 # unrelated build outputs, reports, docs, or local IDE settings as source.
-TREES = ('mkui_type_probe', 'mkvoc_type_probe', 'src', 'tests', 'tools', 'cmake', 'docs/third_party/patches')
+TREES = ('extension', 'mkui_type_probe', 'mkvoc_type_probe', 'src', 'tests', 'tools', 'cmake', 'docs/third_party/patches')
 SUFFIXES = {'.py', '.js', '.cjs', '.mjs', '.ts', '.cpp', '.cc', '.c', '.cxx', '.ixx',
             '.cppm', '.h', '.hxx', '.hpp', '.inc', '.cmake', '.ps1', '.json',
             '.csv', '.txt', '.html', '.patch', '.diff', '.def', '.in', '.ipp', '.tpp'}
