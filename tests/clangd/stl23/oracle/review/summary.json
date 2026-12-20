@@ -1,0 +1,86 @@
+{
+  "baseline": "63e5e2bf4ffb0932306b3b1b7a4494c852251fc10f2cf145baab5ff61fbe6e42",
+  "archive": "35f4624b140f6ac54ff3e8bc80817300d7cb69d72ee39a60d9763fc8bd72dc3c",
+  "counts": {
+    "match": 268344,
+    "open": 23425,
+    "partial-evidence": 1648,
+    "unexpected": 186,
+    "optional": 1555,
+    "none": 778,
+    "mixed": 577,
+    "wrong": 29,
+    "incomplete": 35,
+    "indirect-only": 31,
+    "missing": 3,
+    "model-match": 565,
+    "context": 39,
+    "review-lexical": 8
+  },
+  "modes": {
+    "exact": {
+      "match": 264912,
+      "mixed": 544,
+      "wrong": 28,
+      "incomplete": 15,
+      "indirect-only": 31
+    },
+    "oneOf": {
+      "match": 3432
+    },
+    "open": {
+      "open": 23425
+    },
+    "lower": {
+      "partial-evidence": 1648,
+      "incomplete": 20,
+      "missing": 3,
+      "mixed": 3
+    },
+    "none": {
+      "unexpected": 186,
+      "none": 778
+    },
+    "optional": {
+      "optional": 1555,
+      "review-lexical": 8
+    },
+    "model": {
+      "wrong": 1,
+      "model-match": 565,
+      "mixed": 30
+    },
+    "context": {
+      "context": 39
+    }
+  },
+  "sources": {
+    "line": {
+      "match": 697,
+      "unexpected": 186,
+      "mixed": 577,
+      "partial-evidence": 18,
+      "wrong": 29,
+      "incomplete": 35,
+      "indirect-only": 31,
+      "none": 29,
+      "missing": 3,
+      "model-match": 2,
+      "context": 39,
+      "review-lexical": 8,
+      "optional": 1
+    },
+    "rule": {
+      "match": 267647,
+      "open": 23425,
+      "partial-evidence": 1630,
+      "optional": 1554,
+      "none": 749,
+      "model-match": 563
+    }
+  },
+  "differences": 869,
+  "pending": 25138,
+  "conditional": 2159,
+  "ruleOnly": 295568
+}

@@ -1,0 +1,27 @@
+{
+  "spec": "6909cd3e14c33bbed1c9b921cce9ff6532c6d48c9ba85fd51ea872756ef86c72",
+  "digest": "63e5e2bf4ffb0932306b3b1b7a4494c852251fc10f2cf145baab5ff61fbe6e42",
+  "counts": {
+    "exact": 265530,
+    "oneOf": 3432,
+    "open": 23425,
+    "lower": 1674,
+    "model": 596,
+    "context": 39,
+    "none": 964,
+    "optional": 1563
+  },
+  "manual": 1655,
+  "handCounts": {
+    "oneOf": 11,
+    "exact": 1304,
+    "lower": 44,
+    "model": 33,
+    "context": 39,
+    "none": 215,
+    "optional": 9
+  },
+  "instanceConflicts": 66,
+  "unresolved": 25138,
+  "conditional": 2159
+}
