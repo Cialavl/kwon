@@ -195,9 +195,32 @@ getDeclAtPositionWithRelations(ParsedAST &AST, SourceLocation Pos,
       // This makes the `override` hack work.
       if (N->ASTNode.get<Attr>() && N->Parent)
         N = N->Parent;
+      // The alias declaration owns two distinct names. As in
+      // findExplicitReferences(), keep an intermediate alias if written.
+      if (const auto *Alias = N->ASTNode.get<NamespaceAliasDecl>()) {
+        const auto &SM = AST.getSourceManager();
+        auto *Tok = syntax::spelledIdentifierTouching(Pos, AST.getTokens());
+        if (Tok && SM.getSpellingLoc(Alias->getTargetNameLoc()) ==
+                       Tok->location()) {
+          Result.emplace_back(Alias->getAliasedNamespace(), DeclRelationSet{});
+          return true;
+        }
+      }
       llvm::copy_if(allTargetDecls(N->ASTNode, AST.getHeuristicResolver()),
                     std::back_inserter(Result),
                     [&](auto &Entry) { return !(Entry.second & ~Relations); });
+      // At the start of T::member the second empty selection may hit T.
+      // An unresolved right-hand name still owns its token. Leave the
+      // result empty so the caller can consult actual instantiations.
+      if (Result.empty()) {
+        if (auto *Ref = N->ASTNode.get<DependentScopeDeclRefExpr>())
+          if (Ref->getLocation() == Pos)
+            return true;
+        if (auto *TL = N->ASTNode.get<TypeLoc>())
+          if (auto Dep = TL->getAs<DependentNameTypeLoc>())
+            if (Dep.getNameLoc() == Pos)
+              return true;
+      }
     }
     return !Result.empty();
   };
@@ -1738,6 +1761,32 @@ bool isDependentName(ASTNodeKind NodeKind) {
              ASTNodeKind::getFromNodeKind<CXXDependentScopeMemberExpr>()) ||
          NodeKind.isSame(
              ASTNodeKind::getFromNodeKind<DependentScopeDeclRefExpr>());
+}
+
+// When the receiver itself is a template parameter (including a generic
+// lambda's auto), a fuzzy index query can borrow members of unrelated
+// records. Leave unresolved uses for the instantiation index.
+bool needsConcreteReceiver(ParsedAST &AST, const syntax::Token &Tok) {
+  unsigned Begin = AST.getSourceManager().getFileOffset(Tok.location());
+  auto Sel = SelectionTree::createRight(AST.getASTContext(), AST.getTokens(),
+                                       Begin, Begin + Tok.length());
+  const auto *Node = Sel.commonAncestor();
+  if (!Node)
+    return false;
+  if (const auto *Ref = Node->ASTNode.get<DependentScopeDeclRefExpr>()) {
+    auto Q = Ref->getQualifier();
+    return Ref->getLocation() == Tok.location() &&
+           Q.getKind() == NestedNameSpecifier::Kind::Type &&
+           Q.getAsType()->getAs<TemplateTypeParmType>();
+  }
+  const auto *Member = Node->ASTNode.get<CXXDependentScopeMemberExpr>();
+  if (!Member || Member->isImplicitAccess() ||
+      Member->getMemberLoc() != Tok.location())
+    return false;
+  auto Object = Member->getBase()->getType().getNonReferenceType();
+  if (Member->isArrow() && Object->isPointerType())
+    Object = Object->getPointeeType();
+  return Object->getAs<TemplateTypeParmType>() != nullptr;
 }
 
 } // namespace
@@ -7756,6 +7805,10 @@ std::vector<LocatedSymbol> locateSymbolAt(ParsedAST &AST, Position Pos,
   if (auto File = locateFileReferent(Pos, AST, MainFilePath))
     return {std::move(*File)};
   for (const syntax::Token &Tok : TokensTouchingCursor) {
+    // The MS extension is an operator with no declaration. Do not retry
+    // on the adjacent '(' of the outer call when the cursor is on it.
+    if (Tok.kind() == tok::kw___uuidof)
+      return {};
     if (Tok.kind() == tok::identifier) {
       if (auto Macro = locateMacroReferent(Tok, AST, MainFilePath))
         // Don't look at the AST or index if we have a macro result.
@@ -7871,6 +7924,10 @@ std::vector<LocatedSymbol> locateSymbolAt(ParsedAST &AST, Position Pos,
     if (auto Found = explicitTypeOrEnumerator(AST, TouchedIdentifier);
         !Found.empty())
       return Found;
+
+  if (TouchedIdentifier && isDependentName(NodeKind) && !systemHeader(AST) &&
+      needsConcreteReceiver(AST, *TouchedIdentifier))
+    return {};
 
   // If the cursor can't be resolved directly, try fallback strategies.
   auto Word =

@@ -21,6 +21,7 @@
 #include "clang/AST/DeclTemplate.h"
 #include "clang/AST/DynamicRecursiveASTVisitor.h"
 #include "clang/AST/ExprCXX.h"
+#include "clang/AST/TypeLoc.h"
 #include "clang/Basic/SourceLocation.h"
 #include "clang/Basic/SourceManager.h"
 #include "clang/Frontend/CompilerInstance.h"
@@ -72,6 +73,31 @@ public:
 
   bool VisitMemberExpr(const MemberExpr *E) override {
     record(E->getMemberLoc(), E->getMemberDecl());
+    return true;
+  }
+
+  // After substitution T::member can be a static member, an enumerator
+  // or the operand of a pointer-to-member expression. None is a MemberExpr.
+  bool VisitDeclRefExpr(const DeclRefExpr *E) override {
+    const auto *D = E->getDecl();
+    if (E->hasQualifier() && (D->getDeclContext()->isRecord() ||
+                              isa<EnumDecl>(D->getDeclContext())))
+      record(E->getLocation(), D);
+    return true;
+  }
+
+  // TreeTransform retains the name location of 'typename T::type' on
+  // the resolved TypeLoc. Record the written alias, not its underlying type.
+  bool VisitTypedefTypeLoc(TypedefTypeLoc TL) override {
+    auto *D = TL.getTypePtr()->getDecl();
+    if (TL.getQualifierLoc() && D->getDeclContext()->isRecord())
+      record(TL.getNameLoc(), D);
+    return true;
+  }
+
+  bool VisitTagTypeLoc(TagTypeLoc TL) override {
+    if (TL.getQualifierLoc() && TL.getDecl()->getDeclContext()->isRecord())
+      record(TL.getNameLoc(), TL.getDecl());
     return true;
   }
 

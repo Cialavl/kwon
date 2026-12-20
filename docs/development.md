@@ -53,6 +53,7 @@ VS Code 原版扩展（extension/）
 | `node tests/clangd/openmpIndex.js` | MSVC 投影下的正向导入、反向和非投影冲突 |
 | `node tests/clangd/openmpNavigation.js` | 启用 OpenMP 时的 F12，核对指令子句、嵌套循环、并行循环和同名变量的目标 |
 | `node tests/clangd/instantiatedNavigation.js` | 核对模板在多个调用方中的实际成员、冷启动与缓存复用、修改调用方后清除旧候选、模块导入、匿名命名空间别名及编译参数宏 |
+| `node tests/clangd/qualifiedNavigation.js` | 冷启动和缓存恢复时核对限定名的全部实例、命名空间别名、带调用约定的函数指针、匿名联合体字段，以及无绑定时的预期空结果 |
 | `node tests/clangd/openmpIndex.js <工程根目录>` | 当前工程的三个 OpenMP 翻译单元及其模块依赖，冷建库与热恢复 |
 | `node tests/clangd/nativeNavigation.js <工程根目录> --focused` | 主程序和指定实现及其模块依赖，检查实际调用点的定义、声明、实现和引用 |
 

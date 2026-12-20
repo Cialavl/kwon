@@ -458,6 +458,9 @@ readCompileCommand(Reader CmdReader, llvm::ArrayRef<llvm::StringRef> Strings) {
 // If you make a breaking change, bump this version number to invalidate stored
 // data. Later we may want to support some backward compatibility.
 constexpr static uint32_t Version = 20;
+// Only TU shards need to be refreshed when new kinds of instantiated
+// references are collected. Keep shared header shards readable.
+constexpr char MemberChunk[] = "mbn2";
 
 llvm::Expected<IndexFileIn> readRIFF(llvm::StringRef Data,
                                      SymbolOrigin Origin) {
@@ -535,9 +538,9 @@ llvm::Expected<IndexFileIn> readRIFF(llvm::StringRef Data,
       return error("malformed or truncated relations");
     Result.Relations = std::move(Relations).build();
   }
-  if (Chunks.count("mbnd")) {
+  if (Chunks.count(MemberChunk)) {
     Result.HasMemberSection = true;
-    Reader R(Chunks.lookup("mbnd"));
+    Reader R(Chunks.lookup(MemberChunk));
     while (!R.eof() && !R.err()) {
       auto &M = Result.Members.emplace_back();
       M.File = R.consumeString(Strings->Strings).str();
@@ -705,7 +708,7 @@ void writeRIFF(const IndexFileOut &Data, llvm::raw_ostream &OS) {
       writeVar(M.Column, Out);
       Out << M.Method.raw();
     }
-    RIFF.Chunks.push_back({riff::fourCC("mbnd"), MemberSection});
+    RIFF.Chunks.push_back({riff::fourCC(MemberChunk), MemberSection});
   }
   OS << RIFF;
 }

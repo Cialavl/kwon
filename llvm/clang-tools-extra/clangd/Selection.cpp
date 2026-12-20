@@ -827,6 +827,20 @@ private:
         return false;
     }
     if (!SelChecker.mayHit(S)) {
+      // In "using F = R (__stdcall *)(Arg)" the calling-convention
+      // attribute can truncate both the alias and the pointer TypeLoc
+      // before the parameter list. Its parentheses still delimit the
+      // exact range for which we must visit the parameter declarations.
+      TypeLoc TL;
+      if (auto *Alias = N.get<TypedefNameDecl>()) {
+        if (auto *Info = Alias->getTypeSourceInfo())
+          TL = Info->getTypeLoc();
+      } else if (auto *Type = N.get<TypeLoc>())
+        TL = *Type;
+      if (TL && TL.getType()->isFunctionPointerType())
+        for (; TL; TL = TL.getNextTypeLoc())
+          if (auto Fn = TL.getAs<FunctionTypeLoc>())
+            return !SelChecker.mayHit(Fn.getParensRange());
       // An OpenMP directive's range ends at the pragma. Let the visitor
       // check its associated statement (possibly a loop or captured region)
       // against its own range, without making the pragma claim body tokens.
@@ -931,6 +945,11 @@ private:
       return;
 
     if (const auto *OON = N.get<OffsetOfNode>()) {
+      // Sema expands an indirect field into a chain of fields with the
+      // same source range. Only the last, named field is written.
+      if (OON->getKind() == OffsetOfNode::Field &&
+          OON->getField()->isAnonymousStructOrUnion())
+        return;
       if (OON->getKind() == OffsetOfNode::Array) {
         // Leave the array index expression to its own child nodes.
         claimRange(OON->getBeginLoc(), Result);

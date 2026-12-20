@@ -1009,7 +1009,8 @@ instantiatedTargets(ParsedAST &AST, Position Pos, BackgroundIndex *Background) {
   if (Access != Tokens.begin() && Access[-1].text(SM) == "template")
     --Access;
   if (Access == Tokens.begin() ||
-      (Access[-1].kind() != tok::period && Access[-1].kind() != tok::arrow))
+      (Access[-1].kind() != tok::period && Access[-1].kind() != tok::arrow &&
+       Access[-1].kind() != tok::coloncolon))
     return {};
   unsigned Offset = SM.getFileOffset(Tok->location());
   auto Name = Tok->text(SM);
@@ -1031,7 +1032,9 @@ instantiatedTargets(ParsedAST &AST, Position Pos, BackgroundIndex *Background) {
   };
   for (const auto &M : AST.InstantiatedMembers)
     Add(M);
-  if (Background && Result.empty() &&
+  // The defining TU may instantiate the template too. Its local bindings
+  // are not exhaustive when other TUs import the same source snapshot.
+  if (Background &&
       Background->matches(Main, SM.getBufferData(SM.getMainFileID())))
     for (const auto &M : Background->instantiatedMembers(Main, Offset, Name))
       Add(M);
